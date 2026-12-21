@@ -1,4 +1,5 @@
 #include "Game/TotalledGameInstance.h"
+#include "Game/TotalledSave.h"
 #include "Misc/FileHelper.h"
 #include "Misc/Paths.h"
 #include "Dom/JsonObject.h"
@@ -15,7 +16,7 @@ void UTotalledGameInstance::Init()
 
 FString UTotalledGameInstance::GetScoresPath()
 {
-	return FPaths::ProjectSavedDir() / TEXT("TotalledScores.json");
+	return TotalledSave::PathFor(TEXT("TotalledScores.json"));
 }
 
 void UTotalledGameInstance::LoadScores()
@@ -41,8 +42,8 @@ void UTotalledGameInstance::LoadScores()
 
 void UTotalledGameInstance::SaveScores() const
 {
-	// Unattended test runs must not leave scores behind for the player to beat. -TotalledNoSave does the same for a hand-driven test.
-	if (FParse::Param(FCommandLine::Get(), TEXT("TotalledAuto")) || FParse::Param(FCommandLine::Get(), TEXT("TotalledIdle")) || FParse::Param(FCommandLine::Get(), TEXT("TotalledNoSave")))
+	// Unattended test runs must not leave scores behind for the player to beat (see TotalledSave.h).
+	if (!TotalledSave::MayWrite())
 	{
 		return;
 	}

@@ -98,26 +98,31 @@ namespace
 		}
 
 		/** Vertical centre at Anchor.Y, the Align fraction of the width at Anchor.X. Returns the width drawn. */
-		float Text(const FString& Str, const FVector2f& Anchor, float Size, const FLinearColor& Colour, float Align, bool bDisplay)
+		float Text(const FString& Str, const FVector2f& Anchor, float Size, const FLinearColor& Colour, float Align, bool bDisplay, bool bOutline = true)
 		{
 			if (Str.IsEmpty() || Colour.A <= 0.003f)
 			{
 				return 0.0f;
 			}
 			const float FontSize = FMath::Max(8.0f, FMath::RoundToFloat(Size));
-			const int32 Outline = FMath::Max(2, FMath::RoundToInt(FontSize * (bDisplay ? 0.09f : 0.12f)));
+			const int32 Outline = bOutline ? FMath::Max(2, FMath::RoundToInt(FontSize * (bDisplay ? 0.09f : 0.12f))) : 0;
 			const FSlateFontInfo Font = MakeFont(bDisplay, FontSize, Outline, Colour.A);
 			const FVector2D Measured = Measure->Measure(Str, Font, 1.0f);
 			const FVector2f Dim(static_cast<float>(Measured.X), static_cast<float>(Measured.Y));
 			const FVector2f TopLeft = Anchor - FVector2f(Dim.X * Align, Dim.Y * 0.5f);
-			const FVector2f Offset(FontSize * 0.03f + 2.0f, FontSize * 0.07f + 2.0f);
-			FSlateDrawElement::MakeText(Out, Layer++, MakeGeo(TopLeft + Offset, Dim), Str, Font, ESlateDrawEffect::None, FLinearColor(0.0f, 0.0f, 0.0f, 0.45f * Colour.A));
+			if (bOutline)
+			{
+				const FVector2f Offset(FontSize * 0.03f + 2.0f, FontSize * 0.07f + 2.0f);
+				FSlateDrawElement::MakeText(Out, Layer++, MakeGeo(TopLeft + Offset, Dim), Str, Font, ESlateDrawEffect::None, FLinearColor(0.0f, 0.0f, 0.0f, 0.45f * Colour.A));
+			}
 			FSlateDrawElement::MakeText(Out, Layer++, MakeGeo(TopLeft, Dim), Str, Font, ESlateDrawEffect::None, Colour);
 			return Dim.X;
 		}
 
 		float Body(const FString& Str, const FVector2f& Anchor, float Size, const FLinearColor& Colour, float Align = 0.0f) { return Text(Str, Anchor, Size, Colour, Align, false); }
 		float Display(const FString& Str, const FVector2f& Anchor, float Size, const FLinearColor& Colour, float Align = 0.0f) { return Text(Str, Anchor, Size, Colour, Align, true); }
+		/** Dark lettering for light chips: no outline and no shadow, which would close the letters up. */
+		float Plain(const FString& Str, const FVector2f& Anchor, float Size, const FLinearColor& Colour, float Align = 0.5f, bool bDisplay = false) { return Text(Str, Anchor, Size, Colour, Align, bDisplay, false); }
 
 		static FLinearColor ButtonColour(const FString& Key)
 		{
@@ -134,7 +139,7 @@ namespace
 
 		float KeyWidth(const FString& Key, float U) const
 		{
-			return IsFaceButton(Key) ? 32.0f * U : TextWidth(Key, 19.0f * U, false) + 18.0f * U;
+			return IsFaceButton(Key) ? 36.0f * U : TextWidth(Key, 21.0f * U, false) + 22.0f * U;
 		}
 
 		/** A button disc or key cap, centred at Centre. */
@@ -143,15 +148,22 @@ namespace
 			const FLinearColor InkA = RInk(Alpha);
 			if (IsFaceButton(Key))
 			{
-				Disc(Centre, 18.0f * U, InkA);
-				Disc(Centre, 16.0f * U, ButtonColour(Key) * FLinearColor(1, 1, 1, Alpha));
-				Body(Key, Centre, 20.0f * U, Key == TEXT("Y") ? InkA : FLinearColor(1, 1, 1, Alpha), 0.5f);
+				Disc(Centre, 20.0f * U, InkA);
+				Disc(Centre, 18.0f * U, ButtonColour(Key) * FLinearColor(1, 1, 1, Alpha));
+				if (Key == TEXT("Y"))
+				{
+					Plain(Key, Centre, 23.0f * U, InkA);
+				}
+				else
+				{
+					Body(Key, Centre, 22.0f * U, FLinearColor(1, 1, 1, Alpha), 0.5f);
+				}
 				return;
 			}
-			const FVector2f Size(KeyWidth(Key, U), 30.0f * U);
+			const FVector2f Size(KeyWidth(Key, U), 34.0f * U);
 			RoundRect(Centre - Size * 0.5f - FVector2f(2.0f, 2.0f), Size + FVector2f(4.0f, 4.0f), InkA);
 			RoundRect(Centre - Size * 0.5f, Size, RCream(Alpha));
-			Body(Key, Centre, 19.0f * U, InkA, 0.5f);
+			Plain(Key, Centre, 21.0f * U, InkA);
 		}
 
 		/** Width of a row of "[key] label" items. */
@@ -160,7 +172,7 @@ namespace
 			float Total = 0.0f;
 			for (const FReplayKeyItem& Item : Items)
 			{
-				Total += KeyWidth(Item.Key, U) + 8.0f * U + TextWidth(Item.Label, 20.0f * U, false) + 22.0f * U;
+				Total += KeyWidth(Item.Key, U) + 8.0f * U + TextWidth(Item.Label, 22.0f * U, false) + 22.0f * U;
 			}
 			return FMath::Max(0.0f, Total - 22.0f * U);
 		}
@@ -174,7 +186,7 @@ namespace
 				const float KW = KeyWidth(Item.Key, U);
 				KeyCap(Item.Key, FVector2f(X + KW * 0.5f, Y), U, Alpha);
 				X += KW + 8.0f * U;
-				X += Body(Item.Label, FVector2f(X, Y), 20.0f * U, FLinearColor(1, 1, 1, Alpha)) + 22.0f * U;
+				X += Body(Item.Label, FVector2f(X, Y), 22.0f * U, FLinearColor(1, 1, 1, Alpha)) + 22.0f * U;
 			}
 		}
 
@@ -248,7 +260,7 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 		{
 			const TArray<FReplayKeyItem> Items = { { St.bGamepad ? TEXT("Y") : TEXT("H"), TEXT("SHOW HUD") } };
 			const float RW = P.RowWidth(Items, 1.0f);
-			P.PillRect(FVector2f(P.W - 40.0f - RW - 28.0f, 1030.0f - 22.0f), FVector2f(RW + 28.0f, 44.0f), RInk(0.55f * Alpha));
+			P.PillRect(FVector2f(P.W - 40.0f - RW - 28.0f, 1030.0f - 24.0f), FVector2f(RW + 28.0f, 48.0f), RInk(0.62f * Alpha));
 			P.Row(Items, P.W - 40.0f - RW - 14.0f, 1030.0f, 1.0f, Alpha);
 		}
 		return P.Layer;
@@ -331,7 +343,7 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 		const float SW = P.TextWidth(Speed, 22.0f * SpeedPop, true);
 		const bool bSlow = R.Speed < 0.99f;
 		P.PillRect(FVector2f(X, RowY - 17.0f * SpeedPop), FVector2f(SW + 24.0f, 34.0f * SpeedPop), (bSlow ? RYellow() : RCream()) * FLinearColor(1, 1, 1, FadeIn));
-		P.Display(Speed, FVector2f(X + 12.0f, RowY), 22.0f * SpeedPop, RInk(FadeIn));
+		P.Plain(Speed, FVector2f(X + 12.0f, RowY), 22.0f * SpeedPop, RInk(FadeIn), 0.0f, true);
 		X += SW + 24.0f + 14.0f;
 
 		FString StateText;
@@ -379,11 +391,13 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 				{ TEXT("ESC"), TEXT("BACK") },
 			};
 		}
-		const float U = 0.9f;
+		// As large as fits beside the time read-out on the left.
+		const float Room = BarW - 470.0f;
+		const float U = FMath::Clamp(Room / FMath::Max(P.RowWidth(Items, 1.0f) + 32.0f, 1.0f), 0.7f, 1.0f);
 		const float RW = P.RowWidth(Items, U);
 		const float Left = BarR - RW;
-		P.PillRect(FVector2f(Left - 14.0f, RowY - 20.0f), FVector2f(RW + 28.0f, 40.0f), RInk(0.5f * FadeIn));
-		P.Row(Items, Left, RowY, U, 0.92f * FadeIn);
+		P.PillRect(FVector2f(Left - 16.0f, RowY - 24.0f), FVector2f(RW + 32.0f, 48.0f), RInk(0.62f * FadeIn));
+		P.Row(Items, Left, RowY, U, FadeIn);
 	}
 
 	return P.Layer;

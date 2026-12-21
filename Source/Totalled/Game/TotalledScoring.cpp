@@ -1,4 +1,5 @@
 #include "Game/TotalledScoring.h"
+#include "Game/TotalledSave.h"
 #include "Game/TotalledAudio.h"
 #include "Game/TotalledGround.h"
 #include "Game/TotalledLevel.h"
@@ -1740,7 +1741,7 @@ namespace
 {
 	FString RecordsPath()
 	{
-		return FPaths::ProjectSavedDir() / TEXT("TotalledBonuses.json");
+		return TotalledSave::PathFor(TEXT("TotalledBonuses.json"));
 	}
 }
 
@@ -1788,8 +1789,8 @@ void FTotalledScoring::LoadRecords()
 
 void FTotalledScoring::SaveRecords() const
 {
-	// Unattended test runs must not leave scores behind for the player to beat. -TotalledNoSave does the same for a hand-driven test.
-	if (FParse::Param(FCommandLine::Get(), TEXT("TotalledAuto")) || FParse::Param(FCommandLine::Get(), TEXT("TotalledIdle")) || FParse::Param(FCommandLine::Get(), TEXT("TotalledNoSave")))
+	// Unattended test runs must not leave scores behind for the player to beat (see TotalledSave.h).
+	if (!TotalledSave::MayWrite())
 	{
 		return;
 	}

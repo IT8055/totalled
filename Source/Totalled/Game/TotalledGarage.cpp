@@ -1,4 +1,5 @@
 #include "Game/TotalledGarage.h"
+#include "Game/TotalledSave.h"
 #include "Game/LevelDef.h"
 #include "Totalled.h"
 #include "Dom/JsonObject.h"
@@ -196,7 +197,7 @@ namespace TotalledGarage
 
 FString FGarageSave::GetPath()
 {
-	return FPaths::ProjectSavedDir() / TEXT("TotalledGarage.json");
+	return TotalledSave::PathFor(TEXT("TotalledGarage.json"));
 }
 
 bool FGarageSave::UnlockAllFlag()
@@ -206,7 +207,16 @@ bool FGarageSave::UnlockAllFlag()
 
 bool FGarageSave::IsSaveAllowed()
 {
-	if (UnlockAllFlag() || HasFlag(TEXT("TotalledNoSave")))
+	if (UnlockAllFlag())
+	{
+		return false;
+	}
+	// A test profile (-TotalledSaveDir) may always be written.
+	if (!TotalledSave::SandboxDir().IsEmpty())
+	{
+		return true;
+	}
+	if (HasFlag(TEXT("TotalledNoSave")))
 	{
 		return false;
 	}

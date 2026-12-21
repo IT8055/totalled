@@ -508,10 +508,13 @@ namespace
 		P.Disc(Centre, Radius * 0.72f, Fade(Base, Alpha));
 		P.Disc(Centre + FVector2f(-Radius * 0.28f, -Radius * 0.3f), Radius * 0.26f, FLinearColor(1.0f, 1.0f, 1.0f, 0.3f * Alpha));
 
+		// Dark lettering straight onto the metal: no outline and no shadow, which would close the letters up.
 		FTextStyle Style;
 		Style.bShadow = false;
-		P.Text(Medal, Centre + FVector2f(0.0f, -Radius * 0.08f), Radius * 0.36f, Fade(Ink(), Alpha), Style);
-		P.Body(TEXT("MEDAL"), Centre + FVector2f(0.0f, Radius * 0.34f), Radius * 0.2f, Fade(Ink(), Alpha));
+		Style.bOutline = false;
+		Style.MaxWidth = Radius * 1.3f;
+		P.Text(Medal, Centre + FVector2f(0.0f, -Radius * 0.1f), Radius * 0.46f, Fade(Ink(), Alpha), Style);
+		P.Plain(TEXT("MEDAL"), Centre + FVector2f(0.0f, Radius * 0.36f), Radius * 0.24f, Fade(Ink(), Alpha));
 	}
 
 	// ---------------------------------------------------------------- Scoring bonus layer
