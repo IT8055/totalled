@@ -110,6 +110,8 @@ public:
 	 */
 	float FrameBudgetMs = 13.5f;
 	float MinDetail = 0.3f;
+	/** The options screen's DEBRIS DETAIL: the governor never goes above this. 1 is no cap. */
+	float MaxDetail = 1.0f;
 
 private:
 	void UpdateDetail();

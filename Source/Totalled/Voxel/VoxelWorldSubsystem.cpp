@@ -118,6 +118,8 @@ void UVoxelWorldSubsystem::UpdateDetail()
 		// Room to spare: come back over a second or two, so it does not see-saw.
 		Detail = FMath::Min(1.0f, Detail + 0.5f * FMath::Min((float)FApp::GetDeltaTime(), 0.05f));
 	}
+	// The player's cap sits on top: the governor still sheds below it when frames run long.
+	Detail = FMath::Clamp(Detail, FMath::Min(MinDetail, MaxDetail), FMath::Max(MaxDetail, 0.05f));
 	CSV_CUSTOM_STAT(Totalled, Detail, Detail, ECsvCustomStatOp::Set);
 	if (Debris)
 	{

@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Game/TotalledBonusHud.h"
 #include "Game/TotalledGarageHud.h"
+#include "Game/TotalledOptionsHud.h"
 
 /** Where the game is in one attempt. */
 enum class ETotalledPhase : uint8
@@ -151,6 +152,9 @@ struct FTotalledHudState
 
 	/** Vehicle choice: the menu picker, HUD wording, unlock news. Written by the game mode. */
 	FHudGarageState Garage;
+
+	/** The options screen, the speed unit and the current button names for every prompt. Written by the game mode. */
+	FHudOptionsState Options;
 
 	// Failed
 	FString FailText;

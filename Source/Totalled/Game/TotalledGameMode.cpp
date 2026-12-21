@@ -5,6 +5,7 @@
 #include "Game/TotalledGround.h"
 #include "Game/TotalledAudio.h"
 #include "Game/TotalledReplay.h"
+#include "Game/TotalledSettings.h"
 #include "UI/STotalledHud.h"
 #include "Voxel/VoxelLibrary.h"
 #include "Voxel/VoxelMesher.h"
@@ -46,8 +47,8 @@ namespace
 
 	float DeadZone(float V)
 	{
-		const float A = FMath::Abs(V);
-		return A < 0.18f ? 0.0f : FMath::Sign(V) * (A - 0.18f) / 0.82f;
+		// The options screen's STICK DEAD ZONE; 0.18 unless the player changed it.
+		return TotalledInput::DeadZone(V);
 	}
 }
 
@@ -186,6 +187,7 @@ void ATotalledGameMode::StartPlay()
 	{
 		EnterPhase(ETotalledPhase::Menu);
 	}
+	StartOptions();
 }
 
 void ATotalledGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -411,28 +413,46 @@ void ATotalledGameMode::PollInput()
 	const float LY = DeadZone(Axis(EKeys::Gamepad_LeftY));
 	const float RX = DeadZone(Axis(EKeys::Gamepad_RightX));
 	const float RY = DeadZone(Axis(EKeys::Gamepad_RightY));
-	const float RT = Axis(EKeys::Gamepad_RightTriggerAxis);
-	const float LT = Axis(EKeys::Gamepad_LeftTriggerAxis);
+	const APlayerController* PC = GetWorld()->GetFirstPlayerController();
+	const FTotalledBindings& Bind = FTotalledSettings::Get().Bindings;
+	using TotalledInput::EDevice;
 
-	const float KeyX = (Down(EKeys::D) || Down(EKeys::Right) ? 1.0f : 0.0f) - (Down(EKeys::A) || Down(EKeys::Left) ? 1.0f : 0.0f);
-	const float KeyY = (Down(EKeys::W) || Down(EKeys::Up) ? 1.0f : 0.0f) - (Down(EKeys::S) || Down(EKeys::Down) ? 1.0f : 0.0f);
+	// The driving controls come from the bindings (see TotalledInput.h). A trigger stays analogue, a button is 0 or 1.
+	const uint32 PadHeld = Bind.HeldBits(PC, EDevice::Pad);
+	const uint32 KeyHeld = Bind.HeldBits(PC, EDevice::Keyboard);
+	const uint32 PadFresh = PadHeld & ~ActionEdges.Prev;
+	const uint32 KeyFresh = KeyHeld & ~ActionEdges.Prev;
+	ActionEdges.Update(PadHeld | KeyHeld);
 
-	In.Steer = FMath::Clamp(LX + KeyX, -1.0f, 1.0f);
+	const float RT = Bind.Value(PC, ETotalledAction::Accelerate, EDevice::Pad);
+	const float LT = Bind.Value(PC, ETotalledAction::Brake, EDevice::Pad);
+	const float KeyX = Bind.Value(PC, ETotalledAction::SteerRight, EDevice::Keyboard) - Bind.Value(PC, ETotalledAction::SteerLeft, EDevice::Keyboard);
+	const float KeyY = Bind.Value(PC, ETotalledAction::Accelerate, EDevice::Keyboard) - Bind.Value(PC, ETotalledAction::Brake, EDevice::Keyboard);
+
+	In.Steer = FMath::Clamp(TotalledInput::SteerCurve(LX) + KeyX, -1.0f, 1.0f);
 	In.Throttle = FMath::Clamp(RT + FMath::Max(KeyY, 0.0f), 0.0f, 1.0f);
 	In.Brake = FMath::Clamp(LT + FMath::Max(-KeyY, 0.0f), 0.0f, 1.0f);
-	In.bHandbrake = Down(EKeys::Gamepad_FaceButton_Left) || Down(EKeys::SpaceBar);
-	In.bBoost = Down(EKeys::Gamepad_FaceButton_Bottom) || Down(EKeys::Gamepad_RightShoulder) || Down(EKeys::LeftShift);
+	In.bHandbrake = ActionEdges.Held(ETotalledAction::Handbrake);
+	In.bBoost = ActionEdges.Held(ETotalledAction::Boost);
 	In.Move = FVector2D(FMath::Clamp(LX + KeyX, -1.0f, 1.0f), FMath::Clamp(LY + KeyY, -1.0f, 1.0f));
-	In.Look = FVector2D(RX + (Down(EKeys::E) ? 1.0f : 0.0f) - (Down(EKeys::Q) ? 1.0f : 0.0f), RY);
+	// Q and E swing the pile-up and results cameras unless a rebinding has claimed them.
+	auto FreeKey = [&Bind, this](const FKey& Key)
+	{
+		return !Bind.IsTaken(Key, false, TotalledInput::EGroup::Driving, TotalledInput::UsePileup | TotalledInput::UseTally) && Down(Key) ? 1.0f : 0.0f;
+	};
+	In.Look = FVector2D(RX + FreeKey(EKeys::E) - FreeKey(EKeys::Q), RY);
 
+	// Menu navigation is fixed so it can never be rebound away: A / Enter / Space confirm, B / Escape go back.
 	const bool bPadConfirm = Pressed(EKeys::Gamepad_FaceButton_Bottom);
 	const bool bKeyConfirm = Pressed(EKeys::Enter) | Pressed(EKeys::SpaceBar);
-	In.bConfirm = bPadConfirm || bKeyConfirm;
-	const bool bPadBack = Pressed(EKeys::Gamepad_FaceButton_Right) | Pressed(EKeys::Gamepad_Special_Right);
+	const bool bPadBack = Pressed(EKeys::Gamepad_FaceButton_Right);
 	const bool bKeyBack = Pressed(EKeys::Escape);
-	In.bBack = bPadBack || bKeyBack;
+	const bool bAttempt = Phase == ETotalledPhase::Intro || Phase == ETotalledPhase::Run || Phase == ETotalledPhase::Pileup;
+	// In the pile-up confirm is DETONATE, and during an attempt back is QUIT TO MENU: both rebindable.
+	In.bConfirm = Phase == ETotalledPhase::Pileup ? ActionEdges.Pressed(ETotalledAction::Detonate) : (bPadConfirm || bKeyConfirm);
+	In.bBack = bAttempt ? ActionEdges.Pressed(ETotalledAction::Quit) : (bPadBack || bKeyBack);
 	In.bNext = Pressed(EKeys::Gamepad_FaceButton_Top) | Pressed(EKeys::N);
-	In.bRestart = Pressed(EKeys::Gamepad_Special_Left) | Pressed(EKeys::R);
+	In.bRestart = ActionEdges.Pressed(ETotalledAction::Restart);
 
 	// A stick flick counts as one menu step.
 	bool bFlickLeft = false;
@@ -457,11 +477,11 @@ void ATotalledGameMode::PollInput()
 	In.bVehNext = Pressed(EKeys::Gamepad_DPad_Down) | Pressed(EKeys::Gamepad_RightShoulder) | Pressed(EKeys::Down) | Pressed(EKeys::S) | Pressed(EKeys::E);
 
 	// Show prompts for whichever device was touched last.
-	if (bPadConfirm || bPadBack || FMath::Abs(LX) + FMath::Abs(LY) + RT + LT > 0.3f || Down(EKeys::Gamepad_DPad_Left) || Down(EKeys::Gamepad_DPad_Right))
+	if (bPadConfirm || bPadBack || PadFresh != 0 || FMath::Abs(LX) + FMath::Abs(LY) + RT + LT > 0.3f || Down(EKeys::Gamepad_DPad_Left) || Down(EKeys::Gamepad_DPad_Right))
 	{
 		Hud->bGamepad = true;
 	}
-	else if (bKeyConfirm || bKeyBack || KeyX != 0.0f || KeyY != 0.0f)
+	else if (bKeyConfirm || bKeyBack || KeyFresh != 0 || KeyX != 0.0f || KeyY != 0.0f)
 	{
 		Hud->bGamepad = false;
 	}
@@ -559,6 +579,7 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 		return;
 	}
 	PollInput();
+	TickOptions(RealDt);
 
 	Dilation = FMath::FInterpTo(Dilation, DilationGoal, RealDt, 7.0f);
 	UGameplayStatics::SetGlobalTimeDilation(this, FMath::Max(Dilation, 0.05f));
@@ -803,8 +824,8 @@ void ATotalledGameMode::TickPileup(float Dt)
 	else
 	{
 		// The player sets the pace: half speed by default, a trigger for deep slow motion, the other to hurry it along.
-		const bool bSlow = Axis(EKeys::Gamepad_LeftTriggerAxis) > 0.3f || Down(EKeys::LeftShift);
-		const bool bFast = bAuto || Axis(EKeys::Gamepad_RightTriggerAxis) > 0.3f || Down(EKeys::Tab);
+		const bool bSlow = ActionEdges.Held(ETotalledAction::SlowMotion);
+		const bool bFast = bAuto || ActionEdges.Held(ETotalledAction::SpeedUp);
 		SetDilation(bSlow ? 0.14f : (bFast ? 1.0f : 0.5f));
 	}
 
@@ -1533,7 +1554,7 @@ void ATotalledGameMode::TickCamera(float Dt)
 
 	Shake = FMath::Max(0.0f, Shake - Dt * 2.2f);
 	const double T = FPlatformTime::Seconds();
-	const FVector ShakeOffset = FVector(FMath::Sin(T * 61.0), FMath::Sin(T * 53.0 + 1.3), FMath::Sin(T * 71.0 + 2.1)) * (Shake * Shake * 26.0);
+	const FVector ShakeOffset = FVector(FMath::Sin(T * 61.0), FMath::Sin(T * 53.0 + 1.3), FMath::Sin(T * 71.0 + 2.1)) * (Shake * Shake * 26.0 * FTotalledSettings::Get().ShakeScale());
 
 	// Any building between the camera and the action goes see-through.
 	{
@@ -1682,6 +1703,10 @@ void ATotalledGameMode::SetDilation(float InDilation)
 
 void ATotalledGameMode::Rumble(float Strength, float Duration)
 {
+	if (!FTotalledSettings::Get().bVibration)
+	{
+		return;
+	}
 	if (APlayerController* PC = GetWorld()->GetFirstPlayerController())
 	{
 		PC->PlayDynamicForceFeedback(FMath::Clamp(Strength, 0.0f, 1.0f), Duration, true, true, true, true);

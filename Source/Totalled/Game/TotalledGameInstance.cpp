@@ -12,6 +12,17 @@ void UTotalledGameInstance::Init()
 	Super::Init();
 	LoadScores();
 	Garage.Load(BestScores);
+	// Read now, applied by the game mode once the world and window exist (ATotalledGameMode::StartOptions).
+	Settings.Load();
+	FTotalledSettings::SetActive(&Settings);
+}
+
+void UTotalledGameInstance::Shutdown()
+{
+	FTotalledSettings::SetActive(nullptr);
+	// The engine has just saved its own settings file; undo what the options changed in it (see TotalledSettings.h).
+	TotalledSettingsApply::RestoreEngineSaves();
+	Super::Shutdown();
 }
 
 FString UTotalledGameInstance::GetScoresPath()

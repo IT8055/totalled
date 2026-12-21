@@ -3,6 +3,7 @@
 #include "CoreMinimal.h"
 #include "Engine/GameInstance.h"
 #include "Game/TotalledGarage.h"
+#include "Game/TotalledSettings.h"
 #include "TotalledGameInstance.generated.h"
 
 /** Holds what must survive between attempts: the selected level and best scores. */
@@ -22,6 +23,10 @@ public:
 
 	/** Vehicles unlocked, medals earned and the last vehicle chosen. Saved beside the best scores. */
 	FGarageSave Garage;
+
+	/** The options screen's settings and control bindings (TotalledSettings.json). FTotalledSettings::Get() reaches them. */
+	FTotalledSettings Settings;
+	virtual void Shutdown() override;
 
 private:
 	void LoadScores();

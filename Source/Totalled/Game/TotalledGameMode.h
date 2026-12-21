@@ -4,6 +4,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "InputCoreTypes.h"
 #include "Game/TotalledHudState.h"
+#include "Game/TotalledInput.h"
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledScoring.h"
 #include "TotalledGameMode.generated.h"
@@ -111,6 +112,29 @@ private:
 	void TickShowcase(float Dt);
 	/** The studio the menu model stands in, its camera and the picture that camera fills. Built once. */
 	void BuildShowcaseStage();
+
+	// Options screen and settings (TotalledGameMode_Options.cpp)
+	struct FOptionsRuntime;
+	/** Applies the saved settings once the world and window exist, fills the button names and reads the options test flags. */
+	void StartOptions();
+	/** Every frame after PollInput: opens and drives the options screen on the menu, and holds back the menu's own input while it is open. */
+	void TickOptions(float Dt);
+	void SetOptionsOpen(bool bOpen);
+	void BuildOptionsRows();
+	void MoveOptionsCursor(int32 RowStep, int32 ColumnStep);
+	void ChangeOptionValue(int32 Step);
+	void PressOptionRow();
+	void SetOptionsPage(int32 Page);
+	void TickOptionsListen(float Dt);
+	void TickOptionsConfirm(float Dt);
+	void OptionsToast(const FString& Text, bool bWarn);
+	/** Button names for every prompt in the HUD, and the speed unit. */
+	void RefreshInputLabels();
+	/** -TotalledOptionsTest: drives the screen with simulated key presses and logs PASS / FAIL lines. */
+	void TickOptionsTest(float Dt);
+	TSharedPtr<FOptionsRuntime> Opt;
+	/** Which rebindable actions are held this frame and which were pressed this frame (see TotalledInput.h). */
+	FTotalledActionEdges ActionEdges;
 
 	UPROPERTY()
 	TObjectPtr<ATotalledEnvironment> Environment;

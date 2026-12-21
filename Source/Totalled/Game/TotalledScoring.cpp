@@ -1,5 +1,6 @@
 #include "Game/TotalledScoring.h"
 #include "Game/TotalledSave.h"
+#include "Game/TotalledSettings.h"
 #include "Game/TotalledAudio.h"
 #include "Game/TotalledGround.h"
 #include "Game/TotalledLevel.h"
@@ -817,7 +818,7 @@ void FTotalledScoring::BuildSkillShots()
 		}
 		else if (Type == TEXT("impact_mph"))
 		{
-			S.Detail = FString::Printf(TEXT("HIT AT %.0f MPH"), B.Threshold);
+			S.Detail = TEXT("HIT AT ") + FTotalledSettings::SpeedText(B.Threshold);
 		}
 		else if (Type == TEXT("collect_all"))
 		{
@@ -1373,7 +1374,7 @@ void FTotalledScoring::HandlePlayerImpact(UVoxelBodyComponent* Body, AActor* Oth
 	ImpactMph = Mph;
 	ImpactName = Tier->Name;
 	ImpactAmount = Scaled(Tier->Pay);
-	Toast(FString::Printf(TEXT("%s %d MPH"), Tier->Name, Mph), Money(ImpactAmount, true), EBonusStyle::Risk, 0, TEXT("impact_speed"), (int32)ImpactAmount);
+	Toast(FString::Printf(TEXT("%s %s"), Tier->Name, *FTotalledSettings::SpeedText((float)Mph)), Money(ImpactAmount, true), EBonusStyle::Risk, 0, TEXT("impact_speed"), (int32)ImpactAmount);
 	Sound(TEXT("bonus_small"), 0.7f, 0.8f + 0.08f * (float)(Tier - ImpactTiers));
 }
 
@@ -1634,7 +1635,7 @@ void FTotalledScoring::BuildTally(int32 Involved, int32 DetonateBase, TArray<FTa
 		}
 		if (ImpactAmount > 0)
 		{
-			Add(TEXT("IMPACT SPEED"), FString::Printf(TEXT("%s %d MPH"), *ImpactName, ImpactMph), 1, ImpactAmount, TEXT("tally_item_big"), 0.9f, EBonusStyle::Risk);
+			Add(TEXT("IMPACT SPEED"), FString::Printf(TEXT("%s %s"), *ImpactName, *FTotalledSettings::SpeedText((float)ImpactMph)), 1, ImpactAmount, TEXT("tally_item_big"), 0.9f, EBonusStyle::Risk);
 		}
 		if (CashTotal > 0)
 		{

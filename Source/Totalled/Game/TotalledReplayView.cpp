@@ -4,6 +4,7 @@
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledGround.h"
 #include "Game/TotalledAudio.h"
+#include "Game/TotalledSettings.h"
 #include "Game/LevelActors.h"
 #include "Voxel/VoxelBodyComponent.h"
 #include "Voxel/VoxelWorldSubsystem.h"
@@ -30,8 +31,8 @@ namespace ReplayView
 
 	float DeadZone(float V)
 	{
-		const float A = FMath::Abs(V);
-		return A < 0.18f ? 0.0f : FMath::Sign(V) * (A - 0.18f) / 0.82f;
+		// The options screen's STICK DEAD ZONE; 0.18 unless the player changed it.
+		return TotalledInput::DeadZone(V);
 	}
 
 	bool SightBlocked(const ATotalledLevel* Level, const FVector& A, const FVector& B)
@@ -126,20 +127,27 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 {
 	using namespace ReplayView;
 	UTotalledAudio* Audio = UTotalledAudio::Get(Mode);
+	// Every transport control is a rebindable action (TotalledInput.h). Defaults: B / Esc, A / Space, X / R, Y / H, RB / C, LB / Z, the D-pad / arrows.
+	const FTotalledBindings& Bind = FTotalledSettings::Get().Bindings;
+	const APlayerController* ViewPC = Mode->GetWorld()->GetFirstPlayerController();
+	ViewerEdges.Update(Bind.HeldBits(ViewPC));
+	auto Act = [this](ETotalledAction A) { return ViewerEdges.Pressed(A); };
+	auto Hold = [this](ETotalledAction A) { return ViewerEdges.Held(A); };
+	// The fixed free camera and camera number keys step aside for any key a replay action has been bound to.
+	auto Free = [&Bind](const FKey& K)
+	{
+		return !Bind.IsTaken(K, K.IsGamepadKey(), TotalledInput::EGroup::Replay, TotalledInput::UseReplay);
+	};
 
 	// Leave: B or Escape.
-	const bool bExitPad = RPressed(EKeys::Gamepad_FaceButton_Right);
-	const bool bExitKey = RPressed(EKeys::Escape);
-	if (bExitPad || bExitKey)
+	if (Act(ETotalledAction::ReplayExit))
 	{
 		CloseReplay();
 		return;
 	}
 
 	// Play / pause: A, Space or Enter. At the end it starts again from the top.
-	const bool bPlayPad = RPressed(EKeys::Gamepad_FaceButton_Bottom);
-	const bool bPlayKey = RPressed(EKeys::SpaceBar) | RPressed(EKeys::Enter);
-	if (bPlayPad || bPlayKey)
+	if (Act(ETotalledAction::ReplayPlay))
 	{
 		if (!bPlaying && PlayT >= EndT - 1.0e-3f)
 		{
@@ -157,7 +165,7 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 	}
 
 	// Restart: X or R.
-	if (RPressed(EKeys::Gamepad_FaceButton_Left) | RPressed(EKeys::R))
+	if (Act(ETotalledAction::ReplayRestart))
 	{
 		Seek(StartT);
 		bPlaying = true;
@@ -168,20 +176,21 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 	}
 
 	// Clean screen: Y or H.
-	if (RPressed(EKeys::Gamepad_FaceButton_Top) | RPressed(EKeys::H))
+	if (Act(ETotalledAction::ReplayHideHud))
 	{
 		bClean = !bClean;
 		CleanAge = 0.0f;
 	}
 
-	// Cameras: bumpers cycle, C or Tab cycles, 1..7 pick one.
+	// Cameras: bumpers cycle, C or Tab cycles (with Shift it goes back), 1..7 pick one.
 	const int32 NumCams = (int32)EReplayCam::Count;
 	int32 CamStep = 0;
-	if (RPressed(EKeys::Gamepad_RightShoulder) | RPressed(EKeys::C) | RPressed(EKeys::Tab))
+	if (Act(ETotalledAction::ReplayNextCamera))
 	{
-		CamStep = (RDown(EKeys::LeftShift) || RDown(EKeys::RightShift)) ? -1 : 1;
+		const bool bShift = (Free(EKeys::LeftShift) && RDown(EKeys::LeftShift)) || (Free(EKeys::RightShift) && RDown(EKeys::RightShift));
+		CamStep = bShift ? -1 : 1;
 	}
-	if (RPressed(EKeys::Gamepad_LeftShoulder))
+	if (Act(ETotalledAction::ReplayPrevCamera))
 	{
 		CamStep = -1;
 	}
@@ -192,27 +201,27 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 	const FKey Digits[] = { EKeys::One, EKeys::Two, EKeys::Three, EKeys::Four, EKeys::Five, EKeys::Six, EKeys::Seven };
 	for (int32 i = 0; i < NumCams && i < UE_ARRAY_COUNT(Digits); ++i)
 	{
-		if (RPressed(Digits[i]) && (int32)Cam != i)
+		if (RPressed(Digits[i]) && Free(Digits[i]) && (int32)Cam != i)
 		{
 			SetCamera((EReplayCam)i);
 		}
 	}
 
 	// Speed: d-pad or arrow keys up and down.
-	if (RPressed(EKeys::Gamepad_DPad_Up) | RPressed(EKeys::Up))
+	if (Act(ETotalledAction::ReplayFaster))
 	{
 		SetSpeedIndex(SpeedIndex + 1);
 	}
-	if (RPressed(EKeys::Gamepad_DPad_Down) | RPressed(EKeys::Down))
+	if (Act(ETotalledAction::ReplaySlower))
 	{
 		SetSpeedIndex(SpeedIndex - 1);
 	}
 
 	// Rewind and fast forward: hold left or right. Paused, a tap steps one frame and a hold scrubs.
-	const bool bTapBack = RPressed(EKeys::Gamepad_DPad_Left) | RPressed(EKeys::Left);
-	const bool bTapFwd = RPressed(EKeys::Gamepad_DPad_Right) | RPressed(EKeys::Right);
-	const bool bBack = RDown(EKeys::Gamepad_DPad_Left) || RDown(EKeys::Left) || (bTest && TestRewind > 0.0f);
-	const bool bFwd = RDown(EKeys::Gamepad_DPad_Right) || RDown(EKeys::Right);
+	const bool bTapBack = Act(ETotalledAction::ReplayRewind);
+	const bool bTapFwd = Act(ETotalledAction::ReplayForward);
+	const bool bBack = Hold(ETotalledAction::ReplayRewind) || (bTest && TestRewind > 0.0f);
+	const bool bFwd = Hold(ETotalledAction::ReplayForward);
 	HoldTime = (bBack || bFwd) ? HoldTime + RealDt : 0.0f;
 	if (!bPlaying && bTapBack)
 	{
@@ -242,9 +251,9 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 	const float LY = DeadZone(Mode->Axis(EKeys::Gamepad_LeftY));
 	const float RX = DeadZone(Mode->Axis(EKeys::Gamepad_RightX));
 	const float RY = DeadZone(Mode->Axis(EKeys::Gamepad_RightY));
-	const float LT = Mode->Axis(EKeys::Gamepad_LeftTriggerAxis);
-	const float RT = Mode->Axis(EKeys::Gamepad_RightTriggerAxis);
-	auto Key = [this](const FKey& K) { return RDown(K) ? 1.0f : 0.0f; };
+	const float LT = Free(EKeys::Gamepad_LeftTriggerAxis) ? Mode->Axis(EKeys::Gamepad_LeftTriggerAxis) : 0.0f;
+	const float RT = Free(EKeys::Gamepad_RightTriggerAxis) ? Mode->Axis(EKeys::Gamepad_RightTriggerAxis) : 0.0f;
+	auto Key = [this, &Free](const FKey& K) { return Free(K) && RDown(K) ? 1.0f : 0.0f; };
 	MoveIn = FVector2D(FMath::Clamp(LX + Key(EKeys::D) - Key(EKeys::A), -1.0f, 1.0f), FMath::Clamp(LY + Key(EKeys::W) - Key(EKeys::S), -1.0f, 1.0f));
 	LookIn = FVector2D(RX + Key(EKeys::L) - Key(EKeys::J), RY + Key(EKeys::I) - Key(EKeys::K));
 	if (APlayerController* PC = Mode->GetWorld()->GetFirstPlayerController())
@@ -256,8 +265,12 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 		const float Scale = 0.15f / (100.0f * FMath::Max(RealDt, 0.001f));
 		LookIn += FVector2D(MX, MY) * Scale;
 	}
+	if (FTotalledSettings::Get().bInvertReplayLookY)
+	{
+		LookIn.Y = -LookIn.Y;
+	}
 	RiseIn = FMath::Clamp(RT - LT + Key(EKeys::E) - Key(EKeys::Q), -1.0f, 1.0f);
-	bBoostIn = RDown(EKeys::Gamepad_LeftThumbstick) || RDown(EKeys::LeftShift) || RDown(EKeys::RightShift);
+	bBoostIn = Key(EKeys::Gamepad_LeftThumbstick) > 0.0f || Key(EKeys::LeftShift) > 0.0f || Key(EKeys::RightShift) > 0.0f;
 	if (bTest)
 	{
 		MoveIn = TestMove;

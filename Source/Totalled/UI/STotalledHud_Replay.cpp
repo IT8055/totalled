@@ -258,7 +258,7 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 		const float Alpha = FMath::Clamp(2.5f - R.CleanAge, 0.0f, 1.0f);
 		if (Alpha > 0.0f)
 		{
-			const TArray<FReplayKeyItem> Items = { { St.bGamepad ? TEXT("Y") : TEXT("H"), TEXT("SHOW HUD") } };
+			const TArray<FReplayKeyItem> Items = { { St.Options.Label(ETotalledAction::ReplayHideHud, St.bGamepad), TEXT("SHOW HUD") } };
 			const float RW = P.RowWidth(Items, 1.0f);
 			P.PillRect(FVector2f(P.W - 40.0f - RW - 28.0f, 1030.0f - 24.0f), FVector2f(RW + 28.0f, 48.0f), RInk(0.62f * Alpha));
 			P.Row(Items, P.W - 40.0f - RW - 14.0f, 1030.0f, 1.0f, Alpha);
@@ -368,29 +368,35 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 
 	// ------------------------------------------------------------ bottom right: compact legend
 	{
-		TArray<FReplayKeyItem> Items;
-		if (St.bGamepad)
+		// Every key comes from the player's bindings (St.Options), so a rebound button is named correctly here.
+		const bool bPad = St.bGamepad;
+		auto Key = [&St, bPad](ETotalledAction Action) { return St.Options.Label(Action, bPad); };
+		auto IsDefault = [&St, bPad](ETotalledAction Action)
 		{
-			Items = {
-				{ TEXT("A"), R.bAtEnd && !R.bPlaying ? TEXT("AGAIN") : (R.bPlaying ? TEXT("PAUSE") : TEXT("PLAY")) },
-				{ TEXT("LB/RB"), TEXT("CAMERA") },
-				{ TEXT("D-PAD"), TEXT("SPEED / REWIND") },
-				{ TEXT("X"), TEXT("RESTART") },
-				{ TEXT("Y"), TEXT("CLEAN") },
-				{ TEXT("B"), TEXT("BACK") },
-			};
+			const TotalledInput::FActionInfo& Info = TotalledInput::Info(Action);
+			return St.Options.Label(Action, bPad) == TotalledInput::KeyLabel(bPad ? Info.DefaultPad : Info.DefaultKey);
+		};
+		TArray<FReplayKeyItem> Items;
+		Items.Add({ Key(ETotalledAction::ReplayPlay), R.bAtEnd && !R.bPlaying ? TEXT("AGAIN") : (R.bPlaying ? TEXT("PAUSE") : TEXT("PLAY")) });
+		FString CameraKeys = bPad ? Key(ETotalledAction::ReplayPrevCamera) + TEXT("/") + Key(ETotalledAction::ReplayNextCamera) : Key(ETotalledAction::ReplayNextCamera);
+		if (!bPad)
+		{
+			CameraKeys += TEXT(" / 1-7");
+		}
+		Items.Add({ CameraKeys, TEXT("CAMERA") });
+		const bool bDefaultCross = IsDefault(ETotalledAction::ReplayFaster) && IsDefault(ETotalledAction::ReplaySlower) && IsDefault(ETotalledAction::ReplayRewind) && IsDefault(ETotalledAction::ReplayForward);
+		if (bDefaultCross)
+		{
+			Items.Add({ bPad ? TEXT("D-PAD") : TEXT("ARROWS"), TEXT("SPEED / REWIND") });
 		}
 		else
 		{
-			Items = {
-				{ TEXT("SPACE"), R.bAtEnd && !R.bPlaying ? TEXT("AGAIN") : (R.bPlaying ? TEXT("PAUSE") : TEXT("PLAY")) },
-				{ TEXT("C / 1-7"), TEXT("CAMERA") },
-				{ TEXT("ARROWS"), TEXT("SPEED / REWIND") },
-				{ TEXT("R"), TEXT("RESTART") },
-				{ TEXT("H"), TEXT("CLEAN") },
-				{ TEXT("ESC"), TEXT("BACK") },
-			};
+			Items.Add({ Key(ETotalledAction::ReplaySlower) + TEXT("/") + Key(ETotalledAction::ReplayFaster), TEXT("SPEED") });
+			Items.Add({ Key(ETotalledAction::ReplayRewind) + TEXT("/") + Key(ETotalledAction::ReplayForward), TEXT("REWIND") });
 		}
+		Items.Add({ Key(ETotalledAction::ReplayRestart), TEXT("RESTART") });
+		Items.Add({ Key(ETotalledAction::ReplayHideHud), TEXT("CLEAN") });
+		Items.Add({ Key(ETotalledAction::ReplayExit), TEXT("BACK") });
 		// As large as fits beside the time read-out on the left.
 		const float Room = BarW - 470.0f;
 		const float U = FMath::Clamp(Room / FMath::Max(P.RowWidth(Items, 1.0f) + 32.0f, 1.0f), 0.7f, 1.0f);

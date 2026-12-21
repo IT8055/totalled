@@ -39,8 +39,28 @@ public:
 	/** Fired for every world sound that actually plays (the replay recorder listens). */
 	FTotalledWorldSoundDelegate OnWorldSound;
 
+	/**
+	 * Options volumes, 0..1. Music and effects each have a sound class that a sound mix scales, so a change is heard at once,
+	 * on sounds already playing too. Master is the audio device's own volume.
+	 */
+	void SetVolumes(float Master, float Music, float Effects);
+
+	/** For the options self-test: the volume the audio device has worked out for each class right now. */
+	FString DescribeVolumes() const;
+
 private:
 	USoundAttenuation* GetAttenuation();
+	/** Creates the two sound classes and pushes the mix that scales them, once. */
+	void EnsureMix();
+
+	UPROPERTY()
+	TObjectPtr<class USoundClass> MusicClass;
+
+	UPROPERTY()
+	TObjectPtr<class USoundClass> EffectsClass;
+
+	UPROPERTY()
+	TObjectPtr<class USoundMix> VolumeMix;
 
 	UPROPERTY()
 	TMap<FName, TObjectPtr<USoundBase>> Cache;

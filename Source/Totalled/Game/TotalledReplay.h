@@ -7,6 +7,7 @@
 #include "Voxel/VoxelTypes.h"
 #include "Voxel/VoxelDebris.h"
 #include "Game/TotalledHudState.h"
+#include "Game/TotalledInput.h"
 #include "TotalledReplay.generated.h"
 
 class ATotalledGameMode;
@@ -398,6 +399,8 @@ private:
 
 	// Viewer input, own edge detection so nothing is shared with the game mode's.
 	TMap<FKey, bool> PrevDown;
+	/** The rebindable replay actions (TotalledInput.h), with their own edges. */
+	FTotalledActionEdges ViewerEdges;
 	FVector2D MoveIn = FVector2D::ZeroVector;
 	FVector2D LookIn = FVector2D::ZeroVector;
 	float RiseIn = 0.0f;

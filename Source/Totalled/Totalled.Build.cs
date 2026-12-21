@@ -29,7 +29,11 @@ public class Totalled : ModuleRules
 			"SlateCore",
 			"UMG",
 			"RenderCore",
-			"RHI"
+			"RHI",
+			// Only for -TotalledOptionsTest, which records the game's output to check the volume settings.
+			"AudioMixer",
+			// Only for -TotalledOptionsTest, which presses buttons as the player's controller would.
+			"ApplicationCore"
 		});
 	}
 }

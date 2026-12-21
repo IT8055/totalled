@@ -3,6 +3,7 @@
 #include "Game/TotalledGameMode.h"
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledAudio.h"
+#include "Game/TotalledSettings.h"
 #include "Game/VoxelVehicle.h"
 #include "Game/LevelActors.h"
 #include "Voxel/VoxelBodyComponent.h"
@@ -1132,6 +1133,7 @@ void UTotalledReplay::OpenReplay()
 	{
 		PrevDown.Add(Key, RDown(Key));
 	}
+	ViewerEdges.Prime(FTotalledSettings::Get().Bindings.HeldBits(Mode->GetWorld()->GetFirstPlayerController()));
 
 	PlayT = StartT;
 	PrevPlayT = StartT;

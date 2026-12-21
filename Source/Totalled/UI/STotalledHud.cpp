@@ -524,11 +524,17 @@ namespace
 	// ---------------------------------------------------------------- Vehicle choice layer
 
 #include "UI/STotalledHud_Garage.inl"
+#include "UI/STotalledHud_Options.inl"
 
 	// ---------------------------------------------------------------- Menu
 
 	void DrawMenu(FPainter& P, const FTotalledHudState& St)
 	{
+		if (St.Options.bOpen)
+		{
+			DrawOptions(P, St);
+			return;
+		}
 		const float T = St.PhaseTime;
 		DrawBackdrop(P, Sat(T * 4.0f));
 
@@ -674,12 +680,14 @@ namespace
 			Items.Add({TEXT("A"), TEXT("START")});
 			Items.Add({TEXT("D-PAD"), TEXT("LEVEL")});
 			Items.Add({TEXT("LB / RB"), TEXT("VEHICLE")});
+			Items.Add({TEXT("Y"), TEXT("OPTIONS")});
 		}
 		else
 		{
 			Items.Add({TEXT("ENTER"), TEXT("START")});
 			Items.Add({TEXT("A / D"), TEXT("LEVEL")});
 			Items.Add({TEXT("W / S"), TEXT("VEHICLE")});
+			Items.Add({TEXT("O"), TEXT("OPTIONS")});
 			Items.Add({TEXT("ESC"), TEXT("QUIT")});
 		}
 		const float PromptPulse = 1.0f + 0.03f * FMath::Sin(static_cast<float>(P.Now) * 5.0f);
@@ -762,8 +770,9 @@ namespace
 			const FVector2f Centre(P.W - 250.0f, P.H - 170.0f);
 			P.Panel(Centre - FVector2f(195.0f, 115.0f), FVector2f(390.0f, 230.0f), Navy(0.92f), Purple());
 			const float Heat = Sat(St.SpeedMph / 120.0f);
-			P.Display(FString::FromInt(FMath::RoundToInt(St.SpeedMph)), Centre + FVector2f(0.0f, -22.0f), 150.0f, FMath::Lerp(FLinearColor::White, Orange(), Heat), 0.5f, 340.0f);
-			P.Display(TEXT("MPH"), Centre + FVector2f(0.0f, 76.0f), 46.0f, Yellow());
+			const float Shown = St.Options.bKmh ? St.SpeedMph * 1.609344f : St.SpeedMph;
+			P.Display(FString::FromInt(FMath::RoundToInt(Shown)), Centre + FVector2f(0.0f, -22.0f), 150.0f, FMath::Lerp(FLinearColor::White, Orange(), Heat), 0.5f, 340.0f);
+			P.Display(St.Options.bKmh ? TEXT("KM/H") : TEXT("MPH"), Centre + FVector2f(0.0f, 76.0f), 46.0f, Yellow());
 		}
 
 		// Car health and boost, bottom left.
@@ -901,21 +910,29 @@ namespace
 			const FVector2f Centre(P.W * 0.5f, 960.0f);
 			const float Pulse = 0.56f * (1.0f + 0.07f * FMath::Sin(static_cast<float>(P.Now) * 13.0f));
 			const FLinearColor Colour = FMath::Lerp(Yellow(), Red(), Blink);
-			const FString Key = St.bGamepad ? TEXT("A") : TEXT("SPACE");
+			const FString Key = St.Options.Label(ETotalledAction::Detonate, St.bGamepad);
+			const bool bDisc = P.IsFaceButton(Key);
 			const FString Label = TEXT("DETONATE!");
 			const float LabelW = P.TextWidth(Label, 96.0f);
-			const float KeyW = St.bGamepad ? 92.0f : P.TextWidth(Key, 40.0f, false) + 40.0f;
+			const float KeyW = bDisc ? 92.0f : P.TextWidth(Key, 40.0f, false) + 40.0f;
 			const float Total = KeyW + 24.0f + LabelW;
 			const float X = Centre.X - Total * 0.5f;
 
 			FGroupScope Scope(P, Centre, Pulse, FMath::Sin(static_cast<float>(P.Now) * 9.0f) * 1.5f);
 			P.PillRect(Centre - FVector2f(Total * 0.5f + 50.0f, 80.0f), FVector2f(Total + 100.0f, 160.0f), Ink(0.7f));
 			const FVector2f KeyCentre(X + KeyW * 0.5f, Centre.Y);
-			if (St.bGamepad)
+			if (bDisc)
 			{
 				P.Disc(KeyCentre, 50.0f, Ink());
 				P.Disc(KeyCentre, 44.0f, FPainter::ButtonColour(Key));
-				P.Body(Key, KeyCentre, 56.0f, FLinearColor::White);
+				if (Key == TEXT("Y"))
+				{
+					P.Plain(Key, KeyCentre, 58.0f, Ink());
+				}
+				else
+				{
+					P.Body(Key, KeyCentre, 56.0f, FLinearColor::White);
+				}
 			}
 			else
 			{
@@ -931,7 +948,15 @@ namespace
 		{
 			const float Alpha = Sat(T / 0.4f) * (1.0f - Sat((T - 5.0f) / 1.0f));
 			TArray<FPromptItem> Items;
-			Items.Add({St.bGamepad ? TEXT("L-STICK") : TEXT("WASD"), TEXT("STEER THE WRECK")});
+			FString Keys = TEXT("L-STICK");
+			if (!St.bGamepad)
+			{
+				const FString Parts[] = {St.Options.Label(ETotalledAction::Accelerate, false), St.Options.Label(ETotalledAction::SteerLeft, false),
+					St.Options.Label(ETotalledAction::Brake, false), St.Options.Label(ETotalledAction::SteerRight, false)};
+				const bool bSingle = Parts[0].Len() == 1 && Parts[1].Len() == 1 && Parts[2].Len() == 1 && Parts[3].Len() == 1;
+				Keys = bSingle ? Parts[0] + Parts[1] + Parts[2] + Parts[3] : FString::Join(TArray<FString>(Parts, 4), TEXT(" "));
+			}
+			Items.Add({Keys, TEXT("STEER THE WRECK")});
 			P.Prompts(FVector2f(P.W * 0.5f, 990.0f), Items, Alpha);
 		}
 	}
