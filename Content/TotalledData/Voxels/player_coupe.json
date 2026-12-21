@@ -1,0 +1,84 @@
+{
+  "name": "player_coupe",
+  "category": "car",
+  "size_vox": [
+    29,
+    12,
+    8
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "glass",
+    "4": "plastic",
+    "5": "plastic",
+    "6": "plastic",
+    "7": "plastic",
+    "8": "metal",
+    "9": "chrome",
+    "10": "light_head",
+    "11": "light_tail",
+    "12": "light_amber",
+    "13": "plastic",
+    "14": "plastic",
+    "15": "interior",
+    "16": "interior",
+    "17": "plastic",
+    "18": "plastic",
+    "19": "plastic",
+    "20": "plastic",
+    "21": "fuel",
+    "22": "paint"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.78,
+    "22": 0.55
+  },
+  "wheels": [
+    {
+      "pos_vox": [
+        6.0,
+        1.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        6.0,
+        11.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        23.0,
+        1.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        23.0,
+        11.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": true,
+      "drive": false
+    }
+  ],
+  "mass_kg": 1250,
+  "value": 38000,
+  "notes": "Low sporty coupe, bonnet stripe uses the second paint shade (index 'stripe')."
+}

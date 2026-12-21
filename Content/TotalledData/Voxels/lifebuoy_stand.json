@@ -1,0 +1,18 @@
+{
+  "name": "lifebuoy_stand",
+  "category": "prop",
+  "size_vox": [
+    3,
+    7,
+    12
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "paint",
+    "3": "paint"
+  },
+  "mass_kg": 25,
+  "value": 150,
+  "notes": "Lifebuoy ring on a post, ring faces +X"
+}

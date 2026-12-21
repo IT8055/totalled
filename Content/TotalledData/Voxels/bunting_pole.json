@@ -1,0 +1,23 @@
+{
+  "name": "bunting_pole",
+  "category": "prop",
+  "size_vox": [
+    3,
+    15,
+    23
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "paint",
+    "3": "paint",
+    "4": "metal",
+    "5": "cloth",
+    "6": "cloth",
+    "7": "cloth",
+    "8": "cloth"
+  },
+  "mass_kg": 20,
+  "value": 120,
+  "notes": "Pole with a short string of flags toward +Y"
+}

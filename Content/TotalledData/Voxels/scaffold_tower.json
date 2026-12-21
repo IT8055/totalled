@@ -1,0 +1,21 @@
+{
+  "name": "scaffold_tower",
+  "category": "prop",
+  "size_vox": [
+    13,
+    13,
+    40
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "rubber",
+    "2": "metal",
+    "3": "metal",
+    "4": "wood",
+    "5": "wood",
+    "6": "metal"
+  },
+  "mass_kg": 350,
+  "value": 1500,
+  "notes": "Mobile scaffold tower 2x2x6 m"
+}

@@ -1,0 +1,21 @@
+{
+  "name": "planter_tree",
+  "category": "prop",
+  "size_vox": [
+    12,
+    12,
+    30
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "wood",
+    "4": "foliage",
+    "5": "foliage",
+    "6": "foliage"
+  },
+  "mass_kg": 600,
+  "value": 700,
+  "notes": "Square planter with small round tree"
+}

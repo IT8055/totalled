@@ -1,0 +1,22 @@
+{
+  "name": "flower_bed",
+  "category": "prop",
+  "size_vox": [
+    21,
+    21,
+    5
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "foliage",
+    "4": "foliage",
+    "5": "foliage",
+    "6": "foliage",
+    "7": "foliage"
+  },
+  "mass_kg": 800,
+  "value": 500,
+  "notes": "3 m round flower bed"
+}

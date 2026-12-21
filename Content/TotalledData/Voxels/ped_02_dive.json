@@ -1,0 +1,24 @@
+{
+  "name": "ped_02_dive",
+  "category": "ped",
+  "size_vox": [
+    15,
+    5,
+    4
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "skin",
+    "3": "cloth",
+    "4": "cloth",
+    "5": "cloth",
+    "6": "rubber",
+    "7": "plastic",
+    "8": "cloth",
+    "9": "cloth",
+    "10": "plastic"
+  },
+  "mass_kg": 75,
+  "value": 0,
+  "notes": "builder diving clear along +X, arms ahead"
+}

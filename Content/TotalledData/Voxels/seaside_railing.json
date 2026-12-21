@@ -1,0 +1,16 @@
+{
+  "name": "seaside_railing",
+  "category": "prop",
+  "size_vox": [
+    2,
+    27,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint"
+  },
+  "mass_kg": 120,
+  "value": 500,
+  "notes": "4 m white iron railing segment"
+}

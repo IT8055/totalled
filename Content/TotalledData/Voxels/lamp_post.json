@@ -1,0 +1,19 @@
+{
+  "name": "lamp_post",
+  "category": "prop",
+  "size_vox": [
+    4,
+    10,
+    54
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "3": "metal",
+    "4": "light_head"
+  },
+  "mass_kg": 150,
+  "value": 1800,
+  "notes": "8 m street lamp, arm and head toward +Y"
+}

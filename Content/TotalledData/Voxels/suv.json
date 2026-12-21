@@ -1,0 +1,81 @@
+{
+  "name": "suv",
+  "category": "car",
+  "size_vox": [
+    31,
+    13,
+    12
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "glass",
+    "4": "plastic",
+    "5": "plastic",
+    "6": "plastic",
+    "7": "plastic",
+    "8": "metal",
+    "9": "chrome",
+    "10": "light_head",
+    "11": "light_tail",
+    "12": "light_amber",
+    "13": "plastic",
+    "14": "plastic",
+    "15": "interior",
+    "16": "interior",
+    "17": "plastic",
+    "18": "plastic",
+    "19": "plastic",
+    "20": "plastic",
+    "21": "fuel"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.78
+  },
+  "wheels": [
+    {
+      "pos_vox": [
+        6.5,
+        1.0,
+        1.5
+      ],
+      "model": "wheel_van",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        6.5,
+        12.0,
+        1.5
+      ],
+      "model": "wheel_van",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        24.5,
+        1.0,
+        1.5
+      ],
+      "model": "wheel_van",
+      "steer": true,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        24.5,
+        12.0,
+        1.5
+      ],
+      "model": "wheel_van",
+      "steer": true,
+      "drive": true
+    }
+  ],
+  "mass_kg": 2100,
+  "value": 42000
+}

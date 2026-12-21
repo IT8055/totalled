@@ -1,0 +1,23 @@
+{
+  "name": "rock_stall",
+  "category": "prop",
+  "size_vox": [
+    9,
+    12,
+    16
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "wood",
+    "4": "wood",
+    "5": "cargo",
+    "6": "cargo",
+    "7": "cargo",
+    "8": "cargo"
+  },
+  "mass_kg": 120,
+  "value": 600,
+  "notes": "Striped seaside rock stall, front +X"
+}

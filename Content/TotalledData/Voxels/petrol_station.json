@@ -1,0 +1,42 @@
+{
+  "name": "petrol_station",
+  "category": "building",
+  "size_vox": [
+    100,
+    94,
+    40
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "2": "paint",
+    "3": "paint",
+    "4": "concrete",
+    "5": "concrete",
+    "6": "interior",
+    "7": "glass",
+    "8": "light_sign",
+    "9": "wood",
+    "10": "interior",
+    "11": "cargo",
+    "12": "cargo",
+    "13": "cargo",
+    "14": "cargo",
+    "15": "cargo",
+    "16": "cargo",
+    "17": "cargo",
+    "18": "metal",
+    "19": "light_sign",
+    "20": "concrete",
+    "21": "paint",
+    "22": "concrete",
+    "23": "metal",
+    "24": "fuel",
+    "25": "glass",
+    "26": "paint",
+    "27": "metal",
+    "28": "light_sign"
+  },
+  "mass_kg": 0,
+  "value": 1200000,
+  "notes": "Petrol station: canopy at z30 on four columns, 2 pump islands with enclosed fuel, shop at the back, price pylon. Front +X."
+}

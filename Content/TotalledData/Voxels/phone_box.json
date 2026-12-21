@@ -1,0 +1,19 @@
+{
+  "name": "phone_box",
+  "category": "prop",
+  "size_vox": [
+    7,
+    7,
+    17
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "glass",
+    "3": "paint",
+    "4": "light_amber"
+  },
+  "mass_kg": 700,
+  "value": 6000,
+  "notes": "Classic red kiosk, door on +X"
+}

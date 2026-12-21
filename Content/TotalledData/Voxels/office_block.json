@@ -1,0 +1,36 @@
+{
+  "name": "office_block",
+  "category": "building",
+  "size_vox": [
+    100,
+    120,
+    200
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "concrete",
+    "3": "interior",
+    "4": "concrete",
+    "5": "interior",
+    "6": "concrete",
+    "7": "glass",
+    "8": "chrome",
+    "9": "metal",
+    "10": "light_sign",
+    "11": "interior",
+    "12": "light_sign",
+    "13": "interior",
+    "14": "glass",
+    "15": "interior",
+    "16": "metal",
+    "17": "cargo",
+    "18": "paint",
+    "19": "paint",
+    "20": "metal",
+    "21": "paint"
+  },
+  "mass_kg": 0,
+  "value": 6000000,
+  "notes": "Modern office block, 9 storeys, glass ribbons on +X and +Y, entrance canopy protrudes 8 voxels."
+}

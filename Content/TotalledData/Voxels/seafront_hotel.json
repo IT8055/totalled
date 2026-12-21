@@ -1,0 +1,43 @@
+{
+  "name": "seafront_hotel",
+  "category": "building",
+  "size_vox": [
+    80,
+    160,
+    114
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "concrete",
+    "3": "wood",
+    "4": "concrete",
+    "5": "interior",
+    "6": "concrete",
+    "7": "glass",
+    "8": "paint",
+    "9": "stone",
+    "10": "metal",
+    "11": "stone",
+    "12": "paint",
+    "13": "paint",
+    "14": "light_sign",
+    "15": "metal",
+    "16": "brick",
+    "17": "stone",
+    "18": "stone",
+    "19": "wood",
+    "20": "wood",
+    "21": "light_sign",
+    "22": "interior",
+    "23": "interior",
+    "24": "interior",
+    "25": "interior",
+    "26": "wood",
+    "27": "interior",
+    "28": "interior"
+  },
+  "mass_kg": 0,
+  "value": 8000000,
+  "notes": "Victorian seafront hotel: 3 bay windows full height, iron balconies, slate roof with dormers. Bays protrude 5."
+}

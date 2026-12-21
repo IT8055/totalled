@@ -1,0 +1,19 @@
+{
+  "name": "litter_bin",
+  "category": "prop",
+  "size_vox": [
+    4,
+    4,
+    8
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "paint",
+    "3": "plastic",
+    "4": "paint"
+  },
+  "mass_kg": 15,
+  "value": 80,
+  "notes": "Street litter bin, opening on +X"
+}

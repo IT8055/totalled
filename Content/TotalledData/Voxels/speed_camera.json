@@ -1,0 +1,21 @@
+{
+  "name": "speed_camera",
+  "category": "prop",
+  "size_vox": [
+    5,
+    4,
+    27
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "3": "paint",
+    "4": "glass",
+    "5": "light_head",
+    "6": "metal"
+  },
+  "mass_kg": 90,
+  "value": 3000,
+  "notes": "Yellow camera housing on grey pole, lenses toward +X"
+}

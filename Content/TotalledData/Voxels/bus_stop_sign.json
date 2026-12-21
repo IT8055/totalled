@@ -1,0 +1,19 @@
+{
+  "name": "bus_stop_sign",
+  "category": "prop",
+  "size_vox": [
+    3,
+    7,
+    17
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "metal",
+    "3": "paint",
+    "4": "paint"
+  },
+  "mass_kg": 20,
+  "value": 350,
+  "notes": "Flag sign, face toward +X"
+}

@@ -1,0 +1,30 @@
+{
+  "name": "lighthouse",
+  "category": "building",
+  "size_vox": [
+    34,
+    34,
+    134
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "concrete",
+    "4": "stone",
+    "5": "wood",
+    "6": "metal",
+    "7": "glass",
+    "8": "metal",
+    "9": "light_sign",
+    "10": "chrome",
+    "11": "metal",
+    "12": "wood",
+    "13": "cargo",
+    "14": "wood",
+    "15": "wood"
+  },
+  "mass_kg": 0,
+  "value": 700000,
+  "notes": "Lighthouse: red/white bands, glowing lantern room, gallery rail. Door on +X."
+}

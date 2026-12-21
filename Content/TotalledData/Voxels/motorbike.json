@@ -1,0 +1,33 @@
+{
+  "name": "motorbike",
+  "category": "bike",
+  "size_vox": [
+    14,
+    5,
+    8
+  ],
+  "ground_z_vox": 0.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "rubber",
+    "4": "chrome",
+    "5": "metal",
+    "6": "chrome",
+    "7": "plastic",
+    "8": "interior",
+    "9": "light_head",
+    "10": "light_tail",
+    "11": "light_amber",
+    "12": "glass",
+    "13": "fuel"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.7
+  },
+  "wheels": [],
+  "mass_kg": 190,
+  "value": 6000,
+  "notes": "Wheels are part of the body (no wheel models). Ground is z=0."
+}

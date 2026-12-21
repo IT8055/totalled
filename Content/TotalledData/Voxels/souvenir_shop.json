@@ -1,0 +1,39 @@
+{
+  "name": "souvenir_shop",
+  "category": "building",
+  "size_vox": [
+    46,
+    54,
+    40
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "wood",
+    "3": "paint",
+    "4": "interior",
+    "5": "concrete",
+    "6": "paint",
+    "7": "paint",
+    "8": "glass",
+    "9": "light_sign",
+    "10": "paint",
+    "11": "paint",
+    "16": "cargo",
+    "17": "cargo",
+    "18": "cargo",
+    "19": "cargo",
+    "20": "cargo",
+    "21": "cargo",
+    "22": "cargo",
+    "23": "wood",
+    "24": "cargo",
+    "25": "interior",
+    "26": "metal",
+    "27": "wood",
+    "28": "wood"
+  },
+  "mass_kg": 0,
+  "value": 280000,
+  "notes": "Seaside souvenir shop, striped awning, racks out front (attached), giant bucket and spade on the roof. Awning and racks protrude 7."
+}

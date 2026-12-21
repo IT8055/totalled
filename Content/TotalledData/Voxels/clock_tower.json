@@ -1,0 +1,32 @@
+{
+  "name": "clock_tower",
+  "category": "building",
+  "size_vox": [
+    24,
+    24,
+    94
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "stone",
+    "4": "brick",
+    "6": "interior",
+    "7": "foliage",
+    "8": "foliage",
+    "9": "foliage",
+    "10": "metal",
+    "11": "wood",
+    "12": "glass",
+    "13": "brick",
+    "14": "paint",
+    "15": "paint",
+    "16": "metal",
+    "17": "wood",
+    "18": "metal"
+  },
+  "mass_kg": 0,
+  "value": 600000,
+  "notes": "Roundabout clock tower: stone base with door on +X, brick shaft, clock dials on all four faces, copper-green hip roof."
+}

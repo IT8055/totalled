@@ -1,0 +1,26 @@
+{
+  "name": "beach_umbrella",
+  "category": "prop",
+  "size_vox": [
+    17,
+    17,
+    19
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint"
+  },
+  "tint": {
+    "2": 1.0
+  },
+  "default_tint": [
+    40,
+    150,
+    235
+  ],
+  "mass_kg": 8,
+  "value": 40,
+  "notes": "Striped beach umbrella"
+}

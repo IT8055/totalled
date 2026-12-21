@@ -1,0 +1,17 @@
+{
+  "name": "fountain",
+  "category": "prop",
+  "size_vox": [
+    27,
+    27,
+    21
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "glass"
+  },
+  "mass_kg": 5000,
+  "value": 4000,
+  "notes": "4 m round fountain with two tiers"
+}

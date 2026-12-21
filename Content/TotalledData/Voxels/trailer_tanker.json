@@ -1,0 +1,159 @@
+{
+  "name": "trailer_tanker",
+  "category": "trailer",
+  "size_vox": [
+    77,
+    17,
+    18
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "5": "plastic",
+    "9": "metal",
+    "10": "chrome",
+    "12": "light_tail",
+    "13": "light_amber",
+    "15": "plastic",
+    "25": "fuel",
+    "26": "metal"
+  },
+  "tint": {
+    "1": 1.0
+  },
+  "default_tint": [
+    225,
+    230,
+    240
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        7.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        7.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        7.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        7.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        16.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        16.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        16.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        16.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        25.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        25.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        25.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        25.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    }
+  ],
+  "mass_kg": 30000,
+  "value": 180000,
+  "hitch_vox": [
+    70.0,
+    8.5,
+    6.0
+  ],
+  "notes": "Tanker semi-trailer. Fuel is fully enclosed by the chrome tank shell; painted bands use the tint index."
+}

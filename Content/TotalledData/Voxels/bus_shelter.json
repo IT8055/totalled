@@ -1,0 +1,24 @@
+{
+  "name": "bus_shelter",
+  "category": "prop",
+  "size_vox": [
+    8,
+    28,
+    18
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "glass",
+    "3": "metal",
+    "4": "paint",
+    "5": "wood",
+    "6": "metal",
+    "7": "paint",
+    "8": "paint",
+    "9": "plastic"
+  },
+  "mass_kg": 400,
+  "value": 3500,
+  "notes": "4 m shelter, open to +X"
+}

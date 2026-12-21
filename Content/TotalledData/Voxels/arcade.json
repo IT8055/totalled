@@ -1,0 +1,40 @@
+{
+  "name": "arcade",
+  "category": "building",
+  "size_vox": [
+    80,
+    106,
+    60
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "interior",
+    "4": "concrete",
+    "5": "paint",
+    "6": "light_sign",
+    "7": "light_sign",
+    "8": "light_sign",
+    "9": "paint",
+    "10": "paint",
+    "11": "paint",
+    "12": "light_sign",
+    "13": "light_sign",
+    "14": "light_sign",
+    "15": "paint",
+    "16": "paint",
+    "17": "paint",
+    "18": "paint",
+    "19": "glass",
+    "20": "cargo",
+    "21": "metal",
+    "22": "interior",
+    "23": "cargo",
+    "24": "cargo",
+    "25": "cargo"
+  },
+  "mass_kg": 0,
+  "value": 1500000,
+  "notes": "Amusement arcade, open front under a lit ARCADE board (z32-59). Cabinets inside. Front +X; sign relief protrudes 3 voxels."
+}

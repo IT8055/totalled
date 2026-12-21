@@ -1,0 +1,6 @@
+*.uasset binary
+*.umap binary
+*.wav binary
+*.flac binary
+*.png binary
+*.vox binary

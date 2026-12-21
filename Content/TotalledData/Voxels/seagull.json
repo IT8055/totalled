@@ -1,0 +1,19 @@
+{
+  "name": "seagull",
+  "category": "prop",
+  "size_vox": [
+    4,
+    3,
+    3
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "cloth",
+    "4": "paint"
+  },
+  "mass_kg": 1,
+  "value": 0,
+  "notes": "Tiny seagull, beak toward +X"
+}

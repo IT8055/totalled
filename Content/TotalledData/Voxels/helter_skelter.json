@@ -1,0 +1,25 @@
+{
+  "name": "helter_skelter",
+  "category": "building",
+  "size_vox": [
+    44,
+    44,
+    94
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "concrete",
+    "4": "wood",
+    "5": "paint",
+    "6": "metal",
+    "7": "cloth",
+    "8": "cloth",
+    "9": "cargo",
+    "10": "cargo"
+  },
+  "mass_kg": 0,
+  "value": 450000,
+  "notes": "Helter skelter: red/white banded tapering tower, three-turn yellow spiral slide, flag on top. Door on +X."
+}

@@ -1,0 +1,22 @@
+{
+  "name": "traffic_light",
+  "category": "prop",
+  "size_vox": [
+    6,
+    4,
+    25
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "3": "plastic",
+    "4": "paint",
+    "5": "light_tail",
+    "6": "light_amber",
+    "7": "light_sign"
+  },
+  "mass_kg": 60,
+  "value": 1200,
+  "notes": "UK style signal head facing +X"
+}

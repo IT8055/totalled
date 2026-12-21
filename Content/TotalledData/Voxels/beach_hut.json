@@ -1,0 +1,38 @@
+{
+  "name": "beach_hut",
+  "category": "building",
+  "size_vox": [
+    20,
+    16,
+    20
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "4": "wood",
+    "5": "paint",
+    "6": "paint",
+    "7": "glass",
+    "8": "metal",
+    "9": "wood",
+    "10": "cloth",
+    "11": "cloth",
+    "12": "cloth",
+    "13": "cloth",
+    "14": "cargo"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72
+  },
+  "default_tint": [
+    150,
+    215,
+    235
+  ],
+  "mass_kg": 0,
+  "value": 25000,
+  "notes": "Beach hut with gable facing +X. Paint index of the tinted walls (hut_wall 1.0, hut_door 0.72) is recoloured per instance; stripes are white."
+}

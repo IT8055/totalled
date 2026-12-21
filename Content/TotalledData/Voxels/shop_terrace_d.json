@@ -1,0 +1,43 @@
+{
+  "name": "shop_terrace_d",
+  "category": "building",
+  "size_vox": [
+    60,
+    54,
+    80
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "brick",
+    "2": "stone",
+    "3": "wood",
+    "4": "stone",
+    "5": "interior",
+    "6": "concrete",
+    "7": "glass",
+    "8": "paint",
+    "9": "brick",
+    "11": "paint",
+    "12": "metal",
+    "13": "stone",
+    "14": "cargo",
+    "15": "cargo",
+    "16": "cargo",
+    "17": "cargo",
+    "18": "cargo",
+    "19": "cargo",
+    "20": "cargo",
+    "21": "wood",
+    "22": "wood",
+    "23": "interior",
+    "24": "metal",
+    "25": "glass",
+    "26": "interior",
+    "27": "wood",
+    "28": "interior",
+    "29": "interior"
+  },
+  "mass_kg": 0,
+  "value": 460000,
+  "notes": "Bookshop, dark green shopfront, ground bay window and first floor bay, brown brick."
+}

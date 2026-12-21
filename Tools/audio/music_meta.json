@@ -1,0 +1,17 @@
+{
+ "music_menu_loop": {
+  "loop": true,
+  "family": "music",
+  "how": "ACE-Step 1.5 turbo (ComfyUI), requested 124 BPM E minor, instrumental, hard revamp prompt; best of 5 seeds by measurement (seed 505). Measured tempo 124.0 BPM; 16-bar bar-aligned window taken from 42.1 s with the 3 s tail cross-faded into the head (equal power)."
+ },
+ "music_tally_loop": {
+  "loop": true,
+  "family": "music",
+  "how": "ACE-Step 1.5 turbo (ComfyUI), requested 128 BPM D minor, instrumental, hard revamp prompt; best of 5 seeds by measurement (seed 505). Measured tempo 128.0 BPM; 16-bar bar-aligned window taken from 44.1 s with the 3 s tail cross-faded into the head (equal power)."
+ },
+ "music_run_loop": {
+  "loop": true,
+  "family": "music",
+  "how": "ACE-Step 1.5 turbo (ComfyUI), requested 174 BPM F minor, instrumental, hard revamp prompt; best of 5 seeds by measurement (seed 202). Measured tempo 172.0 BPM; 32-bar bar-aligned window taken from 32.4 s with the 3 s tail cross-faded into the head (equal power)."
+ }
+}

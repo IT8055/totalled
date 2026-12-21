@@ -1,0 +1,21 @@
+{
+  "name": "gantry_sign",
+  "category": "building",
+  "size_vox": [
+    10,
+    106,
+    52
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "4": "concrete",
+    "5": "paint",
+    "6": "paint",
+    "7": "light_sign"
+  },
+  "mass_kg": 0,
+  "value": 350000,
+  "notes": "Overhead sign gantry with three motorway signs facing +X. Legs at y ends."
+}

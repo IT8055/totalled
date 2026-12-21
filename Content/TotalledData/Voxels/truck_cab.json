@@ -1,0 +1,113 @@
+{
+  "name": "truck_cab",
+  "category": "truck",
+  "size_vox": [
+    40,
+    17,
+    25
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "4": "glass",
+    "5": "plastic",
+    "7": "plastic",
+    "9": "metal",
+    "10": "chrome",
+    "11": "light_head",
+    "13": "light_amber",
+    "14": "plastic",
+    "16": "interior",
+    "17": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "20": "plastic",
+    "21": "plastic",
+    "25": "fuel",
+    "26": "metal",
+    "27": "plastic",
+    "28": "metal"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.55
+  },
+  "default_tint": [
+    225,
+    45,
+    40
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        34.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        34.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        9.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        9.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        9.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        9.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    }
+  ],
+  "mass_kg": 8000,
+  "value": 90000,
+  "hitch_vox": [
+    8.0,
+    8.5,
+    6.0
+  ],
+  "notes": "Cab-over tractor unit. hitch_vox = fifth wheel coupling point (trailer deck underside is z=6)."
+}

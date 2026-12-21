@@ -1,0 +1,22 @@
+{
+  "name": "bike_rack",
+  "category": "prop",
+  "size_vox": [
+    14,
+    11,
+    8
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "rubber",
+    "2": "metal",
+    "3": "paint",
+    "4": "plastic",
+    "5": "paint",
+    "6": "paint",
+    "7": "metal"
+  },
+  "mass_kg": 90,
+  "value": 700,
+  "notes": "Rack with three parked bikes"
+}

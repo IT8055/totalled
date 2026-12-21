@@ -1,0 +1,21 @@
+{
+  "name": "street_cabinet",
+  "category": "prop",
+  "size_vox": [
+    3,
+    8,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "paint",
+    "3": "paint",
+    "4": "paint",
+    "5": "paint",
+    "6": "metal"
+  },
+  "mass_kg": 120,
+  "value": 800,
+  "notes": "Green utility cabinet"
+}

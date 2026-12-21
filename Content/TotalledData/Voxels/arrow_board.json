@@ -1,0 +1,21 @@
+{
+  "name": "arrow_board",
+  "category": "prop",
+  "size_vox": [
+    27,
+    16,
+    22
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "rubber",
+    "3": "metal",
+    "4": "metal",
+    "5": "plastic",
+    "6": "light_amber"
+  },
+  "mass_kg": 400,
+  "value": 4000,
+  "notes": "Trailer arrow board, amber arrow lights toward +Y"
+}

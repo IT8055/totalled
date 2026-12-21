@@ -1,0 +1,18 @@
+{
+  "name": "cone",
+  "category": "prop",
+  "size_vox": [
+    6,
+    6,
+    6
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "plastic",
+    "2": "paint",
+    "3": "paint"
+  },
+  "mass_kg": 3,
+  "value": 15,
+  "notes": "Traffic cone"
+}

@@ -1,0 +1,31 @@
+{
+  "name": "ice_cream_kiosk",
+  "category": "building",
+  "size_vox": [
+    26,
+    26,
+    36
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "paint",
+    "3": "paint",
+    "4": "wood",
+    "5": "paint",
+    "6": "paint",
+    "7": "metal",
+    "8": "cargo",
+    "9": "cargo",
+    "10": "cargo",
+    "11": "cargo",
+    "12": "cargo",
+    "13": "light_sign",
+    "14": "paint",
+    "15": "paint",
+    "16": "paint"
+  },
+  "mass_kg": 0,
+  "value": 90000,
+  "notes": "Round striped ice cream kiosk, serving window on +X, giant cone and scoops on the roof."
+}

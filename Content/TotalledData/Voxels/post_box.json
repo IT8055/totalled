@@ -1,0 +1,19 @@
+{
+  "name": "post_box",
+  "category": "prop",
+  "size_vox": [
+    6,
+    6,
+    11
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "plastic",
+    "4": "paint"
+  },
+  "mass_kg": 400,
+  "value": 1500,
+  "notes": "Red pillar box, slot on +X"
+}

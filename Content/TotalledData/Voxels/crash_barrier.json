@@ -1,0 +1,18 @@
+{
+  "name": "crash_barrier",
+  "category": "prop",
+  "size_vox": [
+    4,
+    27,
+    7
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "3": "light_amber"
+  },
+  "mass_kg": 150,
+  "value": 400,
+  "notes": "4 m armco W-beam segment, traffic side +X"
+}

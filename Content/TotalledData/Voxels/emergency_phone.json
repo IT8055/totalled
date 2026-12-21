@@ -1,0 +1,20 @@
+{
+  "name": "emergency_phone",
+  "category": "prop",
+  "size_vox": [
+    3,
+    4,
+    13
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "paint",
+    "3": "paint",
+    "4": "paint",
+    "5": "plastic"
+  },
+  "mass_kg": 25,
+  "value": 600,
+  "notes": "Orange emergency telephone box on post"
+}

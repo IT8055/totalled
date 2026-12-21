@@ -1,0 +1,25 @@
+{
+  "name": "billboard_big",
+  "category": "building",
+  "size_vox": [
+    8,
+    60,
+    66
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "3": "concrete",
+    "4": "paint",
+    "5": "paint",
+    "6": "paint",
+    "7": "paint",
+    "8": "paint",
+    "9": "paint",
+    "10": "light_sign"
+  },
+  "mass_kg": 0,
+  "value": 180000,
+  "notes": "Roadside billboard on two steel posts; board 54x30 starts at z30. Abstract advert on +X."
+}

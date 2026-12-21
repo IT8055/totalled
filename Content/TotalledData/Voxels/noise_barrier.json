@@ -1,0 +1,19 @@
+{
+  "name": "noise_barrier",
+  "category": "prop",
+  "size_vox": [
+    4,
+    67,
+    20
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "metal",
+    "3": "wood",
+    "4": "wood"
+  },
+  "mass_kg": 3000,
+  "value": 2500,
+  "notes": "10 m timber panel noise barrier with steel posts"
+}

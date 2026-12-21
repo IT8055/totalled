@@ -1,0 +1,21 @@
+{
+  "name": "skip",
+  "category": "prop",
+  "size_vox": [
+    16,
+    10,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "cargo",
+    "3": "cargo",
+    "4": "cargo",
+    "5": "metal",
+    "6": "paint"
+  },
+  "mass_kg": 900,
+  "value": 400,
+  "notes": "Yellow skip with rubble"
+}

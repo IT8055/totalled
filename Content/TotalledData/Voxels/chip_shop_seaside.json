@@ -1,0 +1,39 @@
+{
+  "name": "chip_shop_seaside",
+  "category": "building",
+  "size_vox": [
+    54,
+    54,
+    46
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "paint",
+    "3": "wood",
+    "4": "paint",
+    "5": "interior",
+    "6": "concrete",
+    "7": "glass",
+    "9": "light_sign",
+    "10": "paint",
+    "11": "light_sign",
+    "12": "paint",
+    "13": "light_sign",
+    "14": "metal",
+    "15": "light_amber",
+    "16": "cargo",
+    "17": "metal",
+    "18": "cargo",
+    "19": "interior",
+    "20": "wood",
+    "21": "interior",
+    "22": "interior",
+    "23": "interior",
+    "24": "interior",
+    "25": "wood"
+  },
+  "mass_kg": 0,
+  "value": 350000,
+  "notes": "Seaside chip shop, blue and white, glowing fish sign on the first floor, awning protrudes 5."
+}

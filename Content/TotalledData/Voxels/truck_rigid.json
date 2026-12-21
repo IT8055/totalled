@@ -1,0 +1,113 @@
+{
+  "name": "truck_rigid",
+  "category": "truck",
+  "size_vox": [
+    50,
+    16,
+    23
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "4": "glass",
+    "5": "plastic",
+    "7": "plastic",
+    "9": "metal",
+    "10": "chrome",
+    "11": "light_head",
+    "12": "light_tail",
+    "13": "light_amber",
+    "14": "plastic",
+    "15": "plastic",
+    "17": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "20": "plastic",
+    "21": "plastic",
+    "25": "fuel",
+    "26": "metal",
+    "27": "wood",
+    "28": "plastic",
+    "29": "cargo",
+    "30": "cargo",
+    "31": "cargo",
+    "32": "cargo"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.55
+  },
+  "default_tint": [
+    40,
+    140,
+    225
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        44.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        44.5,
+        15.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        14.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        14.5,
+        15.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        14.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        14.5,
+        13.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    }
+  ],
+  "mass_kg": 9000,
+  "value": 70000,
+  "notes": "Box lorry with a hollow cargo box (crates inside), dual rear wheels."
+}

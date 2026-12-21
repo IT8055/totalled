@@ -1,0 +1,19 @@
+{
+  "name": "wheel_van",
+  "category": "wheel",
+  "size_vox": [
+    5,
+    2,
+    5
+  ],
+  "ground_z_vox": 0.0,
+  "materials": {
+    "1": "rubber",
+    "2": "metal",
+    "3": "chrome"
+  },
+  "wheels": [],
+  "mass_kg": 18,
+  "value": 110,
+  "notes": "Axle along Y. Hub on both faces, so it is symmetric: use for left and right."
+}

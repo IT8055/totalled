@@ -1,0 +1,18 @@
+{
+  "name": "crate_stack",
+  "category": "prop",
+  "size_vox": [
+    8,
+    8,
+    10
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "wood",
+    "3": "wood"
+  },
+  "mass_kg": 200,
+  "value": 150,
+  "notes": "Wooden crates on a pallet"
+}

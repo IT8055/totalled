@@ -1,0 +1,21 @@
+{
+  "name": "boat_trailer",
+  "category": "prop",
+  "size_vox": [
+    32,
+    13,
+    11
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "wood",
+    "4": "rubber",
+    "5": "metal",
+    "6": "metal"
+  },
+  "mass_kg": 250,
+  "value": 900,
+  "notes": "Rowing boat on a trailer, bow and tow hitch toward +X"
+}

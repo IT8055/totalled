@@ -1,0 +1,21 @@
+{
+  "name": "overpass_span",
+  "category": "building",
+  "size_vox": [
+    66,
+    226,
+    52
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "concrete",
+    "3": "concrete",
+    "4": "concrete",
+    "5": "concrete",
+    "6": "paint"
+  },
+  "mass_kg": 0,
+  "value": 2500000,
+  "notes": "Solid concrete road bridge. Carriageway passes underneath along X (clear height 37). Piers at y 15-24 and 201-210."
+}

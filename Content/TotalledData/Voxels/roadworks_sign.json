@@ -1,0 +1,19 @@
+{
+  "name": "roadworks_sign",
+  "category": "prop",
+  "size_vox": [
+    6,
+    11,
+    14
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "plastic",
+    "4": "metal"
+  },
+  "mass_kg": 15,
+  "value": 100,
+  "notes": "Roadworks triangle on A-frame, face +X"
+}

@@ -1,0 +1,90 @@
+{
+  "name": "bus_single",
+  "category": "bus",
+  "size_vox": [
+    73,
+    17,
+    20
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "4": "glass",
+    "5": "plastic",
+    "6": "plastic",
+    "7": "plastic",
+    "8": "plastic",
+    "9": "metal",
+    "10": "chrome",
+    "11": "light_head",
+    "12": "light_tail",
+    "13": "light_amber",
+    "14": "plastic",
+    "15": "plastic",
+    "16": "interior",
+    "17": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "20": "plastic",
+    "21": "plastic",
+    "22": "light_sign",
+    "23": "plastic",
+    "24": "plastic",
+    "25": "fuel"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72
+  },
+  "default_tint": [
+    205,
+    22,
+    28
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        15.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        15.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        52.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        52.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    }
+  ],
+  "mass_kg": 11000,
+  "value": 180000,
+  "notes": "Single-deck bus, doors on the left (kerb) side."
+}

@@ -1,0 +1,18 @@
+{
+  "name": "bench",
+  "category": "prop",
+  "size_vox": [
+    4,
+    12,
+    8
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "wood",
+    "3": "wood"
+  },
+  "mass_kg": 40,
+  "value": 250,
+  "notes": "Wooden slat bench, back at -X, seat faces +X"
+}

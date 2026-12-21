@@ -1,0 +1,17 @@
+{
+  "name": "barrier_roadworks",
+  "category": "prop",
+  "size_vox": [
+    5,
+    13,
+    7
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint"
+  },
+  "mass_kg": 8,
+  "value": 40,
+  "notes": "2 m plastic barrier"
+}

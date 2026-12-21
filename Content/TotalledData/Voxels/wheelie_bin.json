@@ -1,0 +1,30 @@
+{
+  "name": "wheelie_bin",
+  "category": "prop",
+  "size_vox": [
+    6,
+    4,
+    8
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "plastic",
+    "4": "rubber",
+    "5": "paint"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.75,
+    "5": 0.5
+  },
+  "default_tint": [
+    40,
+    130,
+    60
+  ],
+  "mass_kg": 15,
+  "value": 40,
+  "notes": "Wheelie bin, tint = body colour"
+}

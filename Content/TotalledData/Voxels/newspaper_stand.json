@@ -1,0 +1,21 @@
+{
+  "name": "newspaper_stand",
+  "category": "prop",
+  "size_vox": [
+    4,
+    6,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "plastic",
+    "4": "paint",
+    "5": "paint",
+    "6": "metal"
+  },
+  "mass_kg": 40,
+  "value": 250,
+  "notes": "Newspaper vending box"
+}

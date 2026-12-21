@@ -1,0 +1,22 @@
+{
+  "name": "parking_meter",
+  "category": "prop",
+  "size_vox": [
+    4,
+    4,
+    12
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "paint",
+    "3": "glass",
+    "4": "metal",
+    "5": "light_sign",
+    "6": "light_tail",
+    "7": "metal"
+  },
+  "mass_kg": 45,
+  "value": 1200,
+  "notes": "Pay and display meter"
+}

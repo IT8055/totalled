@@ -1,0 +1,19 @@
+{
+  "name": "palm_tree",
+  "category": "prop",
+  "size_vox": [
+    18,
+    20,
+    35
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "wood",
+    "3": "foliage",
+    "4": "foliage"
+  },
+  "mass_kg": 300,
+  "value": 600,
+  "notes": "6 m palm tree"
+}

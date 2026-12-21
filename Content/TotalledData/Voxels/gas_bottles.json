@@ -1,0 +1,20 @@
+{
+  "name": "gas_bottles",
+  "category": "prop",
+  "size_vox": [
+    9,
+    9,
+    12
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "paint",
+    "3": "paint",
+    "4": "fuel",
+    "5": "metal"
+  },
+  "mass_kg": 160,
+  "value": 400,
+  "notes": "Cage with four gas bottles, fuel sealed inside"
+}

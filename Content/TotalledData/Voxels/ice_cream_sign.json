@@ -1,0 +1,20 @@
+{
+  "name": "ice_cream_sign",
+  "category": "prop",
+  "size_vox": [
+    7,
+    7,
+    16
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "4": "paint",
+    "5": "paint"
+  },
+  "mass_kg": 40,
+  "value": 450,
+  "notes": "Giant ice cream cone sign on a base"
+}

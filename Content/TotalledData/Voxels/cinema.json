@@ -1,0 +1,40 @@
+{
+  "name": "cinema",
+  "category": "building",
+  "size_vox": [
+    94,
+    106,
+    106
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "concrete",
+    "3": "metal",
+    "4": "concrete",
+    "5": "concrete",
+    "6": "interior",
+    "7": "wood",
+    "8": "glass",
+    "9": "stone",
+    "10": "paint",
+    "11": "light_sign",
+    "14": "light_sign",
+    "15": "paint",
+    "16": "interior",
+    "17": "interior",
+    "18": "cargo",
+    "19": "cargo",
+    "20": "cargo",
+    "21": "cargo",
+    "22": "wood",
+    "23": "wood",
+    "24": "interior",
+    "25": "interior",
+    "26": "metal",
+    "27": "glass"
+  },
+  "mass_kg": 0,
+  "value": 2200000,
+  "notes": "Art deco cinema: marquee with bulbs (protrudes 10) and blade fin sign on +X. Auditorium behind, tower in front."
+}

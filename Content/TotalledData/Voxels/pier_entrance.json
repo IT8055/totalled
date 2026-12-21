@@ -1,0 +1,36 @@
+{
+  "name": "pier_entrance",
+  "category": "building",
+  "size_vox": [
+    40,
+    134,
+    74
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "stone",
+    "3": "paint",
+    "4": "wood",
+    "5": "interior",
+    "6": "concrete",
+    "7": "interior",
+    "8": "paint",
+    "9": "paint",
+    "10": "light_sign",
+    "11": "light_sign",
+    "12": "light_sign",
+    "13": "stone",
+    "14": "metal",
+    "15": "stone",
+    "16": "glass",
+    "17": "paint",
+    "18": "wood",
+    "19": "interior",
+    "20": "cargo",
+    "21": "paint"
+  },
+  "mass_kg": 0,
+  "value": 1800000,
+  "notes": "Pier entrance: twin onion-domed turrets and an arch. The passage runs through in X (y 52-81, z 0-35)."
+}
