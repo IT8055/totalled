@@ -12,6 +12,7 @@ void UTotalledGameInstance::Init()
 	Super::Init();
 	LoadScores();
 	Garage.Load(BestScores);
+	HighScores.Load();
 	// Read now, applied by the game mode once the world and window exist (ATotalledGameMode::StartOptions).
 	Settings.Load();
 	FTotalledSettings::SetActive(&Settings);

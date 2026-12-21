@@ -4,6 +4,7 @@
 #include "Engine/GameInstance.h"
 #include "Game/TotalledGarage.h"
 #include "Game/TotalledSettings.h"
+#include "Game/TotalledHighScores.h"
 #include "TotalledGameInstance.generated.h"
 
 /** Holds what must survive between attempts: the selected level and best scores. */
@@ -27,6 +28,8 @@ public:
 	/** The options screen's settings and control bindings (TotalledSettings.json). FTotalledSettings::Get() reaches them. */
 	FTotalledSettings Settings;
 	virtual void Shutdown() override;
+	/** Top ten per level with initials, see TotalledHighScores.h. */
+	FTotalledHighScores HighScores;
 
 private:
 	void LoadScores();

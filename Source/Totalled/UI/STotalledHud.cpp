@@ -393,6 +393,14 @@ namespace
 			}
 			Total += ItemGap * (Items.Num() - 1);
 
+			// A row too long for the screen is drawn smaller, so the ends are never cut off.
+			const float Room = W - 110.0f;
+			if (Total + 68.0f * U > Room && U > 0.55f)
+			{
+				Prompts(Centre, Items, Alpha, FMath::Max(0.55f, U * 0.985f * Room / (Total + 68.0f * U)));
+				return;
+			}
+
 			PillRect(Centre - FVector2f(Total * 0.5f + 34.0f * U, 36.0f * U), FVector2f(Total + 68.0f * U, 72.0f * U), Ink(0.62f * Alpha));
 
 			float X = Centre.X - Total * 0.5f;
@@ -525,6 +533,10 @@ namespace
 
 #include "UI/STotalledHud_Garage.inl"
 #include "UI/STotalledHud_Options.inl"
+
+	// ---------------------------------------------------------------- High scores layer
+
+#include "UI/STotalledHud_Scores.inl"
 
 	// ---------------------------------------------------------------- Menu
 
@@ -680,6 +692,7 @@ namespace
 			Items.Add({TEXT("A"), TEXT("START")});
 			Items.Add({TEXT("D-PAD"), TEXT("LEVEL")});
 			Items.Add({TEXT("LB / RB"), TEXT("VEHICLE")});
+			Items.Add({TEXT("X"), TEXT("HIGH SCORES")});
 			Items.Add({TEXT("Y"), TEXT("OPTIONS")});
 		}
 		else
@@ -687,12 +700,13 @@ namespace
 			Items.Add({TEXT("ENTER"), TEXT("START")});
 			Items.Add({TEXT("A / D"), TEXT("LEVEL")});
 			Items.Add({TEXT("W / S"), TEXT("VEHICLE")});
+			Items.Add({TEXT("H"), TEXT("HIGH SCORES")});
 			Items.Add({TEXT("O"), TEXT("OPTIONS")});
 			Items.Add({TEXT("ESC"), TEXT("QUIT")});
 		}
 		const float PromptPulse = 1.0f + 0.03f * FMath::Sin(static_cast<float>(P.Now) * 5.0f);
 		FGroupScope Scope(P, FVector2f(P.W * 0.5f, 990.0f), PromptPulse);
-		P.Prompts(FVector2f(P.W * 0.5f, 990.0f), Items, Sat(T * 2.0f - 0.8f));
+		P.Prompts(FVector2f(P.W * 0.5f, 990.0f), Items, St.HighScores.Active() ? 0.0f : Sat(T * 2.0f - 0.8f));
 	}
 
 	// ---------------------------------------------------------------- Intro
@@ -1295,6 +1309,13 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 	case ETotalledPhase::Tally: DrawTally(P, St); break;
 	case ETotalledPhase::Results: DrawResults(P, St); break;
 	case ETotalledPhase::Failed: DrawFailed(P, St); break;
+	}
+
+	if (St.HighScores.Active())
+	{
+		// A gap in the layers, so the last text drawn under this screen cannot show through its wash.
+		P.Layer += 16;
+		DrawHighScores(P, St);
 	}
 
 	P.Layer = PaintReplay(AllottedGeometry, OutDrawElements, P.Layer);

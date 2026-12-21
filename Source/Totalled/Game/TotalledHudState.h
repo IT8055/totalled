@@ -4,6 +4,7 @@
 #include "Game/TotalledBonusHud.h"
 #include "Game/TotalledGarageHud.h"
 #include "Game/TotalledOptionsHud.h"
+#include "Game/TotalledHighScoreHud.h"
 
 /** Where the game is in one attempt. */
 enum class ETotalledPhase : uint8
@@ -162,6 +163,9 @@ struct FTotalledHudState
 	// Replay
 	/** Owned by the replay viewer; null until a game mode sets it. */
 	TSharedPtr<const FTotalledReplayHud> Replay;
+
+	/** High score tables and the initials entry. Written by the game mode. */
+	FHudHighScores HighScores;
 
 	// Menu
 	TArray<FHudMenuLevel> MenuLevels;

@@ -173,6 +173,7 @@ void ATotalledGameMode::StartPlay()
 		UE_LOG(LogTotalled, Error, TEXT("No levels found in %s"), *(UVoxelLibrary::GetDataDir() / TEXT("Levels")));
 		return;
 	}
+	ScoresStartup();
 
 	// -TotalledMenuLevel=<id> opens the menu on that level (for screenshots); -TotalledLevel=<id> starts it straight away.
 	FString MenuLevel;
@@ -636,6 +637,17 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 
 void ATotalledGameMode::TickMenu(float Dt)
 {
+	if (Hud->Options.bOpen)
+	{
+		// The options screen owns the input: a button pressed there (X while rebinding, say) must not open the high scores under it.
+		PrimeScoreKeys();
+	}
+	else if (TickScoresMenu(Dt))
+	{
+		// The high score view owns the input: the menu must not start, quit or change vehicle under it.
+		In.bConfirm = In.bBack = In.bLeft = In.bRight = In.bVehPrev = In.bVehNext = false;
+		TestMenuConfirmAt = -1.0f;
+	}
 	const int32 Step = (In.bRight ? 1 : 0) - (In.bLeft ? 1 : 0);
 	if (Step != 0 && LevelIds.Num() > 1)
 	{
@@ -972,6 +984,8 @@ void ATotalledGameMode::BuildTally()
 	TallyTarget = 0;
 	TallyShown = 0.0;
 	bMedalGiven = false;
+	ScoreFlow.RestartResults();
+	Hud->HighScores = FHudHighScores();
 	Hud->TallyLines.Reset();
 	Hud->Popups.Reset();
 	PopupWorld.Reset();
@@ -1319,7 +1333,7 @@ void ATotalledGameMode::TickResults(float Dt)
 			}
 			Hud->bHasNextLevel = LevelIndex + 1 < LevelIds.Num();
 		}
-		else if (Hud->MedalAge > 0.9f)
+		else if (Hud->MedalAge > 0.9f && TickHighScoreFlow(Dt))
 		{
 			Hud->bShowResultPrompts = true;
 		}

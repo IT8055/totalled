@@ -7,6 +7,7 @@
 #include "Game/TotalledInput.h"
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledScoring.h"
+#include "Game/TotalledScoreFlow.h"
 #include "TotalledGameMode.generated.h"
 
 class ATotalledEnvironment;
@@ -99,6 +100,22 @@ private:
 	static FString MedalFor(const FLevelDef& Def, int64 Score);
 	void TickAutoShots(float Dt);
 
+	// High scores (Game/TotalledGameMode_Scores.cpp)
+	/** Seeds the tables, reads the test flags, runs -TotalledScoreTest. */
+	void ScoresStartup();
+	/** Results: asks for initials when the score earns a place. Returns true once the normal prompts may show. */
+	bool TickHighScoreFlow(float Dt);
+	/** Menu: the tables view. Returns true while it is open (or was this frame), when the menu must ignore its input. */
+	bool TickScoresMenu(float Dt);
+	void TickScoreEntry(float Dt);
+	void TickScoreInject(float Dt);
+	void FinishScoreEntry(const FString& Initials);
+	void FillScoreRows(int32 LevelIdx, int32 Highlight);
+	bool ScorePressed(const FKey& Key);
+	void PrimeScoreKeys();
+	bool RepeatStep(FScoreFlow::FRepeat& State, int32 Dir, float Dt);
+	void ScoreSound(const TCHAR* Name);
+
 	// Vehicle choice (see TotalledGarage.h)
 	/** Fill the menu picker from the roster and the saved unlocks. */
 	void RefreshGarageMenu();
@@ -184,6 +201,9 @@ private:
 	TArray<FString> LevelIds;
 	TArray<FHudMenuLevel> MenuInfo;
 	int32 LevelIndex = 0;
+
+	/** High score screens, see TotalledScoreFlow.h. */
+	FScoreFlow ScoreFlow;
 
 	// Vehicle choice
 	/** The vehicle picked on the menu (an id in the roster). */
