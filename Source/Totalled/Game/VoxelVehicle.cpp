@@ -346,6 +346,8 @@ void AVoxelVehicle::StartDriven(float InitialSpeed)
 	bIsPlayer = true;
 	Health = 100.0f;
 	BoostFuel = 1.0f;
+	PadHold = 0.0f;
+	PadEase = 0.0f;
 
 	// The suspension rays carry the car, so the wheel spheres would only get in the way.
 	RebuildWheelSpheres(false);
@@ -666,8 +668,30 @@ void AVoxelVehicle::TickDriven(float Dt)
 	{
 		BoostFuel = FMath::Min(1.0f, BoostFuel + Dt * DriveTune.BoostRefill);
 	}
-	const float TopSpeed = bBoosting ? DriveTune.BoostTopSpeed : DriveTune.TopSpeed;
-	const float EngineAccel = bBoosting ? DriveTune.BoostAccel : DriveTune.EngineAccel;
+	float TopSpeed = bBoosting ? DriveTune.BoostTopSpeed : DriveTune.TopSpeed;
+	float EngineAccel = bBoosting ? DriveTune.BoostAccel : DriveTune.EngineAccel;
+	if (PadHold > 0.0f || PadEase > 0.0f)
+	{
+		// Boost pad: the raised limit holds, then eases back to the car's own boost limit.
+		float Limit = PadLimit;
+		if (PadHold > 0.0f)
+		{
+			PadHold -= Dt;
+			bBoosting = true;
+		}
+		else
+		{
+			PadEase = FMath::Max(0.0f, PadEase - Dt);
+			Limit = FMath::Lerp(DriveTune.BoostTopSpeed, PadLimit, PadEase / 0.8f);
+			// Bleed the extra speed off smoothly instead of leaving it to the tyres' drag.
+			if (FwdSpeed > Limit)
+			{
+				Body->AddForce(-Fwd * Mass * FMath::Min((FwdSpeed - Limit) * 2.5f, 1200.0f));
+			}
+		}
+		TopSpeed = FMath::Max(TopSpeed, Limit);
+		EngineAccel = FMath::Max(EngineAccel, DriveTune.BoostAccel);
+	}
 
 	// Steering lock shrinks with speed so that full stick asks for about as much cornering as the tyres can hold.
 	// Asking for more only makes the car wash wide and slide, which is what feels loose.
@@ -815,6 +839,29 @@ void AVoxelVehicle::TickDriven(float Dt)
 	Body->SetAngularDamping(GroundedWheels > 0 ? 0.3f : 1.2f);
 
 	UpdateWheelVisuals(Dt, FwdSpeed);
+}
+
+void AVoxelVehicle::ApplyBoostPad()
+{
+	if (Mode != EVehicleMode::Driven || !bIsPlayer || !Body)
+	{
+		return;
+	}
+	// Every figure comes from the car's own tune, so a heavy truck and a motorbike both get a kick that suits them.
+	PadLimit = DriveTune.BoostTopSpeed * 1.15f;
+	PadHold = 1.5f;
+	PadEase = 0.8f;
+	BoostFuel = 1.0f;
+	const FVector Fwd = Body->GetComponentTransform().GetUnitAxis(EAxis::X);
+	const FVector Vel = Body->GetPhysicsLinearVelocity();
+	const float FwdSpeed = (float)FVector::DotProduct(Vel, Fwd);
+	// Straight up the speed by 12% of boost top speed, never past the limit; any sideways motion is left alone.
+	const float Target = FMath::Min(PadLimit, FMath::Max(FwdSpeed, 0.0f) + DriveTune.BoostTopSpeed * 0.12f);
+	if (Target > FwdSpeed)
+	{
+		Body->SetPhysicsLinearVelocity(Vel + Fwd * (Target - FwdSpeed));
+	}
+	bBoosting = true;
 }
 
 void AVoxelVehicle::TickWreck(float Dt)

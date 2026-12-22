@@ -901,6 +901,33 @@ namespace
 		P.Plain(TEXT("YOU"), FVector2f(Tip.X, Pos.Y + Size.Y * 0.5f), 25.0f, Ink(), 0.5f, Size.X - 22.0f);
 	}
 
+	/** A "+1" tag over each wreck token still to collect. Out of shot, it sits on the edge of the picture on the token's side. */
+	void DrawWreckTokenMarks(FPainter& P, const FTotalledHudState& St)
+	{
+		const float Pulse = 0.5f + 0.5f * FMath::Sin(static_cast<float>(P.Now) * 6.0f);
+		for (const FVector2D& Mark : St.WreckTokenScreen01)
+		{
+			const FVector2f Want(static_cast<float>(Mark.X) * P.W, static_cast<float>(Mark.Y) * P.H);
+			// Kept clear of the score at the top, the prompts at the bottom and the chips down the sides.
+			const FVector2f At(FMath::Clamp(Want.X, 90.0f, P.W - 90.0f), FMath::Clamp(Want.Y, 230.0f, P.H - 190.0f));
+			const bool bOutOfShot = !Want.Equals(At, 1.0f);
+			const FVector2f Size(bOutOfShot ? 118.0f : 78.0f, 40.0f);
+			const FVector2f Pos = At - Size * 0.5f - FVector2f(0.0f, bOutOfShot ? 0.0f : 96.0f);
+			if (bOutOfShot)
+			{
+				// A pointer on the side the token lies.
+				FVector2f Dir = Want - At;
+				Dir.Normalize();
+				const FVector2f Tip = At + FVector2f(Dir.X * (Size.X * 0.5f + 6.0f), Dir.Y * (Size.Y * 0.5f + 6.0f));
+				P.Rect(Tip - FVector2f(13.0f, 13.0f), FVector2f(26.0f, 26.0f), Ink(0.95f), 1.0f, 45.0f);
+				P.Rect(Tip - FVector2f(9.0f, 9.0f), FVector2f(18.0f, 18.0f), Green(), 1.0f, 45.0f);
+			}
+			P.PillRect(Pos - FVector2f(4.0f, 4.0f), Size + FVector2f(8.0f, 8.0f), Ink(0.95f));
+			P.PillRect(Pos, Size, FMath::Lerp(Green(), Cream(), Pulse * 0.35f));
+			P.Plain(bOutOfShot ? TEXT("TOKEN") : TEXT("+1"), Pos + Size * 0.5f, 25.0f, Ink(), 0.5f, Size.X - 22.0f);
+		}
+	}
+
 	void DrawPileup(FPainter& P, const FTotalledHudState& St)
 	{
 		const float T = St.PhaseTime;
@@ -955,6 +982,7 @@ namespace
 		}
 
 		DrawBonusLive(P, St, true);
+		DrawWreckTokenMarks(P, St);
 		DrawWreckMarker(P, St);
 		DrawPopups(P, St);
 
@@ -1074,7 +1102,7 @@ namespace
 			const float Frac = Phase - Base;
 			for (int32 Offset = -2; Offset <= 2; ++Offset)
 			{
-				const int32 Value = (((Base + Offset) % 5) + 5) % 5 + 1;
+				const int32 Value = (((Base + Offset) % 8) + 8) % 8 + 1;
 				const float Y = Centre.Y + (Offset - Frac) * RowH;
 				const float Alpha = Sat(1.0f - FMath::Abs(Y - Centre.Y) / (RowH * 0.85f));
 				if (Alpha <= 0.0f)
@@ -1108,9 +1136,9 @@ namespace
 			const float Appear = FMath::Max(0.0f, Pop(Age - 0.25f, 0.35f));
 			const FVector2f ReasonCentre(Centre.X, FrameTop.Y + Frame.Y + 56.0f);
 			FGroupScope ReasonScope(P, ReasonCentre, Appear);
-			const float Width = FMath::Min(P.TextWidth(St.MultiplierReason, 38.0f, false), 560.0f);
+			const float Width = FMath::Min(P.TextWidth(St.MultiplierReason, 38.0f, false), 760.0f);
 			P.PillRect(ReasonCentre - FVector2f(Width * 0.5f + 34.0f, 36.0f), FVector2f(Width + 68.0f, 72.0f), Ink(0.8f));
-			P.Body(St.MultiplierReason, ReasonCentre, 38.0f, Yellow(), 0.5f, 560.0f);
+			P.Body(St.MultiplierReason, ReasonCentre, 38.0f, Yellow(), 0.5f, 760.0f);
 		}
 	}
 

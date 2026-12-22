@@ -9,6 +9,7 @@ namespace
 	const FName MultModel(TEXT("tok_mult"));
 	const FName ChargeModel(TEXT("tok_charge"));
 	const FName JackpotModel(TEXT("tok_jackpot_gem"));
+	const FName WreckModel(TEXT("tok_wreck_mult"));
 
 	void SetPal(FVoxelModel& M, int32 Index, const FColor& Colour, EVoxMat Mat)
 	{
@@ -122,10 +123,53 @@ namespace
 		return M;
 	}
 
+	/** A big upright ring with a plus sign inside, in the Y/Z plane (X is the thickness). Lime ring, yellow rim, white plus. */
+	TSharedRef<FVoxelModel> MakeWreckRing()
+	{
+		TSharedRef<FVoxelModel> M = MakeShared<FVoxelModel>();
+		M->Name = WreckModel;
+		M->Category = TEXT("token");
+		const int32 Half = 10;
+		const int32 Size = Half * 2 + 1;
+		M->Grid.Init(FIntVector(4, Size, Size));
+		SetPal(*M, 1, FColor(30, 235, 60), EVoxMat::Paint);
+		SetPal(*M, 2, FColor(255, 238, 90), EVoxMat::LightAmber);
+		SetPal(*M, 3, FColor(255, 255, 255), EVoxMat::LightHead);
+		SetPal(*M, 4, FColor(10, 120, 40), EVoxMat::Paint);
+		for (int32 Z = 0; Z < Size; ++Z)
+		{
+			for (int32 Y = 0; Y < Size; ++Y)
+			{
+				const float D = FMath::Sqrt(FMath::Square((float)(Y - Half)) + FMath::Square((float)(Z - Half)));
+				const int32 AY = FMath::Abs(Y - Half);
+				const int32 AZ = FMath::Abs(Z - Half);
+				for (int32 X = 0; X < 4; ++X)
+				{
+					uint8 Idx = 0;
+					if (D <= Half + 0.4f && D >= Half - 3.2f)
+					{
+						// Thick ring, with a bright rim on both faces and a darker band in the middle slice.
+						Idx = (X == 0 || X == 3) && D >= Half - 1.2f ? 2 : ((X == 1 || X == 2) && D < Half - 1.2f ? 4 : 1);
+					}
+					else if (D < Half - 3.2f && ((AY <= 1 && AZ <= 6) || (AZ <= 1 && AY <= 6)))
+					{
+						Idx = 3;
+					}
+					if (Idx != 0)
+					{
+						M->Grid.Set(X, Y, Z, Idx);
+					}
+				}
+			}
+		}
+		M->SolidCount = M->Grid.CountSolid();
+		return M;
+	}
+
 	/** Built in code on first use and kept: nothing here is loaded from disk. */
 	TSharedPtr<const FVoxelModel> GetModel(EPickupKind Kind)
 	{
-		static TSharedPtr<const FVoxelModel> Cache[4];
+		static TSharedPtr<const FVoxelModel> Cache[5];
 		TSharedPtr<const FVoxelModel>& Slot = Cache[(int32)Kind];
 		if (Slot.IsValid())
 		{
@@ -142,6 +186,9 @@ namespace
 			break;
 		case EPickupKind::Jackpot:
 			Made = MakeDiamond(JackpotModel, 5, FColor(255, 196, 24), FColor(255, 250, 210), FColor(255, 255, 255));
+			break;
+		case EPickupKind::Wreck:
+			Made = MakeWreckRing();
 			break;
 		default:
 			break;
@@ -173,15 +220,17 @@ void ATotalledPickup::Init(EPickupKind InKind)
 		VoxelMesher::SetupVisual(Mesh, *Model, nullptr, Lib->GetVoxelMaterial());
 	}
 	// Big enough to read from a long way down the road, small enough to stay out of the way.
-	const float Scale = Kind == EPickupKind::Jackpot ? 1.0f : (Kind == EPickupKind::Cash ? 1.3f : 1.2f);
+	const float Scale = Kind == EPickupKind::Wreck ? 1.35f : (Kind == EPickupKind::Jackpot ? 1.0f : (Kind == EPickupKind::Cash ? 1.3f : 1.2f));
 	SetActorScale3D(FVector(Scale));
-	Bob = Kind == EPickupKind::Jackpot ? 12.0f : 14.0f;
+	Bob = Kind == EPickupKind::Wreck ? 25.0f : (Kind == EPickupKind::Jackpot ? 12.0f : 14.0f);
 }
 
 void ATotalledPickup::Animate(double Time)
 {
-	const float Spin = (float)FMath::Fmod(Time * 150.0 + Phase * 57.0, 360.0);
-	const float Lift = FMath::Sin((float)Time * 3.0f + Phase) * Bob;
+	// The wreck token turns slowly and bobs slowly, so it reads as a different thing from the quick drive-in tokens.
+	const bool bSlow = Kind == EPickupKind::Wreck;
+	const float Spin = (float)FMath::Fmod(Time * (bSlow ? 50.0 : 150.0) + Phase * 57.0, 360.0);
+	const float Lift = FMath::Sin((float)Time * (bSlow ? 1.6f : 3.0f) + Phase) * Bob;
 	SetActorLocationAndRotation(BasePos + FVector(0.0, 0.0, Lift), FRotator(0.0f, Spin, 0.0f), false, nullptr, ETeleportType::TeleportPhysics);
 }
 

@@ -15,7 +15,9 @@ enum class EPickupKind : uint8
 	/** Red bomb: the detonator arms sooner and the blast is bigger. */
 	Charge,
 	/** Gold gem that floats over the jackpot vehicle. */
-	Jackpot
+	Jackpot,
+	/** Big lime ring with a plus: only the player's wreck can collect it, in the pile-up. */
+	Wreck
 };
 
 /**

@@ -69,6 +69,9 @@ namespace
 	bool bCamTry = false;
 	/** -TotalledCamLog: report how well the pile-up camera keeps the player's wreck in the picture. */
 	bool bCamLog = false;
+	/** -TotalledWreckSeek: with -TotalledAuto, the unattended wreck steers at the nearest uncollected wreck token. */
+	bool bWreckSeek = false;
+	bool bAutoLaneLogged = false;
 }
 
 void ATotalledGameMode::StartPlay()
@@ -77,6 +80,7 @@ void ATotalledGameMode::StartPlay()
 
 	FParse::Value(FCommandLine::Get(), TEXT("TotalledAutoSwerve="), GAutoSwerveAt);
 	bCamLog = FParse::Param(FCommandLine::Get(), TEXT("TotalledCamLog"));
+	bWreckSeek = FParse::Param(FCommandLine::Get(), TEXT("TotalledWreckSeek"));
 	FString CamTry;
 	if (FParse::Value(FCommandLine::Get(), TEXT("TotalledCam="), CamTry, false))
 	{
@@ -119,6 +123,12 @@ void ATotalledGameMode::StartPlay()
 	Hud = MakeShared<FTotalledHudState>();
 	Scoring = MakeShared<FTotalledScoring>();
 	Scoring->Init(World, Hud);
+	Scoring->PopupCallback = [this](const FVector& At, const FString& Label, int32 Amount, int32 Tier)
+	{
+		AddPopup(At, Label, Amount, Tier);
+		Flash = FMath::Max(Flash, 0.25f);
+		Rumble(0.7f, 0.25f);
+	};
 	if (GEngine && GEngine->GameViewport)
 	{
 		SAssignNew(HudWidget, STotalledHud);
@@ -522,6 +532,11 @@ void ATotalledGameMode::PollInput()
 		In.Steer = 0.0f;
 		In.bBoost = true;
 		In.bConfirm = (Phase == ETotalledPhase::Pileup);
+		if (bWreckSeek && Scoring.IsValid() && Scoring->WreckTokensLeft() > 0 && PileupGameTime < 12.0f)
+		{
+			// Hold the detonation back until the wreck has had its chance at the tokens.
+			In.bConfirm = false;
+		}
 		const AVoxelVehicle* Player = Level ? Level->GetPlayer() : nullptr;
 		if (Player && Phase == ETotalledPhase::Run)
 		{
@@ -548,6 +563,11 @@ void ATotalledGameMode::PollInput()
 					}
 				}
 			}
+			if (AutoLane.IsValid() && !bAutoLaneLogged)
+			{
+				bAutoLaneLogged = true;
+				UE_LOG(LogTotalled, Display, TEXT("Auto driver follows lane %s"), *AutoLane->Id.ToString());
+			}
 			if (AutoLane.IsValid())
 			{
 				// Pure pursuit: find where we are on the lane, aim at a point further along it.
@@ -567,7 +587,7 @@ void ATotalledGameMode::PollInput()
 				const float Ahead = 900.0f + FMath::Abs(Player->GetForwardSpeed()) * 0.35f;
 				const FVector Aim = AutoLane->Eval(AutoS + Ahead);
 				FVector Local = Player->GetActorTransform().InverseTransformPosition(Aim);
-				if (Player->GetHalfWidth() > 105.0f && FVector2D::Distance(FVector2D(Player->GetActorLocation().X, Player->GetActorLocation().Y), Level->GetDef().Focus) > 4500.0f)
+				if ((Player->GetHalfWidth() > 105.0f || AutoLane->Id == FName(TEXT("pad_line"))) && FVector2D::Distance(FVector2D(Player->GetActorLocation().X, Player->GetActorLocation().Y), Level->GetDef().Focus) > 4500.0f)
 				{
 					const FTransform PlayerXf = Player->GetActorTransform();
 					const float Range = 2600.0f;
@@ -886,6 +906,21 @@ void ATotalledGameMode::TickPileup(float Dt)
 		Fwd.Normalize();
 		const FVector Right = FVector::CrossProduct(FVector::UpVector, Fwd);
 		Player->Input.WreckPush = (Fwd * In.Move.Y + Right * In.Move.X).GetClampedToMaxSize(1.0);
+
+		FVector SeekTarget;
+		if (bAuto && bWreckSeek && Player->Body && Scoring->NextWreckToken(Player->Body->Bounds.Origin, SeekTarget))
+		{
+			// Test driver: ease towards the nearest uncollected wreck token, cancelling sideways drift as it goes.
+			const FVector Here = Player->Body->Bounds.Origin;
+			FVector To = SeekTarget - Here;
+			To.Z = 0.0;
+			const double Dist = To.Size();
+			const FVector Dir = To.GetSafeNormal();
+			FVector Vel = Player->Body->GetPhysicsLinearVelocity();
+			Vel.Z = 0.0;
+			const FVector Want = Dir * FMath::Min(2200.0, Dist * 0.8);
+			Player->Input.WreckPush = ((Want - Vel) / 1400.0).GetClampedToMaxSize(1.0);
+		}
 	}
 
 	const int32 Involved = Level->GetVehiclesInvolved();
@@ -1126,6 +1161,7 @@ void ATotalledGameMode::BuildTally()
 	Multiplier = Scoring->ComputeMultiplier(Involved, MultReason);
 	Hud->Multiplier = Multiplier;
 	Hud->MultiplierReason = MultReason;
+	UE_LOG(LogTotalled, Display, TEXT("MULTIPLIER x%d: %s (wreck tokens %d/%d, %d vehicles involved)"), Multiplier, *MultReason, Scoring->WreckTokensTaken(), Scoring->WreckTokensTotal(), Involved);
 
 	FTallyStep Spin;
 	Spin.Kind = 3;
@@ -1872,6 +1908,35 @@ void ATotalledGameMode::UpdateHud(float Dt)
 		if (Popup.bOnScreen)
 		{
 			Popup.Screen01 = Screen / ViewSize;
+		}
+	}
+
+	// Wreck tokens still to collect are pointed out too, pinned to the edge of the picture when they are out of shot,
+	// so the player knows which way to steer.
+	Hud->WreckTokenScreen01.Reset();
+	if (Phase == ETotalledPhase::Pileup && PC && ViewSize.X > 1.0 && ViewSize.Y > 1.0)
+	{
+		TArray<FVector> Tokens;
+		Scoring->UntakenWreckTokens(Tokens);
+		const FRotator CamRot = (CamLook - CamPos).Rotation();
+		for (const FVector& Token : Tokens)
+		{
+			const FVector Local = CamRot.UnrotateVector(Token - CamPos);
+			FVector2D Screen;
+			if (Local.X > 50.0 && PC->ProjectWorldLocationToScreen(Token, Screen, false))
+			{
+				Hud->WreckTokenScreen01.Add(Screen / ViewSize);
+			}
+			else
+			{
+				// Behind the camera: push it well past the edge on the side it lies, and the HUD pins it there.
+				FVector2D Side(Local.Y, -Local.Z);
+				if (!Side.Normalize())
+				{
+					Side = FVector2D(0.0, 1.0);
+				}
+				Hud->WreckTokenScreen01.Add(FVector2D(0.5, 0.5) + Side * 3.0);
+			}
 		}
 	}
 

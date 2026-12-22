@@ -5,6 +5,7 @@
 #include "Game/TotalledGround.h"
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledPickup.h"
+#include "Game/TotalledBoostPad.h"
 #include "Game/VoxelVehicle.h"
 #include "Voxel/VoxelBodyComponent.h"
 #include "Voxel/VoxelLibrary.h"
@@ -268,6 +269,7 @@ void FTotalledScoring::Init(UWorld* InWorld, const TSharedPtr<FTotalledHudState>
 	World = InWorld;
 	Hud = InHud;
 	bDebug = DebugOn();
+	FParse::Value(FCommandLine::Get(), TEXT("TotalledWreckGive="), ForceWreckArg);
 	LoadRecords();
 }
 
@@ -314,11 +316,18 @@ void FTotalledScoring::SetLevel(ATotalledLevel* InLevel)
 		M->Destroy();
 	}
 	JackpotMarker = nullptr;
+	Wreck.Clear();
 
 	Level = InLevel;
 	if (!InLevel)
 	{
 		return;
+	}
+	Wreck.SetLevel(World, InLevel);
+	if (ATotalledBoostPads* Pads = InLevel->GetBoostPads())
+	{
+		Pads->OnHit.RemoveAll(this);
+		Pads->OnHit.AddSP(this, &FTotalledScoring::OnBoostPad);
 	}
 	const FLevelDef& Def = InLevel->GetDef();
 	Scale = FMath::Clamp(FMath::Sqrt((float)FMath::Max(Def.Silver, 1) / 600000.0f), 1.0f, 3.0f);
@@ -381,6 +390,8 @@ void FTotalledScoring::ResetState()
 	MultTokens = 0;
 	ChargeTokens = 0;
 	TokensTaken = 0;
+	bHavePrevWreck = false;
+	ForcedWreck = 0;
 
 	for (int32 i = 0; i < 6; ++i)
 	{
@@ -416,6 +427,7 @@ void FTotalledScoring::ResetState()
 void FTotalledScoring::BeginAttempt()
 {
 	ResetState();
+	Wreck.Reset();
 	for (FPickupState& P : Pickups)
 	{
 		P.bTaken = false;
@@ -993,6 +1005,8 @@ void FTotalledScoring::RefreshHudChips()
 	B.RiskHave = L ? L->GetVehiclesInvolved() : 0;
 	B.RiskState = B.RiskBank == 0 ? 0 : (B.RiskHave >= RiskNeed ? 2 : 1);
 	B.Tokens = TokensTaken;
+	B.WreckTotal = Wreck.Total();
+	B.WreckHave = WreckTokensTaken();
 	B.NearChain = bLive ? Chain : 0;
 	B.NearChainLeft = (bLive && Chain > 0) ? FMath::Clamp(ChainTimer / NearChainWindow, 0.0f, 1.0f) : 0.0f;
 	B.bWrongSide = bLive && bWrongNow;
@@ -1020,6 +1034,7 @@ void FTotalledScoring::Tick(float GameDt, float RealDt, ETotalledPhase InPhase)
 
 void FTotalledScoring::TickVisuals(float RealDt)
 {
+	Wreck.TickVisuals(Phase);
 	if (World)
 	{
 		const double Now = World->GetRealTimeSeconds();
@@ -1226,6 +1241,52 @@ void FTotalledScoring::CollectPickup(FPickupState& P)
 	}
 }
 
+void FTotalledScoring::ScanWreckTokens()
+{
+	ATotalledLevel* L = Level.Get();
+	AVoxelVehicle* Player = L ? L->GetPlayer() : nullptr;
+	if (!Player || !Player->Body || Wreck.Total() == 0 || Wreck.Taken() >= Wreck.Total())
+	{
+		return;
+	}
+	if (Player->GetMode() != EVehicleMode::Wreck || Player->HasExploded())
+	{
+		bHavePrevWreck = false;
+		return;
+	}
+	const FVector Pos = Player->Body->Bounds.Origin;
+	if (bHavePrevWreck)
+	{
+		// Generous: wrecks tumble, and a bus is far bigger than a coupe.
+		const float Reach = 420.0f + Player->Body->Bounds.SphereRadius * 0.5f;
+		TArray<FVector> Got;
+		if (Wreck.Scan(PrevWreckPos, Pos, Reach, Got) > 0)
+		{
+			for (const FVector& At : Got)
+			{
+				const int32 Have = WreckTokensTaken();
+				Toast(TEXT("WRECK TOKEN: MULTIPLIER +1"), FString(), EBonusStyle::Gold, 0, TEXT("wreck_token"), 1);
+				Sound(TEXT("bonus_big"), 0.9f, 1.0f + 0.12f * (Have - 1));
+				Sound(TEXT("multiplier_up"), 0.8f, 1.1f + 0.12f * (Have - 1));
+				if (PopupCallback)
+				{
+					PopupCallback(At, TEXT("MULTIPLIER +1"), 0, 2);
+				}
+				UE_LOG(LogTotalled, Display, TEXT("WRECKTOKEN collected %d/%d at pileup_t=%.2f, wreck %.1f m from the token"),
+					Have, Wreck.Total(), PileupAge, FVector::Dist(Pos, At) / 100.0f);
+			}
+		}
+	}
+	PrevWreckPos = Pos;
+	bHavePrevWreck = true;
+}
+
+void FTotalledScoring::OnBoostPad(int32 PadIndex, float MphBefore, float MphAfter)
+{
+	Toast(TEXT("BOOST PAD"), FString::Printf(TEXT("+%d MPH"), FMath::Max(0, FMath::RoundToInt(MphAfter - MphBefore))), EBonusStyle::Gold, 0, TEXT("boost_pad"), PadIndex);
+	Sound(TEXT("boost"), 0.9f, 1.1f);
+}
+
 void FTotalledScoring::ScanNearMisses(AVoxelVehicle* Player, float GameDt, float Mph)
 {
 	ATotalledLevel* L = Level.Get();
@@ -1394,6 +1455,12 @@ void FTotalledScoring::TickPileup(float GameDt, float RealDt)
 		PileupAge = 0.0f;
 		EndWrongSide();
 		Near.Reset();
+		bHavePrevWreck = false;
+		if (ForceWreckArg > 0)
+		{
+			ForcedWreck = ForceWreckArg;
+			UE_LOG(LogTotalled, Display, TEXT("WRECKTOKEN test flag: counting %d extra wreck tokens"), ForcedWreck);
+		}
 		for (FPickupState& P : Pickups)
 		{
 			if (ATotalledPickup* A = P.Actor.Get())
@@ -1410,6 +1477,7 @@ void FTotalledScoring::TickPileup(float GameDt, float RealDt)
 		}
 	}
 	PileupAge += GameDt;
+	ScanWreckTokens();
 
 	ToastScanTimer -= RealDt;
 	if (ToastScanTimer > 0.0f)
@@ -1722,8 +1790,11 @@ void FTotalledScoring::BuildTally(int32 Involved, int32 DetonateBase, TArray<FTa
 int32 FTotalledScoring::ComputeMultiplier(int32 Involved, FString& OutReason) const
 {
 	const int32 Base = 1 + Involved / 6;
-	const int32 Total = FMath::Clamp(Base + PaidMultTokens, 1, 6);
-	OutReason = FString::Printf(TEXT("%d VEHICLES INVOLVED"), Involved);
+	// Wreck tokens always pay, and each one also lifts the ceiling by one.
+	const int32 WreckPaid = WreckTokensTaken();
+	// The reel has faces up to x8.
+	const int32 Total = FMath::Clamp(Base + PaidMultTokens + WreckPaid, 1, FMath::Min(6 + WreckPaid, 8));
+	OutReason = WreckPaid > 0 ? FString::Printf(TEXT("%d VEHICLES"), Involved) : FString::Printf(TEXT("%d VEHICLES INVOLVED"), Involved);
 	if (PaidMultTokens > 0)
 	{
 		OutReason += FString::Printf(TEXT(" +%d TOKEN"), PaidMultTokens);
@@ -1731,6 +1802,10 @@ int32 FTotalledScoring::ComputeMultiplier(int32 Involved, FString& OutReason) co
 	else if (MultTokens > 0)
 	{
 		OutReason += TEXT(" (TOKEN LOST)");
+	}
+	if (WreckPaid > 0)
+	{
+		OutReason += WreckPaid == 1 ? FString(TEXT(" +1 WRECK TOKEN")) : FString::Printf(TEXT(" +%d WRECK TOKENS"), WreckPaid);
 	}
 	return Total;
 }

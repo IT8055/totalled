@@ -85,6 +85,22 @@ struct FLevelPickup
 	int32 Value = 0;
 };
 
+/** A painted chevron pad ("boost_pads" in the level file): drive over it for a burst of speed. Cm and degrees. */
+struct FLevelBoostPad
+{
+	FVector2D Pos = FVector2D::ZeroVector;
+	/** Direction of travel, degrees, 0 = +X. */
+	float Yaw = 0.0f;
+	float Length = 1400.0f;
+	float Width = 440.0f;
+};
+
+/** A big spinning token only the player's wreck can collect ("pickups" of type "wreck_mult"). Z is the height above the road. */
+struct FLevelWreckToken
+{
+	FVector Pos = FVector::ZeroVector;
+};
+
 /** A skill shot ("bonuses" in the level file), listed on the results screen. */
 struct FLevelBonus
 {
@@ -138,6 +154,8 @@ struct FLevelDef
 	// Scoring extras. Both may be empty: the game then uses its own defaults.
 	TArray<FLevelPickup> Pickups;
 	TArray<FLevelBonus> Bonuses;
+	TArray<FLevelBoostPad> BoostPads;
+	TArray<FLevelWreckToken> WreckTokens;
 
 	// Player
 	FVector2D PlayerPos = FVector2D::ZeroVector;

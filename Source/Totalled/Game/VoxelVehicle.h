@@ -64,6 +64,8 @@ public:
 	void ApplyPlayerTune(const FPlayerTune& InTune, const FString& InNoun);
 	const FPlayerTune& GetTune() const { return DriveTune; }
 	void BecomeWreck();
+	/** Player only, while driven: a boost pad kick. Lifts the speed towards 115% of this car's boost top speed and holds that limit for a moment. */
+	void ApplyBoostPad();
 
 	/** Start burning; the vehicle explodes when the fuse runs out. */
 	void Ignite(float Fuse);
@@ -194,6 +196,10 @@ private:
 	bool bBoosting = false;
 	int32 GroundedWheels = 0;
 	float MaxAirHeight = 0.0f;
+	/** Boost pad: seconds of raised speed limit left, seconds of easing back after it, and the limit itself (cm/s). */
+	float PadHold = 0.0f;
+	float PadEase = 0.0f;
+	float PadLimit = 0.0f;
 
 	// Damage state
 	bool bInvolved = false;

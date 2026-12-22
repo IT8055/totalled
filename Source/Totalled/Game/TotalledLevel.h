@@ -8,6 +8,7 @@
 #include "TotalledLevel.generated.h"
 
 class ATotalledGround;
+class ATotalledBoostPads;
 
 /** One damaged thing, as the tally sees it. */
 struct FScoreItem
@@ -57,6 +58,7 @@ public:
 	const FLevelDef& GetDef() const { return *Def; }
 	AVoxelVehicle* GetPlayer() const { return Player; }
 	ATotalledGround* GetGround() const { return Ground; }
+	ATotalledBoostPads* GetBoostPads() const { return BoostPads; }
 	float GetLevelTime() const { return LevelTime; }
 	int32 GetVehiclesInvolved() const { return VehiclesInvolved; }
 	int32 GetExplosions() const { return Explosions; }
@@ -105,6 +107,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ATotalledGround> Ground;
+
+	UPROPERTY()
+	TObjectPtr<ATotalledBoostPads> BoostPads;
 
 	UPROPERTY()
 	TObjectPtr<AVoxelVehicle> Player;

@@ -120,6 +120,8 @@ struct FTotalledHudState
 	/** Where the player's own wreck is in the viewport during the pile-up, 0..1 on each axis, so it can be pointed out. */
 	FVector2D WreckScreen01 = FVector2D(0.5, 0.5);
 	bool bWreckOnScreen = false;
+	/** Wreck tokens still to collect, as viewport positions (0..1, may lie outside when the token is out of shot). */
+	TArray<FVector2D> WreckTokenScreen01;
 
 	// Tally
 	/** Lines revealed so far, oldest first. */

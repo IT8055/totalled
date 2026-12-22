@@ -4,6 +4,7 @@
 #include "Game/LevelDef.h"
 #include "Game/TotalledHudState.h"
 #include "Game/TotalledPickup.h"
+#include "Game/TotalledWreckToken.h"
 
 class ATotalledLevel;
 class AVoxelVehicle;
@@ -61,6 +62,17 @@ public:
 	/** 1 normally, a little more per charge token. */
 	float BlastScale() const;
 
+	/** Wreck tokens: only the player's wreck collects them, in the pile-up. Each is +1 on the final multiplier. */
+	int32 WreckTokensTotal() const { return Wreck.Total(); }
+	int32 WreckTokensTaken() const { return Wreck.Taken() + ForcedWreck; }
+	int32 WreckTokensLeft() const { return Wreck.Total() - Wreck.Taken(); }
+	bool NextWreckToken(const FVector& From, FVector& Out) const { return Wreck.NearestUntaken(From, Out); }
+	void UntakenWreckTokens(TArray<FVector>& Out) const { Wreck.Untaken(Out); }
+	/** Set by the game mode: show a popup at a world point (label, pounds, tier). */
+	TFunction<void(const FVector&, const FString&, int32, int32)> PopupCallback;
+	/** A boost pad has just kicked the player's car (called from the pad actor). */
+	void OnBoostPad(int32 PadIndex, float MphBefore, float MphAfter);
+
 	/** Work out every extra tally line, the checklist and the records. Call once when the tally starts. */
 	void BuildTally(int32 Involved, int32 DetonateBase, TArray<FTallyLine>& Out);
 	/** The multiplier: one step per 6 vehicles, plus any multiplier tokens if the risk bonus was paid. */
@@ -117,6 +129,7 @@ private:
 	void UpdateJackpotMarker();
 	void ScanNearMisses(AVoxelVehicle* Player, float GameDt, float Mph);
 	void ScanPickups(const FVector& From, const FVector& To);
+	void ScanWreckTokens();
 	void CollectPickup(FPickupState& P);
 	bool IsWrongSide(const FVector2D& Pos, const FVector2D& Dir) const;
 	void AwardNearMiss(float MinGap, float PlayerMph);
@@ -144,6 +157,12 @@ private:
 	int32 RiskNeed = 6;
 
 	TArray<FPickupState> Pickups;
+	FWreckTokens Wreck;
+	FVector PrevWreckPos = FVector::ZeroVector;
+	bool bHavePrevWreck = false;
+	/** -TotalledWreckGive=<n>: test flag that counts n extra wreck tokens, to reach multipliers above x6 on demand. */
+	int32 ForcedWreck = 0;
+	int32 ForceWreckArg = 0;
 	TWeakObjectPtr<ATotalledPickup> JackpotMarker;
 	TArray<FSkillState> Skill;
 	TMap<TWeakObjectPtr<AVoxelVehicle>, FNearState> Near;

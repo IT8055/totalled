@@ -1,6 +1,7 @@
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledGarage.h"
 #include "Game/TotalledGround.h"
+#include "Game/TotalledBoostPad.h"
 #include "Game/TotalledScoring.h"
 #include "Voxel/VoxelLibrary.h"
 #include "Voxel/VoxelWorldSubsystem.h"
@@ -45,6 +46,11 @@ bool ATotalledLevel::BuildLevel(const FString& LevelId, FString& OutError)
 
 	Ground = World->SpawnActor<ATotalledGround>(ATotalledGround::StaticClass(), FTransform::Identity);
 	Ground->Build(*Def);
+	if (Def->BoostPads.Num() > 0)
+	{
+		BoostPads = World->SpawnActor<ATotalledBoostPads>(ATotalledBoostPads::StaticClass(), FTransform::Identity);
+		BoostPads->Build(this);
+	}
 
 	// Work out where every fixed thing goes once, so a restart can put back just the broken ones.
 	StructureSpawns.Reset();
@@ -430,6 +436,11 @@ void ATotalledLevel::Teardown()
 	{
 		Ground->Destroy();
 	}
+	if (IsValid(BoostPads))
+	{
+		BoostPads->Destroy();
+	}
+	BoostPads = nullptr;
 	Ground = nullptr;
 	if (UVoxelWorldSubsystem* VW = UVoxelWorldSubsystem::Get(this))
 	{

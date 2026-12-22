@@ -79,6 +79,20 @@ void DrawBonusLive(FPainter& P, const FTotalledHudState& St, bool bPileup)
 		P.Body(Status, FVector2f(X + W - 20.0f, Y + 23.0f), 17.0f, bSafe ? Green() : FMath::Lerp(Orange(), Yellow(), Blink), 1.0f);
 		Y += 54.0f;
 	}
+	if (bPileup && B.WreckTotal > 0)
+	{
+		// Wreck tokens: how many this level has and how many the wreck has collected.
+		const FString Count = FString::Printf(TEXT("%d/%d"), B.WreckHave, B.WreckTotal);
+		const bool bAll = B.WreckHave >= B.WreckTotal;
+		const float LabelW = P.TextWidth(TEXT("WRECK TOKENS"), 22.0f, false);
+		const float CountW = P.TextWidth(Count, 34.0f);
+		const float W = 22.0f + LabelW + 14.0f + CountW + 22.0f;
+		P.PillRect(FVector2f(X - 3.0f, Y - 3.0f), FVector2f(W + 6.0f, 58.0f), Ink(0.8f));
+		P.PillRect(FVector2f(X, Y), FVector2f(W, 52.0f), Rgb(14, 92, 52, 0.88f));
+		P.Body(TEXT("WRECK TOKENS"), FVector2f(X + 22.0f, Y + 26.0f), 22.0f, Cream(), 0.0f);
+		P.Display(Count, FVector2f(X + W - 22.0f, Y + 27.0f), 34.0f, bAll ? Green() : Yellow(), 1.0f);
+		Y += 62.0f;
+	}
 	if (B.NearChain >= 1 && B.NearChainLeft > 0.0f)
 	{
 		const FString Text = FString::Printf(TEXT("NEAR MISS CHAIN x%d"), B.NearChain);

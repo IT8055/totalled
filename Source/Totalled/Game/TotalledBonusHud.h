@@ -64,6 +64,9 @@ struct FHudBonusState
 	/** 0 nothing banked yet, 1 banked and waiting, 2 paid, 3 forfeited. */
 	int32 RiskState = 0;
 	int32 Tokens = 0;
+	/** Wreck tokens in this level and how many the player's wreck has collected (shown in the pile-up). */
+	int32 WreckTotal = 0;
+	int32 WreckHave = 0;
 
 	// Live chips on the drive in.
 	int32 NearChain = 0;

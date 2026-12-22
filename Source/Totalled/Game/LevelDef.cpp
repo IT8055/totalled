@@ -892,6 +892,15 @@ TSharedPtr<FLevelDef> FLevelDef::Load(const FString& LevelId, FString& OutError)
 			FString Type = TEXT("cash");
 			Obj->TryGetStringField(TEXT("type"), Type);
 			Type = Type.ToLower();
+			if (Type == TEXT("wreck_mult"))
+			{
+				// Collected by the wreck in the pile-up: kept apart from the drive-in tokens.
+				FLevelWreckToken Token;
+				const double Zw = Pos->Num() >= 3 ? (*Pos)[2]->AsNumber() : 1.5;
+				Token.Pos = FVector((*Pos)[0]->AsNumber() * M + GOrigin.X, (*Pos)[1]->AsNumber() * M + GOrigin.Y, Zw * M);
+				Def->WreckTokens.Add(Token);
+				continue;
+			}
 			if (Type != TEXT("cash") && Type != TEXT("mult") && Type != TEXT("charge"))
 			{
 				UE_LOG(LogTotalled, Warning, TEXT("Level %s: pickup type '%s' is not cash, mult or charge"), *LevelId, *Type);
@@ -902,6 +911,23 @@ TSharedPtr<FLevelDef> FLevelDef::Load(const FString& LevelId, FString& OutError)
 			P.Pos = FVector((*Pos)[0]->AsNumber() * M + GOrigin.X, (*Pos)[1]->AsNumber() * M + GOrigin.Y, Z * M);
 			P.Value = (int32)GetNum(Obj, TEXT("value"), 0.0f);
 			Def->Pickups.Add(P);
+		}
+	}
+
+	if (Root->TryGetArrayField(TEXT("boost_pads"), Arr))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Arr)
+		{
+			const FObj Obj = V->AsObject();
+			FLevelBoostPad Pad;
+			if (!Obj.IsValid() || !GetPos(Obj, TEXT("pos"), Pad.Pos))
+			{
+				continue;
+			}
+			Pad.Yaw = GetNum(Obj, TEXT("yaw"), 0.0f);
+			Pad.Length = GetNum(Obj, TEXT("length"), 14.0f) * M;
+			Pad.Width = GetNum(Obj, TEXT("width"), 4.4f) * M;
+			Def->BoostPads.Add(Pad);
 		}
 	}
 
