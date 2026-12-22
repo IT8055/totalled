@@ -44,7 +44,7 @@ def chevron_face(m, x, y0, z0, w, h, point_plus_y, ca, cb):
 
 def car_transporter_ramp():
     """Unhitched car transporter trailer with its top deck lowered to the road as a loading ramp."""
-    L, H, T = 15.0, 2.1, 3.0
+    L, H, T = 15.0, 1.6, 3.0
     top = tops(L, H, T)
     n = len(top)
     deck_w = 20
