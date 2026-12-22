@@ -30,6 +30,59 @@ float DrawOptionsKey(FPainter& P, const FString& Key, const FVector2f& Centre, f
 	return Width;
 }
 
+/**
+ * A two button confirm step over a dimmed screen: title, one line, CANCEL and a red button. Opens on CANCEL.
+ * Used by NEW SESSION on the options screen and on the high scores screen. Choice 0 is CANCEL, 1 the red button.
+ */
+void DrawChoiceConfirm(FPainter& P, bool bPad, const TCHAR* Title, const TCHAR* Line, const TCHAR* ActionLabel, int32 Choice)
+{
+	const float Pulse = 0.5f + 0.5f * FMath::Sin(static_cast<float>(P.Now) * 7.0f);
+	P.Rect(FVector2f::ZeroVector, FVector2f(P.W, P.H), Ink(0.88f));
+	const FVector2f Size(1560.0f, 430.0f);
+	const FVector2f Pos(P.W * 0.5f - Size.X * 0.5f, 300.0f);
+	P.Panel(Pos, Size, Navy(0.98f), Red());
+	P.Display(Title, FVector2f(P.W * 0.5f, Pos.Y + 86.0f), 70.0f, FLinearColor::White, 0.5f, Size.X - 100.0f);
+	P.Body(Line, FVector2f(P.W * 0.5f, Pos.Y + 176.0f), 30.0f, Rgb(190, 180, 240), 0.5f, Size.X - 80.0f);
+	const TCHAR* Labels[] = { TEXT("CANCEL"), ActionLabel };
+	const float ButtonW = 440.0f;
+	const float ButtonH = 112.0f;
+	const float Gap = 40.0f;
+	const float ButtonsY = Pos.Y + 250.0f;
+	for (int32 Index = 0; Index < 2; ++Index)
+	{
+		const bool bChosen = Index == Choice;
+		const bool bDanger = Index == 1;
+		const FVector2f ButtonPos(P.W * 0.5f - ButtonW - Gap * 0.5f + Index * (ButtonW + Gap), ButtonsY);
+		const FVector2f Centre = ButtonPos + FVector2f(ButtonW, ButtonH) * 0.5f;
+		if (bChosen)
+		{
+			const FLinearColor Fill = bDanger ? Red() : Yellow();
+			P.RoundRect(ButtonPos - FVector2f(10.0f, 10.0f), FVector2f(ButtonW, ButtonH) + FVector2f(20.0f, 20.0f), Fade(Fill, 0.3f + 0.35f * Pulse));
+			P.RoundRect(ButtonPos, FVector2f(ButtonW, ButtonH), Fill);
+			FTextStyle Style;
+			Style.Align = 0.5f;
+			Style.MaxWidth = ButtonW - 60.0f;
+			if (!bDanger)
+			{
+				// Dark on the yellow chip: no outline or shadow, or the letters fill in.
+				Style.bOutline = false;
+				Style.bShadow = false;
+			}
+			P.Text(Labels[Index], Centre, 60.0f, bDanger ? FLinearColor::White : Ink(), Style);
+		}
+		else
+		{
+			P.RoundRect(ButtonPos, FVector2f(ButtonW, ButtonH), Rgb(46, 34, 112));
+			P.Display(Labels[Index], Centre, 56.0f, FLinearColor::White, 0.5f, ButtonW - 60.0f);
+		}
+	}
+	TArray<FPromptItem> ConfirmItems;
+	ConfirmItems.Add({ bPad ? TEXT("A") : TEXT("ENTER"), TEXT("CONFIRM") });
+	ConfirmItems.Add({ bPad ? TEXT("D-PAD") : TEXT("A / D"), TEXT("CHOOSE") });
+	ConfirmItems.Add({ bPad ? TEXT("B") : TEXT("ESC"), TEXT("CANCEL") });
+	P.Prompts(FVector2f(P.W * 0.5f, 1012.0f), ConfirmItems);
+}
+
 void DrawOptions(FPainter& P, const FTotalledHudState& St)
 {
 	const FHudOptionsState& O = St.Options;
@@ -262,7 +315,7 @@ void DrawOptions(FPainter& P, const FTotalledHudState& St)
 			Colour = O.bToastWarn ? Orange(Appear) : Yellow(Appear);
 			Size = 30.0f;
 		}
-		else
+		else if (!O.bSessionConfirm)
 		{
 			Line = O.Help;
 		}
@@ -287,6 +340,13 @@ void DrawOptions(FPainter& P, const FTotalledHudState& St)
 		Items.Add({ bPad ? TEXT("A") : TEXT("ENTER"), TEXT("KEEP") });
 		Items.Add({ bPad ? TEXT("B") : TEXT("ESC"), TEXT("GO BACK") });
 		P.Prompts(FVector2f(P.W * 0.5f, Pos.Y + 260.0f), Items);
+		return;
+	}
+
+	// START A NEW SESSION? from the GAMEPLAY page. Opens on CANCEL.
+	if (O.bSessionConfirm)
+	{
+		DrawChoiceConfirm(P, bPad, TEXT("START A NEW SESSION?"), TEXT("THE SESSION BOARD IS WIPED CLEAN FOR EVERY LEVEL. ALL-TIME SCORES ARE KEPT."), TEXT("NEW SESSION"), O.SessionChoice);
 		return;
 	}
 

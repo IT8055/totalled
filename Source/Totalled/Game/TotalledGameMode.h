@@ -9,6 +9,7 @@
 #include "Game/TotalledScoring.h"
 #include "Game/TotalledScoreFlow.h"
 #include "Game/TotalledGameMenuHud.h"
+#include "Game/TotalledHighScores.h"
 #include "TotalledGameMode.generated.h"
 
 class ATotalledEnvironment;
@@ -104,6 +105,10 @@ private:
 	// High scores (Game/TotalledGameMode_Scores.cpp)
 	/** Seeds the tables, reads the test flags, runs -TotalledScoreTest. */
 	void ScoresStartup();
+	/** Every level the menu lists, with its current medal targets and stored best: what start-up seeds the tables from, and what a reset reseeds them from. */
+	void HighScoreLevels(TArray<FHighScoreLevel>& Out) const;
+	/** Clears every high score table to house scores only (keeps best scores, medals, unlocks) and saves the file. Returns how many levels were seeded. */
+	int32 ResetHighScores(bool bForceWrite = false);
 	/** Results: asks for initials when the score earns a place. Returns true once the normal prompts may show. */
 	bool TickHighScoreFlow(float Dt);
 	/** Menu: the tables view. Returns true while it is open (or was this frame), when the menu must ignore its input. */
@@ -111,7 +116,9 @@ private:
 	void TickScoreEntry(float Dt);
 	void TickScoreInject(float Dt);
 	void FinishScoreEntry(const FString& Initials);
-	void FillScoreRows(int32 LevelIdx, int32 Highlight);
+	void FillScoreRows(int32 LevelIdx, int32 Highlight, bool bSession);
+	/** Empties every level's session board, stamps the start time and saves. Leaves the all-time tables alone. Returns how many levels were listed. */
+	int32 StartNewSession();
 	bool ScorePressed(const FKey& Key);
 	void PrimeScoreKeys();
 	bool RepeatStep(FScoreFlow::FRepeat& State, int32 Dir, float Dt);
@@ -168,6 +175,7 @@ private:
 	void SetOptionsPage(int32 Page);
 	void TickOptionsListen(float Dt);
 	void TickOptionsConfirm(float Dt);
+	void TickOptionsNewSession();
 	void OptionsToast(const FString& Text, bool bWarn);
 	/** Button names for every prompt in the HUD, and the speed unit. */
 	void RefreshInputLabels();

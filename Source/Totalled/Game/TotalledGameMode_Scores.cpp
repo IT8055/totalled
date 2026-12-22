@@ -49,6 +49,7 @@ namespace
 	}
 
 	const FKey ControlKeys[] = {
+		EKeys::Tab, EKeys::N, EKeys::Gamepad_FaceButton_Top, EKeys::Gamepad_RightShoulder,
 		EKeys::Enter, EKeys::Escape, EKeys::BackSpace, EKeys::Left, EKeys::Right, EKeys::Up, EKeys::Down,
 		EKeys::Gamepad_FaceButton_Bottom, EKeys::Gamepad_FaceButton_Right, EKeys::Gamepad_FaceButton_Left,
 		EKeys::Gamepad_DPad_Left, EKeys::Gamepad_DPad_Right, EKeys::Gamepad_DPad_Up, EKeys::Gamepad_DPad_Down, EKeys::Gamepad_Special_Right
@@ -218,12 +219,20 @@ void ATotalledGameMode::ScoresStartup()
 	{
 		return;
 	}
-	bool bCreated = false;
-	for (int32 Index = 0; Index < LevelIds.Num(); ++Index)
+	// -TotalledResetHighScores: a deliberate maintenance run. Reseeds every table from house scores, saves, quits.
+	if (FParse::Param(FCommandLine::Get(), TEXT("TotalledResetHighScores")))
 	{
-		const FHudMenuLevel& Info = MenuInfo[Index];
-		const FScoreTargets Targets{Info.Bronze, Info.Silver, Info.Gold, Info.Platinum};
-		bCreated |= GI->HighScores.EnsureLevel(LevelIds[Index], Targets, GI->GetBestScore(LevelIds[Index]));
+		const int32 Count = ResetHighScores(true);
+		UE_LOG(LogTotalled, Display, TEXT("HighScores: reset to house scores (%d levels)"), Count);
+		FPlatformMisc::RequestExitWithStatus(false, 0);
+		return;
+	}
+	bool bCreated = false;
+	TArray<FHighScoreLevel> Levels;
+	HighScoreLevels(Levels);
+	for (const FHighScoreLevel& Lv : Levels)
+	{
+		bCreated |= GI->HighScores.EnsureLevel(Lv.Id, Lv.Targets, Lv.Best);
 	}
 	if (bCreated)
 	{
@@ -232,7 +241,47 @@ void ATotalledGameMode::ScoresStartup()
 	}
 }
 
-void ATotalledGameMode::FillScoreRows(int32 LevelIdx, int32 Highlight)
+void ATotalledGameMode::HighScoreLevels(TArray<FHighScoreLevel>& Out) const
+{
+	const UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+	Out.Reset();
+	for (int32 Index = 0; Index < LevelIds.Num() && MenuInfo.IsValidIndex(Index); ++Index)
+	{
+		const FHudMenuLevel& Info = MenuInfo[Index];
+		FHighScoreLevel& Lv = Out.AddDefaulted_GetRef();
+		Lv.Id = LevelIds[Index];
+		Lv.Targets = FScoreTargets{Info.Bronze, Info.Silver, Info.Gold, Info.Platinum};
+		Lv.Best = GI ? GI->GetBestScore(LevelIds[Index]) : 0;
+	}
+}
+
+int32 ATotalledGameMode::ResetHighScores(bool bForceWrite)
+{
+	UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+	if (!GI)
+	{
+		return 0;
+	}
+	TArray<FHighScoreLevel> Levels;
+	HighScoreLevels(Levels);
+	GI->HighScores.ResetToHouse(Levels);
+	GI->HighScores.Save(bForceWrite);
+	return Levels.Num();
+}
+
+int32 ATotalledGameMode::StartNewSession()
+{
+	UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+	if (!GI)
+	{
+		return 0;
+	}
+	GI->HighScores.NewSession();
+	GI->HighScores.Save();
+	return LevelIds.Num();
+}
+
+void ATotalledGameMode::FillScoreRows(int32 LevelIdx, int32 Highlight, bool bSession)
 {
 	UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
 	FHudHighScores& H = Hud->HighScores;
@@ -243,13 +292,16 @@ void ATotalledGameMode::FillScoreRows(int32 LevelIdx, int32 Highlight)
 	}
 	const FHudMenuLevel& Info = MenuInfo[LevelIdx];
 	H.LevelName = Info.Name;
-	const TArray<FHighScoreEntry>& Table = GI->HighScores.Table(LevelIds[LevelIdx]);
+	H.bSession = bSession;
+	H.SessionStarted = FTotalledHighScores::DateTimeText(GI->HighScores.SessionStart());
+	const TArray<FHighScoreEntry>& Table = bSession ? GI->HighScores.SessionTable(LevelIds[LevelIdx]) : GI->HighScores.Table(LevelIds[LevelIdx]);
 	for (int32 Index = 0; Index < Table.Num(); ++Index)
 	{
 		const FHighScoreEntry& Entry = Table[Index];
 		FHudScoreRow Row;
 		Row.Initials = Entry.Initials;
 		Row.Score = Entry.Score;
+		Row.When = bSession ? FTotalledHighScores::TimeText(Entry.Stamp) : FTotalledHighScores::DateText(Entry.Stamp);
 		if (const FGarageVehicle* Vehicle = Entry.Vehicle.IsNone() ? nullptr : TotalledGarage::Find(Entry.Vehicle))
 		{
 			Row.Vehicle = Vehicle->Name;
@@ -276,9 +328,10 @@ bool ATotalledGameMode::TickHighScoreFlow(float Dt)
 		UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
 		const bool bWanted = !bAuto || !F.AutoInitials.IsEmpty() || !F.InjectScript.IsEmpty();
 		F.Rank = (GI && bWanted) ? GI->HighScores.RankFor(LevelIds[LevelIndex], FinalScore) : 0;
-		if (F.Rank == 0)
+		F.SessionRank = (GI && bWanted) ? GI->HighScores.SessionRankFor(LevelIds[LevelIndex], FinalScore) : 0;
+		if (F.Rank == 0 && F.SessionRank == 0)
 		{
-			// Does not make the table (or an unattended run): the results screen carries on exactly as before.
+			// Does not make either board (or an unattended run): the results screen carries on exactly as before.
 			F.Stage = FScoreFlow::EStage::Done;
 			return true;
 		}
@@ -290,7 +343,10 @@ bool ATotalledGameMode::TickHighScoreFlow(float Dt)
 		H = FHudHighScores();
 		H.Mode = EHudScoresMode::Entry;
 		H.LevelName = MenuInfo[LevelIndex].Name;
-		H.RankText = FTotalledHighScores::RankText(F.Rank);
+		H.RankText = FTotalledHighScores::RankText(F.Rank > 0 ? F.Rank : F.SessionRank);
+		H.bAllTime = F.Rank > 0;
+		H.SessionText = F.SessionRank > 0 ? FString(TEXT("SESSION ")) + FTotalledHighScores::RankText(F.SessionRank) : FString(TEXT("SESSION: NOT IN THE TOP 10"));
+		H.AllTimeText = F.Rank > 0 ? FString(TEXT("ALL TIME ")) + FTotalledHighScores::RankText(F.Rank) : FString(TEXT("ALL TIME: NOT IN THE TOP 10"));
 		H.Score = FinalScore;
 		H.Medal = Hud->Medal;
 		H.Letters = F.Letters;
@@ -302,7 +358,7 @@ bool ATotalledGameMode::TickHighScoreFlow(float Dt)
 		}
 		PrimeScoreKeys();
 		ScoreSound(TEXT("medal_gold"));
-		UE_LOG(LogTotalled, Display, TEXT("HighScore: %lld on %s makes the table, %s place"), FinalScore, *LevelIds[LevelIndex], *H.RankText);
+		UE_LOG(LogTotalled, Display, TEXT("HighScore: %lld on %s makes the table: %s, %s"), FinalScore, *LevelIds[LevelIndex], *H.SessionText, *H.AllTimeText);
 		return false;
 	}
 	case FScoreFlow::EStage::Entry:
@@ -312,6 +368,13 @@ bool ATotalledGameMode::TickHighScoreFlow(float Dt)
 	{
 		F.StageTime += Dt;
 		H.Age += Dt;
+		if (ScorePressed(EKeys::Tab) | ScorePressed(EKeys::Gamepad_FaceButton_Top))
+		{
+			// The other board, with the new row lit where it is.
+			F.bSessionBoard = !F.bSessionBoard;
+			FillScoreRows(LevelIndex, (F.bSessionBoard ? F.SessionRank : F.Rank) - 1, F.bSessionBoard);
+			ScoreSound(TEXT("ui_move"));
+		}
 		const bool bAutoDone = bAuto && F.StageTime > 4.5f && F.InjectScript.IsEmpty();
 		const bool bContinue = F.StageTime > 0.8f && (ScorePressed(EKeys::Enter) | ScorePressed(EKeys::SpaceBar) | ScorePressed(EKeys::Gamepad_FaceButton_Bottom));
 		if (bAutoDone || bContinue)
@@ -495,19 +558,33 @@ void ATotalledGameMode::FinishScoreEntry(const FString& Initials)
 		return;
 	}
 	const FString& LevelId = LevelIds[LevelIndex];
+	// One set of initials, entered once, goes on every board the score makes.
 	const int32 Rank = GI->HighScores.Insert(LevelId, Initials, FinalScore, ActiveVehicle());
+	const int32 SessionRank = GI->HighScores.InsertSession(LevelId, Initials, FinalScore, ActiveVehicle());
 	GI->HighScores.Save();
-	UE_LOG(LogTotalled, Display, TEXT("HighScore: entered '%s' on %s, rank %d, score %lld"), *FTotalledHighScores::CleanInitials(Initials), *LevelId, Rank, FinalScore);
+	F.Rank = Rank;
+	F.SessionRank = SessionRank;
+	UE_LOG(LogTotalled, Display, TEXT("HighScore: entered '%s' on %s, all-time rank %d, session rank %d, score %lld"), *FTotalledHighScores::CleanInitials(Initials), *LevelId, Rank, SessionRank, FinalScore);
 
-	FillScoreRows(LevelIndex, Rank - 1);
+	// Straight after: the board the new entry is on, SESSION first.
+	F.bSessionBoard = SessionRank > 0;
+	FillScoreRows(LevelIndex, (F.bSessionBoard ? SessionRank : Rank) - 1, F.bSessionBoard);
 	H.Mode = EHudScoresMode::Table;
 	H.Age = 0.0f;
 	F.Stage = FScoreFlow::EStage::Table;
 	F.StageTime = 0.0f;
 	PrimeScoreKeys();
-	ScoreSound(TEXT("jackpot"));
-	Rumble(0.8f, 0.4f);
-	Flash = 0.35f;
+	if (Rank > 0)
+	{
+		ScoreSound(TEXT("jackpot"));
+		Rumble(0.8f, 0.4f);
+		Flash = 0.35f;
+	}
+	else
+	{
+		// A session-only entry is a quieter moment.
+		ScoreSound(TEXT("ui_select"));
+	}
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -526,7 +603,10 @@ bool ATotalledGameMode::TickScoresMenu(float Dt)
 		H = FHudHighScores();
 		H.Mode = EHudScoresMode::Browse;
 		H.bCanChangeLevel = LevelIds.Num() > 1;
-		FillScoreRows(F.BrowseLevel, -1);
+		// SESSION first when it has anything on any level.
+		const UTotalledGameInstance* OpenGI = Cast<UTotalledGameInstance>(GetGameInstance());
+		F.bSessionBoard = OpenGI && OpenGI->HighScores.SessionHasEntries();
+		FillScoreRows(F.BrowseLevel, -1, F.bSessionBoard);
 		PrimeScoreKeys();
 		ScoreSound(TEXT("ui_select"));
 		UE_LOG(LogTotalled, Display, TEXT("HighScores view opened on %s"), *LevelIds[F.BrowseLevel]);
@@ -561,6 +641,65 @@ bool ATotalledGameMode::TickScoresMenu(float Dt)
 	}
 
 	H.Age += Dt;
+	H.NoteAge += Dt;
+	if (H.bConfirm)
+	{
+		// START A NEW SESSION?: nothing else on the screen reacts. Opens on CANCEL.
+		if (ScorePressed(EKeys::Gamepad_FaceButton_Right) | ScorePressed(EKeys::Escape))
+		{
+			H.bConfirm = false;
+			ScoreSound(TEXT("ui_back"));
+		}
+		else if (ScorePressed(EKeys::Gamepad_DPad_Left) | ScorePressed(EKeys::Left) | ScorePressed(EKeys::A))
+		{
+			H.ConfirmChoice = 0;
+			ScoreSound(TEXT("ui_move"));
+		}
+		else if (ScorePressed(EKeys::Gamepad_DPad_Right) | ScorePressed(EKeys::Right) | ScorePressed(EKeys::D))
+		{
+			H.ConfirmChoice = 1;
+			ScoreSound(TEXT("ui_move"));
+		}
+		else if (ScorePressed(EKeys::Gamepad_FaceButton_Bottom) | ScorePressed(EKeys::Enter) | ScorePressed(EKeys::SpaceBar))
+		{
+			H.bConfirm = false;
+			if (H.ConfirmChoice == 1)
+			{
+				const int32 Count = StartNewSession();
+				UE_LOG(LogTotalled, Display, TEXT("HighScores: new session started (%d levels)"), Count);
+				FillScoreRows(F.BrowseLevel, -1, true);
+				H.Note = TEXT("NEW SESSION STARTED.");
+				H.NoteAge = 0.0f;
+				ScoreSound(TEXT("ui_select"));
+			}
+			else
+			{
+				ScoreSound(TEXT("ui_back"));
+			}
+		}
+		else
+		{
+			// Keep the edges of the other keys current so one held through the step does not count afterwards.
+			PrimeScoreKeys();
+		}
+		return true;
+	}
+	if (ScorePressed(EKeys::Tab) | ScorePressed(EKeys::Gamepad_FaceButton_Top))
+	{
+		F.bSessionBoard = !F.bSessionBoard;
+		FillScoreRows(F.BrowseLevel, -1, F.bSessionBoard);
+		H.Age = 0.15f;
+		ScoreSound(TEXT("ui_move"));
+		UE_LOG(LogTotalled, Display, TEXT("HighScores view board %s"), F.bSessionBoard ? TEXT("SESSION") : TEXT("ALL TIME"));
+		return true;
+	}
+	if (F.bSessionBoard && (ScorePressed(EKeys::N) | ScorePressed(EKeys::Gamepad_RightShoulder)))
+	{
+		H.bConfirm = true;
+		H.ConfirmChoice = 0;
+		ScoreSound(TEXT("ui_select"));
+		return true;
+	}
 	const bool bClose = ScorePressed(EKeys::Gamepad_FaceButton_Right) | ScorePressed(EKeys::Gamepad_Special_Right) | ScorePressed(EKeys::Escape)
 		| ScorePressed(EKeys::Gamepad_FaceButton_Left) | ScorePressed(EKeys::H);
 	if (bClose)
@@ -590,7 +729,7 @@ bool ATotalledGameMode::TickScoresMenu(float Dt)
 	if (Step != 0 && LevelIds.Num() > 1)
 	{
 		F.BrowseLevel = (F.BrowseLevel + (Step > 0 ? 1 : -1) + LevelIds.Num()) % LevelIds.Num();
-		FillScoreRows(F.BrowseLevel, -1);
+		FillScoreRows(F.BrowseLevel, -1, F.bSessionBoard);
 		H.Age = 0.15f;
 		ScoreSound(TEXT("ui_move"));
 		UE_LOG(LogTotalled, Display, TEXT("HighScores view level %s"), *LevelIds[F.BrowseLevel]);

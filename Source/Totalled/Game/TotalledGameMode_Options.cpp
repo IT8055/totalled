@@ -4,6 +4,8 @@
 
 #include "Game/TotalledGameMode.h"
 #include "Game/TotalledAudio.h"
+#include "Game/TotalledGameInstance.h"
+#include "Game/TotalledSave.h"
 #include "Game/TotalledSettings.h"
 #include "Voxel/VoxelWorldSubsystem.h"
 #include "Totalled.h"
@@ -20,6 +22,7 @@
 #include "Misc/CommandLine.h"
 #include "Misc/Parse.h"
 #include "Misc/Paths.h"
+#include "Misc/SecureHash.h"
 #include "UnrealClient.h"
 #include "Misc/FileHelper.h"
 
@@ -91,6 +94,76 @@ namespace
 		return -1.0f;
 	}
 
+	/** MD5 of a file of the test profile, or "missing". */
+	FString ProfileFileHash(const TCHAR* Name)
+	{
+		const FString Path = TotalledSave::PathFor(Name);
+		return IFileManager::Get().FileExists(*Path) ? LexToString(FMD5Hash::HashFile(*Path)) : FString(TEXT("missing"));
+	}
+
+	/** Every entry of every listed level's table, as one line, to compare tables before and after. */
+	FString TablesSnapshot(const FTotalledHighScores& Scores, const TArray<FHighScoreLevel>& Levels)
+	{
+		FString Out;
+		for (const FHighScoreLevel& Lv : Levels)
+		{
+			Out += Lv.Id + TEXT(":");
+			for (const FHighScoreEntry& Entry : Scores.Table(Lv.Id))
+			{
+				Out += FString::Printf(TEXT("%s/%lld/%s/%d%d;"), *Entry.Initials, Entry.Score, *Entry.Vehicle.ToString(), Entry.bHouse ? 1 : 0, Entry.bImported ? 1 : 0);
+			}
+			Out += TEXT("|");
+		}
+		return Out;
+	}
+
+	/** Every session entry of every listed level, with the start time, as one line. */
+	FString SessionSnapshot(const FTotalledHighScores& Scores, const TArray<FHighScoreLevel>& Levels)
+	{
+		FString Out = FString::Printf(TEXT("start %lld "), Scores.SessionStart());
+		for (const FHighScoreLevel& Lv : Levels)
+		{
+			Out += Lv.Id + TEXT(":");
+			for (const FHighScoreEntry& Entry : Scores.SessionTable(Lv.Id))
+			{
+				Out += FString::Printf(TEXT("%s/%lld/%s/%lld;"), *Entry.Initials, Entry.Score, *Entry.Vehicle.ToString(), Entry.Stamp);
+			}
+			Out += TEXT("|");
+		}
+		return Out;
+	}
+
+	/** True if every listed level holds ten house entries, no player entry, and the same scores a brand-new profile gets for its current targets. */
+	bool TablesAreHouseOnly(const FTotalledHighScores& Scores, const TArray<FHighScoreLevel>& Levels, FString& Why)
+	{
+		if (Levels.IsEmpty())
+		{
+			Why = TEXT("no levels");
+			return false;
+		}
+		for (const FHighScoreLevel& Lv : Levels)
+		{
+			FTotalledHighScores Fresh;
+			Fresh.EnsureLevel(Lv.Id, Lv.Targets, 0);
+			const TArray<FHighScoreEntry>& Have = Scores.Table(Lv.Id);
+			const TArray<FHighScoreEntry>& Want = Fresh.Table(Lv.Id);
+			if (Have.Num() != FTotalledHighScores::MaxEntries || Want.Num() != Have.Num())
+			{
+				Why = FString::Printf(TEXT("%s has %d entries"), *Lv.Id, Have.Num());
+				return false;
+			}
+			for (int32 Index = 0; Index < Have.Num(); ++Index)
+			{
+				if (!Have[Index].bHouse || Have[Index].bImported || Have[Index].Initials != Want[Index].Initials || Have[Index].Score != Want[Index].Score || Have[Index].Vehicle != Want[Index].Vehicle)
+				{
+					Why = FString::Printf(TEXT("%s entry %d is %s %lld"), *Lv.Id, Index + 1, *Have[Index].Initials, Have[Index].Score);
+					return false;
+				}
+			}
+		}
+		return true;
+	}
+
 	enum class EOptRow : uint8
 	{
 		DisplayMode,
@@ -120,7 +193,8 @@ namespace
 		HeaderDriving,
 		HeaderReplay,
 		Binding,
-		ResetControls
+		ResetControls,
+		NewSession
 	};
 
 	enum EOptPage : int32
@@ -303,6 +377,12 @@ void ATotalledGameMode::StartOptions()
 			Hud->Options.bConfirm = true;
 			Hud->Options.ConfirmLeft = 7.4f;
 		}
+		if (FParse::Param(Cmd, TEXT("TotalledOptionsSessionConfirm")))
+		{
+			// For screenshots: the START A NEW SESSION? step, on NEW SESSION with -TotalledOptionsSessionStart.
+			Hud->Options.bSessionConfirm = true;
+			Hud->Options.SessionChoice = FParse::Param(Cmd, TEXT("TotalledOptionsSessionStart")) ? 1 : 0;
+		}
 		FString Toast;
 		int32 Nudge = 0;
 		if (FParse::Value(Cmd, TEXT("TotalledOptionsNudge="), Nudge))
@@ -437,6 +517,11 @@ void ATotalledGameMode::TickOptions(float Dt)
 		TickOptionsConfirm(Dt);
 		return;
 	}
+	if (H.bSessionConfirm)
+	{
+		TickOptionsNewSession();
+		return;
+	}
 	if (H.bListening)
 	{
 		TickOptionsListen(Dt);
@@ -519,7 +604,7 @@ void ATotalledGameMode::TickOptions(float Dt)
 			MoveOptionsCursor(0, SideStep);
 		}
 		else if (O.Rows[H.Row].Kind != EOptRow::ApplyDisplay && O.Rows[H.Row].Kind != EOptRow::ResetGraphics && O.Rows[H.Row].Kind != EOptRow::ResetAudio
-			&& O.Rows[H.Row].Kind != EOptRow::ResetGameplay && O.Rows[H.Row].Kind != EOptRow::ResetControls)
+			&& O.Rows[H.Row].Kind != EOptRow::ResetGameplay && O.Rows[H.Row].Kind != EOptRow::ResetControls && O.Rows[H.Row].Kind != EOptRow::NewSession)
 		{
 			ChangeOptionValue(SideStep);
 		}
@@ -542,6 +627,7 @@ void ATotalledGameMode::SetOptionsOpen(bool bOpen)
 	H.OpenAge = 0.0f;
 	H.bListening = false;
 	H.bConfirm = false;
+	H.bSessionConfirm = false;
 	H.ToastAge = 10.0f;
 	const FTotalledSettings& S = FTotalledSettings::Get();
 	if (bOpen)
@@ -674,6 +760,7 @@ void ATotalledGameMode::BuildOptionsRows()
 		Add(EOptRow::DeadZone, TEXT("STICK DEAD ZONE"), FString::Printf(TEXT("%d%%"), S.DeadZone), (S.DeadZone - 10) / 20.0f);
 		Add(EOptRow::InvertY, TEXT("INVERT REPLAY CAMERA Y"), S.bInvertReplayLookY ? TEXT("ON") : TEXT("OFF"));
 		AddButton(EOptRow::ResetGameplay, TEXT("RESET TO DEFAULTS"), TEXT("RESET"));
+		AddButton(EOptRow::NewSession, TEXT("NEW SESSION"), TEXT("START"));
 		break;
 	case PageControls:
 	default:
@@ -740,6 +827,7 @@ void ATotalledGameMode::BuildOptionsRows()
 		case EOptRow::InvertY: H.Help = TEXT("PUSH UP TO LOOK DOWN WITH THE REPLAY'S FREE CAMERAS."); break;
 		case EOptRow::ResetGameplay: H.Help = TEXT("PUTS THIS PAGE BACK AS THE GAME CAME."); break;
 		case EOptRow::ResetControls: H.Help = TEXT("EVERY BUTTON AND KEY BACK AS THE GAME CAME."); break;
+		case EOptRow::NewSession: H.Help = TEXT("ASKS FIRST, THEN CLEARS THE SESSION BOARD FOR EVERY LEVEL. ALL-TIME SCORES ARE KEPT."); break;
 		case EOptRow::Binding: H.Help = TotalledInput::Info(R.Action).Help; break;
 		default: break;
 		}
@@ -1012,6 +1100,11 @@ void ATotalledGameMode::PressOptionRow()
 		O.bDirty = true;
 		OptionsToast(TEXT("CONTROLS RESET TO DEFAULTS"), false);
 		break;
+	case EOptRow::NewSession:
+		// Asks first, and always opens on CANCEL.
+		H.bSessionConfirm = true;
+		H.SessionChoice = 0;
+		break;
 	case EOptRow::Binding:
 	{
 		const bool bPad = H.Column == 0;
@@ -1204,6 +1297,57 @@ void ATotalledGameMode::TickOptionsConfirm(float Dt)
 	MoveOptionsCursor(0, 0);
 }
 
+void ATotalledGameMode::TickOptionsNewSession()
+{
+	FOptionsRuntime& O = *Opt;
+	FHudOptionsState& H = Hud->Options;
+	UTotalledAudio* Audio = UTotalledAudio::Get(this);
+	if (O.Edge(EKeys::Gamepad_FaceButton_Right) || O.Edge(EKeys::Escape))
+	{
+		H.bSessionConfirm = false;
+		if (Audio)
+		{
+			Audio->Play2D(TEXT("ui_back"));
+		}
+		return;
+	}
+	if (O.Edge(EKeys::Gamepad_DPad_Left) || O.Edge(EKeys::Left) || O.Edge(EKeys::A) || O.FlickX < 0)
+	{
+		H.SessionChoice = 0;
+	}
+	else if (O.Edge(EKeys::Gamepad_DPad_Right) || O.Edge(EKeys::Right) || O.Edge(EKeys::D) || O.FlickX > 0)
+	{
+		H.SessionChoice = 1;
+	}
+	else if (O.Edge(EKeys::Gamepad_FaceButton_Bottom) || O.Edge(EKeys::Enter) || O.Edge(EKeys::SpaceBar))
+	{
+		H.bSessionConfirm = false;
+		if (H.SessionChoice == 1)
+		{
+			const int32 Count = StartNewSession();
+			UE_LOG(LogTotalled, Display, TEXT("Options: new session started (%d levels)"), Count);
+			OptionsToast(TEXT("NEW SESSION STARTED."), false);
+			if (Audio)
+			{
+				Audio->Play2D(TEXT("ui_select"));
+			}
+		}
+		else if (Audio)
+		{
+			Audio->Play2D(TEXT("ui_back"));
+		}
+		return;
+	}
+	else
+	{
+		return;
+	}
+	if (Audio)
+	{
+		Audio->Play2D(TEXT("ui_move"), 0.6f);
+	}
+}
+
 // ---------------------------------------------------------------------------------------------
 // -TotalledOptionsTest
 
@@ -1237,6 +1381,72 @@ void ATotalledGameMode::TickOptionsTest(float Dt)
 			Opt->InjectedDown.Remove(Key);
 		}
 	};
+
+	// Puts player entries (on both boards) and a best score into every level of the test profile, so a reset has something to remove.
+	auto SeedPlayer = [this]() -> int32
+	{
+		UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+		TArray<FHighScoreLevel> Levels;
+		HighScoreLevels(Levels);
+		for (const FHighScoreLevel& Lv : Levels)
+		{
+			const int64 Big = Lv.Targets.Platinum * 2 + 12345;
+			GI->HighScores.Insert(Lv.Id, TEXT("TST"), Big, FName());
+			GI->HighScores.Insert(Lv.Id, TEXT("TSU"), Lv.Targets.Gold, FName(TEXT("bus_double")));
+			GI->HighScores.InsertSession(Lv.Id, TEXT("TST"), Big, FName());
+			GI->HighScores.InsertSession(Lv.Id, TEXT("TSU"), Lv.Targets.Gold, FName(TEXT("bus_double")));
+			GI->SubmitScore(Lv.Id, (int32)Big);
+		}
+		GI->HighScores.Save();
+		return Levels.Num();
+	};
+
+	if (!O.bTestStarted && FParse::Param(FCommandLine::Get(), TEXT("TotalledOptionsTestSeedOnly")))
+	{
+		O.bTestStarted = true;
+		const int32 Count = SeedPlayer();
+		UE_LOG(LogTotalled, Display, TEXT("OptionsTest: seeded player entries and a best score in %d levels, profile %s"), Count, *FTotalledHighScores::GetPath());
+		FPlatformMisc::RequestExit(false);
+		return;
+	}
+	if (!O.bTestStarted && FParse::Param(FCommandLine::Get(), TEXT("TotalledOptionsTestAfterRestart")))
+	{
+		// A fresh start on the profile the reset test left behind: the tables must still be the reset ones.
+		O.bTestStarted = true;
+		UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+		TArray<FHighScoreLevel> Levels;
+		HighScoreLevels(Levels);
+		auto Check = [&O](const FString& Name, bool bOk, const FString& Detail = FString())
+		{
+			(bOk ? O.Passes : O.Fails)++;
+			UE_LOG(LogTotalled, Display, TEXT("OptionsTest: %s %s%s%s"), bOk ? TEXT("PASS") : TEXT("FAIL"), *Name, Detail.IsEmpty() ? TEXT("") : TEXT(": "), *Detail);
+		};
+		FString Why;
+		const bool bHouse = TablesAreHouseOnly(GI->HighScores, Levels, Why);
+		Check(TEXT("after a restart every table is still house entries only, as a brand-new profile gets them"), bHouse, Why);
+		bool bBest = !Levels.IsEmpty();
+		for (const FHighScoreLevel& Lv : Levels)
+		{
+			bBest &= GI->GetBestScore(Lv.Id) > 0 && Lv.Best > 0;
+		}
+		Check(TEXT("after a restart the stored best scores are still there, and were not imported back"), bBest);
+		Check(TEXT("after a restart the remembered initials are still there"), GI->HighScores.LastInitials() == TEXT("TSU") && GI->HighScores.HasNamed());
+		FTotalledHighScores OnDisk;
+		OnDisk.PathOverride = FTotalledHighScores::GetPath();
+		Check(TEXT("the file on disk holds the reset tables"), OnDisk.Load() && TablesAreHouseOnly(OnDisk, Levels, Why), Why);
+		// The session board and its start time survive a restart: compared with what the test run wrote down before it quit.
+		FString Expect;
+		FFileHelper::LoadFileToString(Expect, *TotalledSave::PathFor(TEXT("OptionsTestExpect.txt")));
+		int32 Newline = INDEX_NONE;
+		Expect.FindChar(TEXT('\n'), Newline);
+		const int64 ExpectStart = Newline > 0 ? FCString::Atoi64(*Expect.Left(Newline)) : 0;
+		const FString ExpectSnap = Newline > 0 ? Expect.Mid(Newline + 1) : FString();
+		Check(TEXT("after a restart the session board is the one that was saved, with its entries and dates"), !ExpectSnap.IsEmpty() && SessionSnapshot(GI->HighScores, Levels) == ExpectSnap, SessionSnapshot(GI->HighScores, Levels));
+		Check(TEXT("after a restart the session start time is the one that was saved"), ExpectStart > 0 && GI->HighScores.SessionStart() == ExpectStart, FString::Printf(TEXT("%lld vs %lld"), GI->HighScores.SessionStart(), ExpectStart));
+		UE_LOG(LogTotalled, Display, TEXT("OptionsTest: RESTART DONE pass=%d fail=%d"), O.Passes, O.Fails);
+		FPlatformMisc::RequestExit(false);
+		return;
+	}
 
 	if (!O.bTestStarted)
 	{
@@ -1571,6 +1781,189 @@ void ATotalledGameMode::TickOptionsTest(float Dt)
 			return true;
 		});
 
+		// 9b. NEW SESSION on the GAMEPLAY page: a confirm step that opens on CANCEL, with pad and keyboard.
+		const TSharedRef<FString> TablesBefore = MakeShared<FString>();
+		const TSharedRef<FString> SessionBefore = MakeShared<FString>();
+		const TSharedRef<FString> OthersBefore = MakeShared<FString>();
+		const TSharedRef<int64> StartBefore = MakeShared<int64>(0);
+		auto OthersHash = []()
+		{
+			return ProfileFileHash(TEXT("TotalledScores.json")) + TEXT(",") + ProfileFileHash(TEXT("TotalledGarage.json")) + TEXT(",") + ProfileFileHash(TEXT("TotalledBonuses.json")) + TEXT(",") + ProfileFileHash(TEXT("TotalledSettings.json"));
+		};
+		auto Scores = [this]() -> FTotalledHighScores& { return Cast<UTotalledGameInstance>(GetGameInstance())->HighScores; };
+		auto Snap = [this, Scores]()
+		{
+			TArray<FHighScoreLevel> Levels;
+			HighScoreLevels(Levels);
+			return TablesSnapshot(Scores(), Levels);
+		};
+		auto SessionSnap = [this, Scores]()
+		{
+			TArray<FHighScoreLevel> Levels;
+			HighScoreLevels(Levels);
+			return SessionSnapshot(Scores(), Levels);
+		};
+		// Player entries on both boards in every level, then remember how everything stands.
+		auto Seed = [this, Check, SeedPlayer, Snap, SessionSnap, Scores, TablesBefore, SessionBefore, StartBefore, OthersBefore, OthersHash]()
+		{
+			const int32 Count = SeedPlayer();
+			TArray<FHighScoreLevel> Levels;
+			HighScoreLevels(Levels);
+			UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+			bool bPlayer = Count > 0;
+			for (const FHighScoreLevel& Lv : Levels)
+			{
+				bool bHas = false;
+				for (const FHighScoreEntry& Entry : GI->HighScores.Table(Lv.Id))
+				{
+					bHas |= !Entry.bHouse;
+				}
+				bPlayer &= bHas && GI->HighScores.SessionTable(Lv.Id).Num() >= 2 && GI->GetBestScore(Lv.Id) > 0;
+			}
+			Check(TEXT("the test profile holds player entries on both boards and a best score in every level"), bPlayer, FString::Printf(TEXT("%d levels"), Count));
+			Hud->Options.Toast.Reset();
+			*TablesBefore = Snap();
+			*SessionBefore = SessionSnap();
+			*StartBefore = Scores().SessionStart();
+			*OthersBefore = OthersHash();
+			return true;
+		};
+		auto Unchanged = [this, Check, Snap, SessionSnap, Scores, TablesBefore, SessionBefore, StartBefore, OthersHash, OthersBefore](const FString& Name, bool bOptionsOpen)
+		{
+			Check(Name, Snap() == *TablesBefore && SessionSnap() == *SessionBefore && Scores().SessionStart() == *StartBefore && OthersHash() == *OthersBefore
+				&& (!bOptionsOpen || Hud->Options.bOpen) && !Hud->Options.bSessionConfirm && !Hud->HighScores.bConfirm && !Hud->Options.Toast.Contains(TEXT("NEW SESSION STARTED")), Hud->Options.Toast);
+		};
+		auto Started = [this, Check, Scores, Snap, TablesBefore, StartBefore, OthersHash, OthersBefore](const FString& Device)
+		{
+			TArray<FHighScoreLevel> Levels;
+			HighScoreLevels(Levels);
+			UTotalledGameInstance* GI = Cast<UTotalledGameInstance>(GetGameInstance());
+			bool bEmpty = !Levels.IsEmpty() && !Scores().SessionHasEntries();
+			for (const FHighScoreLevel& Lv : Levels)
+			{
+				bEmpty &= Scores().SessionTable(Lv.Id).IsEmpty();
+			}
+			Check(FString::Printf(TEXT("%s: NEW SESSION empties every level's session table"), *Device), bEmpty);
+			Check(FString::Printf(TEXT("%s: NEW SESSION stamps a later start time"), *Device), Scores().SessionStart() > *StartBefore, FString::Printf(TEXT("%lld after %lld"), Scores().SessionStart(), *StartBefore));
+			Check(FString::Printf(TEXT("%s: NEW SESSION leaves the all-time tables unchanged"), *Device), Snap() == *TablesBefore);
+			Check(FString::Printf(TEXT("%s: NEW SESSION leaves scores, garage, bonuses and settings files byte for byte unchanged"), *Device), OthersHash() == *OthersBefore, OthersHash() + TEXT(" vs ") + *OthersBefore);
+			FTotalledHighScores OnDisk;
+			OnDisk.PathOverride = FTotalledHighScores::GetPath();
+			Check(FString::Printf(TEXT("%s: the file on disk holds the empty session and the new start time"), *Device), OnDisk.Load() && !OnDisk.SessionHasEntries() && OnDisk.SessionStart() == Scores().SessionStart() && TablesSnapshot(OnDisk, Levels) == *TablesBefore);
+			bool bBest = !Levels.IsEmpty();
+			for (const FHighScoreLevel& Lv : Levels)
+			{
+				bBest &= GI->GetBestScore(Lv.Id) >= Lv.Targets.Platinum * 2;
+			}
+			Check(FString::Printf(TEXT("%s: stored bests are kept"), *Device), bBest);
+		};
+		auto Settle = [Add]() { Add(4, []() { return true; }); };
+
+		Add(2, [Seed]() { return Seed(); });
+		TapUntil(EKeys::Gamepad_LeftShoulder, [this]() { return Hud->Options.Page == PageGameplay; }, 6);
+		TapUntil(EKeys::Gamepad_DPad_Down, [RowKindIs]() { return RowKindIs(EOptRow::NewSession); }, 20);
+		Add(3, [this, Check, Shot]()
+		{
+			const FHudOptionsState& H = Hud->Options;
+			const bool bRow = H.Rows.IsValidIndex(H.Row) && H.Rows[H.Row].Label == TEXT("NEW SESSION") && H.Rows[H.Row].Value == TEXT("START") && H.Rows[H.Row].Kind == FHudOptionsRow::EKind::Button;
+			bool bOnlyOne = true;
+			for (const FHudOptionsRow& Row : H.Rows)
+			{
+				bOnlyOne &= !Row.Label.Contains(TEXT("HIGH SCORES")) && !Row.Label.Contains(TEXT("ALL-TIME"));
+			}
+			Check(TEXT("pad: the D-pad reaches the NEW SESSION row on the GAMEPLAY page, and no all-time reset row exists"), bRow && bOnlyOne && Hud->bGamepad && H.Page == PageGameplay, H.Help);
+			Shot(TEXT("hs_1_row_pad"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("pad: A opens the confirm step, on CANCEL, and nothing changes yet"), Hud->Options.bSessionConfirm && Hud->Options.SessionChoice == 0);
+			Shot(TEXT("hs_2_confirm_cancel"));
+			return true;
+		});
+		Settle();
+		// Nothing else on the screen reacts while the confirm is open.
+		Tap(EKeys::Gamepad_DPad_Up);
+		Tap(EKeys::Gamepad_RightShoulder);
+		Add(2, [this, Check]()
+		{
+			Check(TEXT("pad: while the confirm is open the cursor and the page do not move"), Hud->Options.bSessionConfirm && Hud->Options.Page == PageGameplay && Opt->Rows.IsValidIndex(Hud->Options.Row) && Opt->Rows[Hud->Options.Row].Kind == EOptRow::NewSession);
+			return true;
+		});
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Add(2, [Unchanged]() { Unchanged(TEXT("pad: choosing CANCEL changes nothing"), true); return true; });
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Tap(EKeys::Gamepad_FaceButton_Right);
+		Add(2, [Unchanged]() { Unchanged(TEXT("pad: B closes the confirm, keeps the options open and changes nothing"), true); return true; });
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Tap(EKeys::Gamepad_DPad_Right);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("pad: the D-pad moves to NEW SESSION, which still changes nothing"), Hud->Options.bSessionConfirm && Hud->Options.SessionChoice == 1);
+			Shot(TEXT("hs_3_confirm_start"));
+			return true;
+		});
+		Settle();
+		Add(1, []() { return true; }, 1.2f);
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Add(3, [this, Check, Started, Shot]()
+		{
+			Started(TEXT("pad"));
+			Check(TEXT("pad: the options screen confirms it"), !Hud->Options.bSessionConfirm && Hud->Options.bOpen && Hud->Options.Toast == TEXT("NEW SESSION STARTED."), Hud->Options.Toast);
+			Shot(TEXT("hs_4_after_start_pad"));
+			return true;
+		});
+		Settle();
+
+		// The same with the keyboard: new player entries first.
+		Add(2, [Seed]() { return Seed(); });
+		Tap(EKeys::Up);
+		Tap(EKeys::Down);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("keyboard: the arrows reach the NEW SESSION row and the prompts switch to the keyboard"), !Hud->bGamepad && Opt->Rows.IsValidIndex(Hud->Options.Row) && Opt->Rows[Hud->Options.Row].Kind == EOptRow::NewSession);
+			Shot(TEXT("hs_5_row_keyboard"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Enter);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("keyboard: ENTER opens the confirm step, on CANCEL"), Hud->Options.bSessionConfirm && Hud->Options.SessionChoice == 0);
+			Shot(TEXT("hs_6_confirm_cancel_keyboard"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Escape);
+		Add(2, [Unchanged]() { Unchanged(TEXT("keyboard: ESC closes the confirm, keeps the options open and changes nothing"), true); return true; });
+		Tap(EKeys::Enter);
+		Tap(EKeys::Enter);
+		Add(2, [Unchanged]() { Unchanged(TEXT("keyboard: ENTER on CANCEL changes nothing"), true); return true; });
+		Tap(EKeys::Enter);
+		Tap(EKeys::D);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("keyboard: D moves to NEW SESSION"), Hud->Options.bSessionConfirm && Hud->Options.SessionChoice == 1);
+			Shot(TEXT("hs_7_confirm_start_keyboard"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::A);
+		Add(2, [this, Check]() { Check(TEXT("keyboard: A moves back to CANCEL"), Hud->Options.bSessionConfirm && Hud->Options.SessionChoice == 0); return true; });
+		Tap(EKeys::Right);
+		Add(1, []() { return true; }, 1.2f);
+		Tap(EKeys::Enter);
+		Add(3, [this, Check, Started, Shot]()
+		{
+			Started(TEXT("keyboard"));
+			Check(TEXT("keyboard: the options screen confirms it"), !Hud->Options.bSessionConfirm && Hud->Options.bOpen && Hud->Options.Toast == TEXT("NEW SESSION STARTED."), Hud->Options.Toast);
+			Shot(TEXT("hs_8_after_start_keyboard"));
+			return true;
+		});
+		Settle();
+
 		// 10. Leave with B: saved. Put the profile back as it was and quit.
 		Tap(EKeys::Gamepad_FaceButton_Right);
 		Add(2, [this, Check]()
@@ -1580,6 +1973,118 @@ void ATotalledGameMode::TickOptionsTest(float Dt)
 			Check(TEXT("B closes the options and saves"), !Hud->Options.bOpen && bRead && Read.Bindings == FTotalledBindings() && Phase == ETotalledPhase::Menu);
 			return true;
 		});
+		// 9c. The high scores screen: SESSION and ALL TIME boards, NEW SESSION, with keyboard and pad. The options are closed by now.
+		Add(2, [Seed]() { return Seed(); });
+		Tap(EKeys::H);
+		Add(1, []() { return true; }, 1.2f);
+		Add(3, [this, Check, Shot]()
+		{
+			const FHudHighScores& S = Hud->HighScores;
+			Check(TEXT("keyboard: H opens the scores on SESSION, because the session has entries"), ScoreFlow.bBrowsing && S.bSession && S.Rows.Num() >= 2 && !S.SessionStarted.IsEmpty(), S.SessionStarted);
+			Shot(TEXT("ss_1_session"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Tab);
+		Add(1, []() { return true; }, 1.2f);
+		Add(3, [this, Check, Shot]()
+		{
+			const FHudHighScores& S = Hud->HighScores;
+			Check(TEXT("keyboard: TAB switches to ALL TIME, which still has its ten rows, house entries included"), ScoreFlow.bBrowsing && !S.bSession && S.Rows.Num() == 10);
+			bool bDated = false;
+			bool bUndated = false;
+			for (const FHudScoreRow& Row : S.Rows)
+			{
+				bDated |= !Row.When.IsEmpty();
+				bUndated |= Row.When.IsEmpty();
+			}
+			Check(TEXT("ALL TIME shows a date for the player entries and none for the house entries"), bDated && bUndated);
+			Shot(TEXT("ss_2_alltime"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::N);
+		Add(2, [this, Check]() { Check(TEXT("keyboard: N does nothing on the ALL TIME board"), !Hud->HighScores.bConfirm); return true; });
+		Tap(EKeys::Gamepad_FaceButton_Top);
+		Add(3, [this, Check]() { Check(TEXT("pad: Y switches back to SESSION"), Hud->HighScores.bSession); return true; });
+		Tap(EKeys::N);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("keyboard: N opens START A NEW SESSION?, on CANCEL"), Hud->HighScores.bConfirm && Hud->HighScores.ConfirmChoice == 0);
+			Shot(TEXT("ss_3_confirm"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Right);
+		Tap(EKeys::Tab);
+		Add(2, [this, Check]() { Check(TEXT("keyboard: while the confirm is open the board and the level do not change"), Hud->HighScores.bConfirm && Hud->HighScores.bSession && ScoreFlow.BrowseLevel == LevelIndex); return true; });
+		Tap(EKeys::Escape);
+		Add(2, [this, Unchanged]() { Unchanged(TEXT("keyboard: ESC cancels the confirm and changes nothing"), false); return true; });
+		Add(2, [this, Check]() { Check(TEXT("keyboard: ESC on the confirm leaves the scores screen open"), ScoreFlow.bBrowsing); return true; });
+		Tap(EKeys::N);
+		Tap(EKeys::Enter);
+		Add(2, [Unchanged]() { Unchanged(TEXT("keyboard: ENTER on CANCEL changes nothing"), false); return true; });
+		Tap(EKeys::N);
+		Tap(EKeys::D);
+		Add(1, []() { return true; }, 1.2f);
+		Tap(EKeys::Enter);
+		Add(3, [this, Check, Started, Shot]()
+		{
+			Started(TEXT("scores screen keyboard"));
+			const FHudHighScores& S = Hud->HighScores;
+			Check(TEXT("scores screen: the empty SESSION board is on show with its note"), ScoreFlow.bBrowsing && S.bSession && S.Rows.IsEmpty() && !S.bConfirm && S.Note == TEXT("NEW SESSION STARTED."), S.Note);
+			Shot(TEXT("ss_4_empty_session"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Tab);
+		Tap(EKeys::Escape);
+		Add(2, [this, Check]() { Check(TEXT("keyboard: ESC closes the scores screen"), !ScoreFlow.bBrowsing); return true; });
+		// Pad.
+		Add(2, [Seed]() { return Seed(); });
+		Tap(EKeys::Gamepad_FaceButton_Left);
+		Add(3, [this, Check]() { Check(TEXT("pad: X opens the scores on SESSION"), ScoreFlow.bBrowsing && Hud->HighScores.bSession && Hud->bGamepad); return true; });
+		Tap(EKeys::Gamepad_RightShoulder);
+		Add(3, [this, Check, Shot]()
+		{
+			Check(TEXT("pad: RB opens START A NEW SESSION?, on CANCEL"), Hud->HighScores.bConfirm && Hud->HighScores.ConfirmChoice == 0);
+			Shot(TEXT("ss_5_confirm_pad"));
+			return true;
+		});
+		Settle();
+		Tap(EKeys::Gamepad_FaceButton_Right);
+		Add(2, [this, Unchanged]() { Unchanged(TEXT("pad: B cancels the confirm and changes nothing"), false); return true; });
+		Add(2, [this, Check]() { Check(TEXT("pad: B on the confirm leaves the scores screen open"), ScoreFlow.bBrowsing); return true; });
+		Tap(EKeys::Gamepad_RightShoulder);
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Add(2, [Unchanged]() { Unchanged(TEXT("pad: A on CANCEL changes nothing"), false); return true; });
+		Tap(EKeys::Gamepad_RightShoulder);
+		Tap(EKeys::Gamepad_DPad_Right);
+		Add(1, []() { return true; }, 1.2f);
+		Tap(EKeys::Gamepad_FaceButton_Bottom);
+		Add(3, [this, Started]() { Started(TEXT("scores screen pad")); return true; });
+		Tap(EKeys::Gamepad_FaceButton_Right);
+		Add(2, [this, Check]() { Check(TEXT("pad: B closes the scores screen"), !ScoreFlow.bBrowsing); return true; });
+
+		// The -TotalledResetHighScores maintenance reset leaves the session board alone. Then leave the profile for the restart check.
+		Add(2, [this, Check, Seed, Snap, SessionSnap, Scores]()
+		{
+			Seed();
+			const FString SessionNow = SessionSnap();
+			const int64 StartNow = Scores().SessionStart();
+			TArray<FHighScoreLevel> Levels;
+			HighScoreLevels(Levels);
+			ResetHighScores();
+			FString Why;
+			Check(TEXT("the all-time reset (the command line switch) leaves the session board and its start time unchanged"), SessionSnap() == SessionNow && Scores().SessionStart() == StartNow && !SessionNow.IsEmpty());
+			Check(TEXT("the all-time reset still leaves house entries only"), TablesAreHouseOnly(Scores(), Levels, Why), Why);
+			FTotalledHighScores OnDisk;
+			OnDisk.PathOverride = FTotalledHighScores::GetPath();
+			Check(TEXT("the file on disk keeps the session board through the all-time reset"), OnDisk.Load() && SessionSnapshot(OnDisk, Levels) == SessionNow && OnDisk.SessionStart() == StartNow);
+			FFileHelper::SaveStringToFile(FString::Printf(TEXT("%lld\n%s"), StartNow, *SessionNow), *TotalledSave::PathFor(TEXT("OptionsTestExpect.txt")));
+			return true;
+		});
+
 		Add(2, [this]()
 		{
 			FTotalledSettings& Set = FTotalledSettings::Get();

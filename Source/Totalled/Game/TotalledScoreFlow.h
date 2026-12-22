@@ -21,7 +21,9 @@ struct FScoreFlow
 	EStage Stage = EStage::Idle;
 	/** Real seconds in this stage. */
 	float StageTime = 0.0f;
+	/** Where the score places on the all-time board (Rank) and on the session board, 0 for neither. */
 	int32 Rank = 0;
+	int32 SessionRank = 0;
 	FString Letters = TEXT("AAA");
 	int32 Slot = 0;
 
@@ -34,6 +36,7 @@ struct FScoreFlow
 		Stage = EStage::Idle;
 		StageTime = 0.0f;
 		Rank = 0;
+		SessionRank = 0;
 		Slot = 0;
 		bAdvancedByTyping = false;
 		AutoTyped = 0;
@@ -66,6 +69,8 @@ struct FScoreFlow
 	int32 BrowseLevel = 0;
 	bool bShowFlagApplied = false;
 	bool bBrowseStickLatched = false;
+	/** The board on show: the session one (true) or ALL TIME. Browse view, and the table after an entry. */
+	bool bSessionBoard = false;
 	/** The game menu asked for the tables: the next menu tick opens them. */
 	bool bRequestBrowse = false;
 

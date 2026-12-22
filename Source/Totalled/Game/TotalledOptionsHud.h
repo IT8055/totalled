@@ -72,6 +72,10 @@ struct FHudOptionsState
 	bool bConfirm = false;
 	float ConfirmLeft = 0.0f;
 
+	/** RESET HIGH SCORES? step: open, and which button is chosen (0 CANCEL, 1 RESET). It always opens on CANCEL. */
+	bool bSessionConfirm = false;
+	int32 SessionChoice = 0;
+
 	/** Speed read-outs in km/h. */
 	bool bKmh = false;
 

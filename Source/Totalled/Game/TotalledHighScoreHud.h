@@ -11,6 +11,8 @@ struct FHudScoreRow
 	FString Vehicle;
 	/** "", "BRONZE", "SILVER", "GOLD" or "PLATINUM": the medal this score is worth. */
 	FString Medal;
+	/** ALL TIME board: the date it was set ("22 DEC 2026"). SESSION board: the time of day ("14:32"). Empty for house entries and undated ones. */
+	FString When;
 	/** The row the player has just earned (pulses). */
 	bool bMine = false;
 };
@@ -38,10 +40,25 @@ struct FHudHighScores
 	TArray<FHudScoreRow> Rows;
 	/** Browse only: show the arrows for changing level. */
 	bool bCanChangeLevel = false;
+	/** The board on show: SESSION (true) or ALL TIME. */
+	bool bSession = false;
+	/** When the session began ("22 DEC 2026  14:05"), empty if it was never stamped. */
+	FString SessionStarted;
+	/** Browse, SESSION board: the START A NEW SESSION? step, and which button is chosen (0 CANCEL, 1 NEW SESSION). Opens on CANCEL. */
+	bool bConfirm = false;
+	int32 ConfirmChoice = 0;
+	/** A short note such as NEW SESSION STARTED, and its age. */
+	FString Note;
+	float NoteAge = 10.0f;
 
 	// Entry
 	/** "3RD" */
 	FString RankText;
+	/** Where the score placed on each board, for the initials screen and the table after it: "SESSION 1ST", "ALL TIME: NOT IN THE TOP 10". */
+	FString SessionText;
+	FString AllTimeText;
+	/** The score made the all-time board (the full celebration). False for a session-only entry. */
+	bool bAllTime = true;
 	int64 Score = 0;
 	FString Medal;
 	/** Always three characters, a space is a blank slot. */
