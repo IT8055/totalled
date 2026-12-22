@@ -466,6 +466,70 @@ namespace
 		P.Gradient(FVector2f::ZeroVector, FVector2f(P.W, P.H), Ink(0.78f * Alpha), Ink(0.5f * Alpha), true);
 	}
 
+	/** The yellow LOADING pill, centred on a point. */
+	void DrawLoadingPill(FPainter& P, const FTotalledHudState& St, const FVector2f& Centre)
+	{
+		const FString Text = St.LoadingText.IsEmpty() ? FString(TEXT("LOADING...")) : St.LoadingText;
+		const float TextSize = 56.0f;
+		const FVector2f Size(FMath::Clamp(P.TextWidth(Text, TextSize) + 130.0f, 440.0f, P.W - 200.0f), 100.0f);
+		P.PillRect(Centre - Size * 0.5f - FVector2f(6.0f, 6.0f), Size + FVector2f(12.0f, 12.0f), Ink(0.95f));
+		P.PillRect(Centre - Size * 0.5f, Size, Yellow());
+		FTextStyle Style;
+		Style.bOutline = false;
+		Style.bShadow = false;
+		Style.MaxWidth = Size.X - 90.0f;
+		P.Text(Text, Centre, TextSize, Ink(), Style);
+	}
+
+	/** Start-up: the whole screen, before there is a level to show. Nothing here moves, as the frame is held while the level builds. */
+	void DrawLoadingCard(FPainter& P, const FTotalledHudState& St)
+	{
+		P.Rect(FVector2f::ZeroVector, FVector2f(P.W, P.H), Ink());
+		P.Gradient(FVector2f::ZeroVector, FVector2f(P.W, P.H), Purple(0.5f), Purple(0.0f), true);
+
+		const FString Logo = TEXT("TOTALLED");
+		const FLinearColor Colours[] = {Yellow(), Orange(), Pink(), Cyan(), Green(), Yellow(), Orange(), Pink()};
+		const float LogoSize = 214.0f;
+		const float Tilt = -3.0f;
+		const float TiltRad = FMath::DegreesToRadians(Tilt);
+		const FVector2f Dir(FMath::Cos(TiltRad), FMath::Sin(TiltRad));
+		TArray<float> Widths;
+		float Total = 0.0f;
+		for (int32 Index = 0; Index < Logo.Len(); ++Index)
+		{
+			Widths.Add(P.TextWidth(FString(1, &Logo[Index]), LogoSize));
+			Total += Widths.Last();
+		}
+		const FVector2f LogoCentre(P.W * 0.5f, P.H * 0.33f);
+		float X = -Total * 0.5f;
+		for (int32 Index = 0; Index < Logo.Len(); ++Index)
+		{
+			FTextStyle Style;
+			Style.Angle = Tilt + FMath::Sin(Index * 1.3f) * 2.0f;
+			P.Text(FString(1, &Logo[Index]), LogoCentre + Dir * (X + Widths[Index] * 0.5f) + FVector2f(0.0f, FMath::Sin(Index * 0.7f) * 7.0f), LogoSize, Colours[Index % 8], Style);
+			X += Widths[Index];
+		}
+		{
+			const FVector2f Centre(P.W * 0.5f, LogoCentre.Y + 172.0f);
+			const FVector2f Size(760.0f, 64.0f);
+			P.PillRect(Centre - Size * 0.5f - FVector2f(4.0f, 4.0f), Size + FVector2f(8.0f, 8.0f), Ink(0.9f), 1.0f, -3.0f);
+			P.PillRect(Centre - Size * 0.5f, Size, Pink(), 1.0f, -3.0f);
+			FTextStyle Style;
+			Style.bDisplay = false;
+			Style.Angle = -3.0f;
+			P.Text(TEXT("CRASH. CHAIN. CASH IN."), Centre, 40.0f, FLinearColor::White, Style);
+		}
+		DrawLoadingPill(P, St, FVector2f(P.W * 0.5f, P.H - 250.0f));
+		P.Body(TEXT("BUILDING THE STREETS. THIS TAKES A FEW SECONDS."), FVector2f(P.W * 0.5f, P.H - 150.0f), 26.0f, Cream(0.85f));
+	}
+
+	/** Over the frozen frame while a level is built or reset: a wash and the pill, so the pause reads as loading and not as a hang. */
+	void DrawLoadingNotice(FPainter& P, const FTotalledHudState& St)
+	{
+		P.Rect(FVector2f::ZeroVector, FVector2f(P.W, P.H), Ink(0.5f));
+		DrawLoadingPill(P, St, FVector2f(P.W * 0.5f, P.H * 0.5f));
+	}
+
 	/** Gamepad or keyboard prompt row for retry / next level / menu. */
 	TArray<FPromptItem> ResultPrompts(const FTotalledHudState& St, bool bAllowNext)
 	{
@@ -1429,6 +1493,12 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 	}
 	P.Picture = Preview ? &ShowcaseBrush : nullptr;
 
+	if (St.Loading == 2)
+	{
+		DrawLoadingCard(P, St);
+		return P.Layer + 1;
+	}
+
 	switch (St.Phase)
 	{
 	case ETotalledPhase::Menu: DrawMenu(P, St); break;
@@ -1460,6 +1530,12 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 	}
 
 	P.Layer = PaintReplay(AllottedGeometry, OutDrawElements, P.Layer);
+
+	if (St.Loading == 1)
+	{
+		P.Layer += 16;
+		DrawLoadingNotice(P, St);
+	}
 
 	if (St.Flash > 0.003f)
 	{

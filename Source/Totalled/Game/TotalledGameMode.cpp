@@ -158,6 +158,7 @@ void ATotalledGameMode::StartPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("TotalledVehicle="), Forced);
 		FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuVehicle="), MenuPick);
 		FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuConfirm="), TestMenuConfirmAt);
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuStep="), TestMenuStepAt);
 		auto Resolve = [](const FString& Text) -> FName
 		{
 			for (const FGarageVehicle& V : TotalledGarage::All())
@@ -245,16 +246,40 @@ void ATotalledGameMode::StartPlay()
 	FString MenuLevel;
 	FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuLevel="), MenuLevel);
 	const int32 StartIndex = FMath::Max(0, LevelIds.IndexOfByKey(StartLevel.IsEmpty() ? MenuLevel : StartLevel));
+	if (StartLevel.IsEmpty() && !bAuto)
+	{
+		// The window has shown nothing yet, and building the first level takes seconds: put the start-up card up first.
+		// The saved window mode goes on now, so the window does not change shape after the wait.
+		if (FTotalledSettings::Get().bFromFile)
+		{
+			TotalledSettingsApply::Display(FTotalledSettings::Get());
+		}
+		AfterLoadingNotice(TEXT("LOADING..."), true, [this, StartIndex]()
+		{
+			LoadLevel(StartIndex);
+			EnterPhase(ETotalledPhase::Menu);
+			StartOptions();
+		});
+		return;
+	}
 	LoadLevel(StartIndex);
-	if (!StartLevel.IsEmpty() || bAuto)
-	{
-		StartAttempt();
-	}
-	else
-	{
-		EnterPhase(ETotalledPhase::Menu);
-	}
+	StartAttempt();
 	StartOptions();
+}
+
+void ATotalledGameMode::AfterLoadingNotice(const FString& Text, bool bFullScreen, TFunction<void()> Work)
+{
+	if (bAuto || PendingWork || !Hud.IsValid())
+	{
+		// Nobody to tell in an unattended run, and only one piece of work waits at a time.
+		Work();
+		return;
+	}
+	Hud->Loading = bFullScreen ? 2 : 1;
+	Hud->LoadingText = Text;
+	PendingWork = MoveTemp(Work);
+	PendingWorkFrames = 2;
+	PendingWorkAge = 0.0f;
 }
 
 void ATotalledGameMode::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -679,6 +704,32 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 	RealDt = FMath::Clamp((float)FApp::GetDeltaTime(), 0.0001f, 0.1f);
 	PhaseTime += RealDt;
 
+	if (PendingWork)
+	{
+		// The LOADING notice has had its frames on screen: now do the work it announced.
+		// -TotalledLoadingHold=<seconds> keeps every notice up for that long first, so a screenshot can catch it.
+		static float Hold = -1.0f;
+		if (Hold < 0.0f)
+		{
+			Hold = 0.0f;
+			FParse::Value(FCommandLine::Get(), TEXT("TotalledLoadingHold="), Hold);
+		}
+		PendingWorkAge += RealDt;
+		if (PendingWorkAge < Hold)
+		{
+			TickAutoShots(RealDt);
+		}
+		else if (--PendingWorkFrames <= 0)
+		{
+			TFunction<void()> Work = MoveTemp(PendingWork);
+			PendingWork = nullptr;
+			Work();
+			Hud->Loading = 0;
+			Hud->LoadingText.Reset();
+		}
+		return;
+	}
+
 	if (!Level)
 	{
 		TickAutoShots(RealDt);
@@ -718,7 +769,7 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 	{
 		if (In.bRestart)
 		{
-			StartAttempt();
+			AfterLoadingNotice(TEXT("RESTARTING..."), false, [this]() { StartAttempt(); });
 		}
 		else if (In.bBack && Phase != ETotalledPhase::Tally)
 		{
@@ -777,19 +828,33 @@ void ATotalledGameMode::TickMenu(float Dt)
 		In.bConfirm = In.bBack = In.bLeft = In.bRight = In.bVehPrev = In.bVehNext = false;
 		TestMenuConfirmAt = -1.0f;
 	}
+	if (TestMenuStepAt >= 0.0f && PhaseTime >= TestMenuStepAt)
+	{
+		TestMenuStepAt = -1.0f;
+		In.bRight = true;
+	}
 	const int32 Step = (In.bRight ? 1 : 0) - (In.bLeft ? 1 : 0);
 	if (Step != 0 && LevelIds.Num() > 1)
 	{
 		const int32 Next = (LevelIndex + Step + LevelIds.Num()) % LevelIds.Num();
-		LoadLevel(Next);
-		// The preview takes the new level's sunlight and player colour.
-		SpawnShowcase();
-		Hud->MenuIndex = LevelIndex;
-		Hud->MenuMoveAge = 0.0f;
-		Hud->MenuMoveStep = Step;
 		if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
 		{
 			Audio->Play2D(TEXT("ui_move"));
+		}
+		const FString Name = MenuInfo.IsValidIndex(Next) ? MenuInfo[Next].Name : FString();
+		AfterLoadingNotice(Name.IsEmpty() ? FString(TEXT("LOADING...")) : FString::Printf(TEXT("LOADING %s"), *Name), false, [this, Next, Step]()
+		{
+			LoadLevel(Next);
+			// The preview takes the new level's sunlight and player colour.
+			SpawnShowcase();
+			Hud->MenuIndex = LevelIndex;
+			Hud->MenuMoveAge = 0.0f;
+			Hud->MenuMoveStep = Step;
+		});
+		if (PendingWork)
+		{
+			// Nothing else on the menu happens until the new level is in: a start pressed in the same frame would start the old one.
+			return;
 		}
 	}
 	const int32 VehicleStep = (In.bVehNext ? 1 : 0) - (In.bVehPrev ? 1 : 0);
@@ -821,7 +886,7 @@ void ATotalledGameMode::TickMenu(float Dt)
 		{
 			Audio->Play2D(TEXT("ui_select"));
 		}
-		StartAttempt();
+		AfterLoadingNotice(TEXT("GET READY..."), false, [this]() { StartAttempt(); });
 		return;
 	}
 	// B and ESC open the game menu (TickGameMenu) instead of quitting.
@@ -1505,12 +1570,17 @@ void ATotalledGameMode::TickResults(float Dt)
 		{
 			Audio->Play2D(TEXT("ui_select"));
 		}
-		StartAttempt();
+		AfterLoadingNotice(TEXT("GET READY..."), false, [this]() { StartAttempt(); });
 	}
 	else if (In.bNext && Phase == ETotalledPhase::Results && LevelIndex + 1 < LevelIds.Num())
 	{
-		LoadLevel(LevelIndex + 1);
-		StartAttempt();
+		const int32 Next = LevelIndex + 1;
+		const FString Name = MenuInfo.IsValidIndex(Next) ? MenuInfo[Next].Name : FString();
+		AfterLoadingNotice(Name.IsEmpty() ? FString(TEXT("LOADING...")) : FString::Printf(TEXT("LOADING %s"), *Name), false, [this, Next]()
+		{
+			LoadLevel(Next);
+			StartAttempt();
+		});
 	}
 	else if (In.bBack)
 	{

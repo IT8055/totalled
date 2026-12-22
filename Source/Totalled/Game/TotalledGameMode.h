@@ -107,6 +107,16 @@ private:
 	void ScoresStartup();
 	/** Every level the menu lists, with its current medal targets and stored best: what start-up seeds the tables from, and what a reset reseeds them from. */
 	void HighScoreLevels(TArray<FHighScoreLevel>& Out) const;
+
+	/**
+	 * Building or resetting a level freezes the frame it runs in. The work is put off for two frames so the HUD can say
+	 * LOADING first: bFullScreen for the start-up card, otherwise a notice over the frame that is about to freeze.
+	 * Unattended runs do the work at once, so their timing is unchanged.
+	 */
+	void AfterLoadingNotice(const FString& Text, bool bFullScreen, TFunction<void()> Work);
+	TFunction<void()> PendingWork;
+	int32 PendingWorkFrames = 0;
+	float PendingWorkAge = 0.0f;
 	/** Clears every high score table to house scores only (keeps best scores, medals, unlocks) and saves the file. Returns how many levels were seeded. */
 	int32 ResetHighScores(bool bForceWrite = false);
 	/** Results: asks for initials when the score earns a place. Returns true once the normal prompts may show. */
@@ -246,6 +256,8 @@ private:
 	FName ForcedVehicle;
 	/** -TotalledMenuVehicle=<id> and -TotalledMenuConfirm=<s>: test hooks that pick a vehicle on the menu and press start. */
 	float TestMenuConfirmAt = -1.0f;
+	/** -TotalledMenuStep=<seconds>: the menu steps one level to the right at that time (to test the level switch). */
+	float TestMenuStepAt = -1.0f;
 	float ShowcaseYaw = 200.0f;
 	/** Fastest the player's vehicle has gone this attempt, cm/s. */
 	float PeakSpeed = 0.0f;

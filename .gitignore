@@ -21,3 +21,9 @@ Tools/audio/music_old/
 
 # Agent worktrees
 .claude/
+
+# Packaged releases (made by Tools/release/make_release.ps1)
+Releases/
+
+# Scratch files the packaging tool leaves behind
+Build/Windows/FileOpenOrder/

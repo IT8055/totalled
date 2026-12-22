@@ -188,6 +188,12 @@ struct FTotalledHudState
 	/** The last level step (+1 right, -1 left), so the level strip slides the right way. */
 	int32 MenuMoveStep = 0;
 
+	// Loading
+	/** 0 nothing, 1 a notice over the frozen frame while a level is built or reset, 2 the full-screen card at start-up. */
+	int32 Loading = 0;
+	/** What the notice says ("LOADING RUSH HOUR"); empty for plain LOADING. */
+	FString LoadingText;
+
 	// Effects
 	/** 0..1 white flash over the whole screen (explosions, impact). */
 	float Flash = 0.0f;
