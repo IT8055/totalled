@@ -875,6 +875,27 @@ namespace
 		}
 	}
 
+	/** A "YOU" tag that floats over the player's own wreck, so it can be found in the pile-up. */
+	void DrawWreckMarker(FPainter& P, const FTotalledHudState& St)
+	{
+		if (!St.bWreckOnScreen)
+		{
+			return;
+		}
+		// Held inside the picture: if the wreck is out of shot the tag sits on the edge it went off.
+		const float Bob = FMath::Sin(static_cast<float>(P.Now) * 5.0f) * 4.0f;
+		const FVector2f Tip(FMath::Clamp(static_cast<float>(St.WreckScreen01.X) * P.W, 70.0f, P.W - 70.0f),
+			FMath::Clamp(static_cast<float>(St.WreckScreen01.Y) * P.H, 190.0f, P.H - 150.0f) + Bob);
+		const FVector2f Size(92.0f, 40.0f);
+		const FVector2f Pos(Tip.X - Size.X * 0.5f, Tip.Y - 20.0f - Size.Y);
+		// Pointer first, so the tag sits over the top half of it.
+		P.Rect(FVector2f(Tip.X - 13.0f, Tip.Y - 36.0f), FVector2f(26.0f, 26.0f), Ink(0.95f), 1.0f, 45.0f);
+		P.Rect(FVector2f(Tip.X - 9.0f, Tip.Y - 34.0f), FVector2f(18.0f, 18.0f), Yellow(), 1.0f, 45.0f);
+		P.PillRect(Pos - FVector2f(4.0f, 4.0f), Size + FVector2f(8.0f, 8.0f), Ink(0.95f));
+		P.PillRect(Pos, Size, Yellow());
+		P.Plain(TEXT("YOU"), FVector2f(Tip.X, Pos.Y + Size.Y * 0.5f), 25.0f, Ink(), 0.5f, Size.X - 22.0f);
+	}
+
 	void DrawPileup(FPainter& P, const FTotalledHudState& St)
 	{
 		const float T = St.PhaseTime;
@@ -929,6 +950,7 @@ namespace
 		}
 
 		DrawBonusLive(P, St, true);
+		DrawWreckMarker(P, St);
 		DrawPopups(P, St);
 
 		if (St.bDetonateReady && !St.bDetonated)

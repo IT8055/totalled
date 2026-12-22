@@ -60,9 +60,37 @@ ATotalledGameMode::ATotalledGameMode()
 	DefaultPawnClass = nullptr;
 }
 
+namespace
+{
+	/** -TotalledAutoSwerve=<s>: the unattended driver turns hard across the road at this level time, for a crash far from the pack. */
+	float GAutoSwerveAt = -1.0f;
+	/** -TotalledCam=back,up,ahead,lookz: try a chase camera without rebuilding. */
+	float GCamTry[4] = {0.0f, 0.0f, 0.0f, 0.0f};
+	bool bCamTry = false;
+	/** -TotalledCamLog: report how well the pile-up camera keeps the player's wreck in the picture. */
+	bool bCamLog = false;
+}
+
 void ATotalledGameMode::StartPlay()
 {
 	Super::StartPlay();
+
+	FParse::Value(FCommandLine::Get(), TEXT("TotalledAutoSwerve="), GAutoSwerveAt);
+	bCamLog = FParse::Param(FCommandLine::Get(), TEXT("TotalledCamLog"));
+	FString CamTry;
+	if (FParse::Value(FCommandLine::Get(), TEXT("TotalledCam="), CamTry, false))
+	{
+		TArray<FString> Parts;
+		CamTry.ParseIntoArray(Parts, TEXT(","));
+		if (Parts.Num() == 4)
+		{
+			for (int32 i = 0; i < 4; ++i)
+			{
+				GCamTry[i] = FCString::Atof(*Parts[i]);
+			}
+			bCamTry = true;
+		}
+	}
 
 	FString StartLevel;
 	FParse::Value(FCommandLine::Get(), TEXT("TotalledLevel="), StartLevel);
@@ -561,6 +589,10 @@ void ATotalledGameMode::PollInput()
 				const double Speed = FMath::Max(FMath::Abs(Player->GetForwardSpeed()), 600.0f);
 				In.Steer = FMath::Clamp((float)(Speed * Speed * 2.0 * Local.Y / (Reach2 * Player->GetTune().MaxCornering)), -1.0f, 1.0f);
 			}
+			if (GAutoSwerveAt >= 0.0f && Level->GetLevelTime() >= GAutoSwerveAt)
+			{
+				In.Steer = 1.0f;
+			}
 		}
 	}
 }
@@ -792,6 +824,7 @@ void ATotalledGameMode::HandlePlayerTotalled(AVoxelVehicle* Vehicle)
 		FVector2D::Distance(FVector2D(CrashPoint.X, CrashPoint.Y), Level->GetDef().Focus), Level->GetVehiclesInvolved());
 	SmoothCentre = CrashPoint;
 	SmoothSpread = 900.0f;
+	WreckFollow = 1.0f;
 	ImpactSlowTime = 1.5f;
 	SetDilation(0.16f);
 	Flash = 0.55f;
@@ -1521,7 +1554,14 @@ void ATotalledGameMode::TickCamera(float Dt)
 		const FVector Dir(FMath::Cos(YawRad), FMath::Sin(YawRad), 0.0);
 		const FVector Car = Player->GetActorLocation();
 		// Each vehicle has its own camera: a bus needs it further back and higher, a motorbike closer.
-		const FPlayerTune& CamTune = Player->GetTune();
+		FPlayerTune CamTune = Player->GetTune();
+		if (bCamTry)
+		{
+			CamTune.CamBack = GCamTry[0];
+			CamTune.CamUp = GCamTry[1];
+			CamTune.CamAhead = GCamTry[2];
+			CamTune.CamLookZ = GCamTry[3];
+		}
 		const float SpeedK = FMath::Clamp(Player->GetForwardSpeed() / (CamTune.BoostTopSpeed - 700.0f), 0.0f, 1.0f);
 		const FVector Pos = Car - Dir * (CamTune.CamBack + SpeedK * 120.0 * CamTune.CamBack / 620.0) + FVector(0, 0, CamTune.CamUp);
 		const float Fov = 74.0f + SpeedK * 14.0f + (Player->IsBoosting() ? 7.0f : 0.0f);
@@ -1531,15 +1571,41 @@ void ATotalledGameMode::TickCamera(float Dt)
 	else if (Phase == ETotalledPhase::Pileup || Phase == ETotalledPhase::Results)
 	{
 		float Spread = 0.0f;
-		const FVector Centre = CrashCentre(Spread);
-		SmoothCentre = FMath::VInterpTo(SmoothCentre, Centre, Dt, 1.6f);
-		SmoothSpread = FMath::FInterpTo(SmoothSpread, Spread, Dt, 1.2f);
+		FVector Centre = CrashCentre(Spread);
+		if (Phase == ETotalledPhase::Pileup && Player)
+		{
+			// The wreck the player is steering never leaves the picture. While it is on the move the camera goes with it;
+			// once it has stopped the camera eases back out to the whole pile-up, as far as it can without losing the wreck.
+			const FVector Wreck = Player->Body->Bounds.Origin;
+			const double Speed = Player->Body->GetPhysicsLinearVelocity().Size2D();
+			const float Moving = (float)FMath::GetMappedRangeValueClamped(FVector2D(200.0, 800.0), FVector2D(0.0, 1.0), Speed);
+			// Quick to pick the wreck up and slow to let it go, so one bounce does not make the camera pump in and out.
+			WreckFollow = FMath::FInterpTo(WreckFollow, Moving, Dt, Moving > WreckFollow ? 5.0f : 0.9f);
+			// The look point is kept on a leash from the wreck: a short one while it is travelling, a long one at rest.
+			const double Leash = FMath::Lerp(2000.0, 500.0, (double)WreckFollow);
+			const FVector ToPack(Centre.X - Wreck.X, Centre.Y - Wreck.Y, 0.0);
+			const double Away = ToPack.Size();
+			const double Held = FMath::Min(Away, Leash);
+			const FVector PackDir = Away > 1.0 ? ToPack / Away : FVector::ZeroVector;
+			// What the picture has to hold, measured from that look point: the wreck one way, the pile-up the other.
+			const double PackReach = (Away - Held) + Spread;
+			const double Wide = FMath::Max(Held + 500.0, PackReach);
+			const double Tight = FMath::Max(Held + 800.0, FMath::Min(PackReach, 1800.0));
+			Centre = FVector(Wreck.X + PackDir.X * Held, Wreck.Y + PackDir.Y * Held, FMath::Lerp(Centre.Z, Wreck.Z, (double)WreckFollow * 0.7));
+			Spread = (float)FMath::Clamp(FMath::Lerp(Wide, Tight, (double)WreckFollow), 600.0, 4200.0);
+		}
+		else
+		{
+			WreckFollow = 0.0f;
+		}
+		SmoothCentre = FMath::VInterpTo(SmoothCentre, Centre, Dt, FMath::Lerp(1.6f, 5.5f, WreckFollow));
+		SmoothSpread = FMath::FInterpTo(SmoothSpread, Spread, Dt, FMath::Lerp(1.2f, 2.0f, WreckFollow));
 		OrbitAngle += (Phase == ETotalledPhase::Results ? 9.0f : 5.0f + In.Look.X * 70.0f) * Dt;
 		const float Dist = FMath::Clamp(SmoothSpread * 1.5f + 1000.0f, 1500.0f, 5200.0f);
 		const float Rad = FMath::DegreesToRadians(OrbitAngle);
 		const FVector Look = SmoothCentre + FVector(0, 0, 120.0);
 		const FVector Pos = Look + FVector(FMath::Cos(Rad) * Dist, FMath::Sin(Rad) * Dist, Dist * 0.5f);
-		SetCameraGoal(Pos, Look, 66.0f, 2.2f);
+		SetCameraGoal(Pos, Look, 66.0f, FMath::Lerp(2.2f, 5.0f, WreckFollow));
 	}
 	else if (Phase == ETotalledPhase::Tally)
 	{
@@ -1570,68 +1636,164 @@ void ATotalledGameMode::TickCamera(float Dt)
 	const double T = FPlatformTime::Seconds();
 	const FVector ShakeOffset = FVector(FMath::Sin(T * 61.0), FMath::Sin(T * 53.0 + 1.3), FMath::Sin(T * 71.0 + 2.1)) * (Shake * Shake * 26.0 * FTotalledSettings::Get().ShakeScale());
 
-	// Any building between the camera and the action goes see-through.
+	// A building goes see-through only while its walls really stand between the camera and what the camera is looking at.
+	// Anything further away than the subject, such as the far side of the street, stays solid.
 	{
 		const FVector Eye = CamPos;
+		// The subject is what the camera is there to show. Behind the wheel that is the car, not the point ahead of it
+		// that the chase camera aims at: a building the car is heading for hides nothing and must stay solid.
+		const bool bChase = Player && (Phase == ETotalledPhase::Intro || Phase == ETotalledPhase::Run || Phase == ETotalledPhase::Failed);
+		const FVector Subject = bChase ? FVector(Player->Body->Bounds.Origin) : CamLook;
+		const FVector ViewLine = Subject - Eye;
+		const double SubjectDist = ViewLine.Size();
+		const FVector ViewDir = SubjectDist > 1.0 ? ViewLine / SubjectDist : FVector::ForwardVector;
+		// "In front of the subject" is measured along the ground: a building counts only if the wall that blocks stands on
+		// the camera's side of the subject. One on the far side of the street never does, even where the line to a wreck
+		// beyond it clips its roof. Looking almost straight down there is no near and far side, so use the line itself.
+		const double FlatLen = ViewLine.Size2D();
+		const bool bHasSides = FlatLen > SubjectDist * 0.35;
+		const FVector DepthDir = bHasSides ? FVector(ViewLine.X / FlatLen, ViewLine.Y / FlatLen, 0.0) : ViewDir;
+		const double SubjectDepth = bHasSides ? FlatLen : SubjectDist;
+		const TArray<TObjectPtr<AVoxelStructure>>& Structures = Level->GetStructures();
+
 		TArray<FVector, TInlineAllocator<48>> Targets;
-		Targets.Add(CamLook);
-		if (Phase != ETotalledPhase::Menu)
+		Targets.Add(Subject);
+		if (Phase != ETotalledPhase::Menu && !bChase)
 		{
-			// A ring on the road around the point of interest, so a roof that only clips the edge of the scene fades too.
-			for (int32 i = 0; i < 6; ++i)
-			{
-				const double Ang = i * (UE_DOUBLE_PI / 3.0);
-				Targets.Add(FVector(CamLook.X + FMath::Cos(Ang) * 900.0, CamLook.Y + FMath::Sin(Ang) * 900.0, 120.0));
-			}
-			if (Player && Phase != ETotalledPhase::Tally)
+			if (Player && Phase == ETotalledPhase::Pileup)
 			{
 				Targets.Add(Player->Body->Bounds.Origin);
 			}
+			{
+				// A ring on the road around the point of interest, so a roof that only clips the edge of the scene fades too.
+				// Only the points on open ground, and none beyond the subject: a point inside a building across the street
+				// would make that building fade although it hides nothing.
+				const double LookDist2D = FVector::Dist2D(Eye, CamLook);
+				for (int32 i = 0; i < 6; ++i)
+				{
+					const double Ang = i * (UE_DOUBLE_PI / 3.0);
+					const FVector Point(CamLook.X + FMath::Cos(Ang) * 600.0, CamLook.Y + FMath::Sin(Ang) * 600.0, 120.0);
+					if (FVector::Dist2D(Eye, Point) > LookDist2D + 150.0)
+					{
+						continue;
+					}
+					bool bOpenGround = true;
+					for (const AVoxelStructure* S : Structures)
+					{
+						if (IsValid(S) && S->OverFootprint(Point, 80.0))
+						{
+							bOpenGround = false;
+							break;
+						}
+					}
+					if (bOpenGround)
+					{
+						Targets.Add(Point);
+					}
+				}
+			}
+
+			// Wrecks: only those near the middle of the picture. One far off to the side is not what the camera is looking at.
+			TArray<FVector, TInlineAllocator<48>> Wrecks;
 			if (Phase == ETotalledPhase::Replay && Replay)
 			{
-				Replay->AddFadeTargets(Targets);
+				Replay->AddFadeTargets(Wrecks);
 			}
 			if (Phase == ETotalledPhase::Pileup || Phase == ETotalledPhase::Tally)
 			{
-				// Every wreck near the point of interest has to stay in view.
 				for (AVoxelVehicle* V : Level->GetVehicles())
 				{
-					if (IsValid(V) && V->IsInvolved() && Targets.Num() < 40)
+					if (IsValid(V) && V->IsInvolved() && Wrecks.Num() < 40)
 					{
 						const FVector P = V->Body->Bounds.Origin;
 						if (FVector::DistSquared2D(P, CamLook) < FMath::Square(4500.0))
 						{
-							Targets.Add(P);
+							Wrecks.Add(P);
 						}
 					}
 				}
 			}
+			for (const FVector& P : Wrecks)
+			{
+				const FVector To = P - Eye;
+				const double Dist = To.Size();
+				// Within about 18 degrees of the line of sight.
+				if (Dist > 1.0 && (To | ViewDir) > Dist * 0.95 && Targets.Num() < 28)
+				{
+					Targets.Add(P);
+				}
+			}
 		}
-		for (AVoxelStructure* S : Level->GetStructures())
+
+		TArray<const AVoxelStructure*, TInlineAllocator<16>> Blockers;
+		FCollisionObjectQueryParams ObjParams;
+		ObjParams.AddObjectTypesToQuery(ECC_PhysicsBody);
+		const FCollisionQueryParams TraceParams(SCENE_QUERY_STAT(TotalledFade), false);
+		TArray<FHitResult> Hits;
+		for (const FVector& Target : Targets)
 		{
-			if (!IsValid(S))
+			// Stop short of the target so a wall right behind the crash stays solid.
+			const FVector ToTarget = Target - Eye;
+			const double Len = ToTarget.Size();
+			if (Len < 300.0)
 			{
 				continue;
 			}
-			const FBox Box = S->GetWorldBox().ExpandBy(40.0);
-			bool bBlocks = false;
-			for (const FVector& Target : Targets)
+			const FVector End = Eye + ToTarget * ((Len - 250.0) / Len);
+
+			// Cheap test first: does this sight line cross any building's box nearer than the subject at all?
+			bool bWorthTracing = false;
+			for (const AVoxelStructure* S : Structures)
 			{
-				// Stop short of the target so a wall right behind the crash stays solid.
-				const FVector ToTarget = Target - Eye;
-				const double Len = ToTarget.Size();
-				if (Len < 300.0)
+				double Enter = 0.0;
+				double Exit = 0.0;
+				if (IsValid(S) && S->LineThroughBox(Eye, End, 40.0, Enter, Exit))
 				{
-					continue;
-				}
-				const FVector End = Eye + ToTarget * ((Len - 250.0) / Len);
-				if (FMath::LineBoxIntersection(Box, Eye, End, End - Eye))
-				{
-					bBlocks = true;
+					bWorthTracing = true;
 					break;
 				}
 			}
-			S->UpdateFade(bBlocks ? 0.86f : 0.0f, Dt);
+			if (!bWorthTracing)
+			{
+				continue;
+			}
+			// Then against the walls themselves, so a line through a gap, under a bridge or past a corner does not count.
+			Hits.Reset();
+			GetWorld()->LineTraceMultiByObjectType(Hits, Eye, End, ObjParams, TraceParams);
+			for (const FHitResult& Hit : Hits)
+			{
+				// On the camera's side of the subject, and not the building the subject is in: that one is what is being looked at.
+				const AVoxelStructure* S = Cast<AVoxelStructure>(Hit.GetActor());
+				const double Depth = (Hit.ImpactPoint - Eye) | DepthDir;
+				if (S && Depth < SubjectDepth - 250.0 && !S->HoldsPoint(Subject, 0.0))
+				{
+					Blockers.AddUnique(S);
+				}
+			}
+		}
+		for (AVoxelStructure* S : Structures)
+		{
+			if (IsValid(S))
+			{
+				S->UpdateFade(Blockers.Contains(S) ? 0.86f : 0.0f, Dt);
+			}
+		}
+
+		// -TotalledFadeLog: say which buildings are see-through whenever the set changes.
+		static const bool bFadeLog = FParse::Param(FCommandLine::Get(), TEXT("TotalledFadeLog"));
+		if (bFadeLog)
+		{
+			static FString LastSet;
+			FString Set;
+			for (const AVoxelStructure* S : Blockers)
+			{
+				Set += TEXT(" ") + S->ModelName.ToString();
+			}
+			if (Set != LastSet)
+			{
+				LastSet = Set;
+				UE_LOG(LogTotalled, Display, TEXT("FADE phase=%d subject=%.0fm targets=%d see-through:%s"), (int32)Phase, SubjectDist / 100.0, Targets.Num(), Set.IsEmpty() ? TEXT(" none") : *Set);
+			}
 		}
 	}
 
@@ -1706,6 +1868,35 @@ void ATotalledGameMode::UpdateHud(float Dt)
 		if (Popup.bOnScreen)
 		{
 			Popup.Screen01 = Screen / ViewSize;
+		}
+	}
+
+	// Point the player's own wreck out while they are steering it: among fifty others it is easy to lose.
+	Hud->bWreckOnScreen = false;
+	if (Phase == ETotalledPhase::Pileup && PC && ViewSize.X > 1.0 && ViewSize.Y > 1.0)
+	{
+		if (const AVoxelVehicle* Wreck = Level->GetPlayer())
+		{
+			const FBoxSphereBounds& Bounds = Wreck->Body->Bounds;
+			FVector2D Screen;
+			if (PC->ProjectWorldLocationToScreen(Bounds.Origin + FVector(0.0, 0.0, Bounds.BoxExtent.Z + 70.0), Screen, false))
+			{
+				Hud->WreckScreen01 = Screen / ViewSize;
+				Hud->bWreckOnScreen = true;
+			}
+			if (bCamLog)
+			{
+				static double NextLog = 0.0;
+				const double Now = FPlatformTime::Seconds();
+				if (Now >= NextLog)
+				{
+					NextLog = Now + 0.5;
+					const bool bInShot = Hud->bWreckOnScreen && Hud->WreckScreen01.X > 0.03 && Hud->WreckScreen01.X < 0.97 && Hud->WreckScreen01.Y > 0.03 && Hud->WreckScreen01.Y < 0.97;
+					UE_LOG(LogTotalled, Display, TEXT("PILEUPCAM t=%.1f follow=%.2f speed=%.0fmph look_to_wreck=%.0fm cam_to_wreck=%.0fm screen=(%.2f, %.2f) %s"),
+						PhaseTime, WreckFollow, Wreck->Body->GetPhysicsLinearVelocity().Size2D() * CmsToMph, FVector::Dist2D(CamLook, Bounds.Origin) / 100.0,
+						FVector::Dist(CamPos, Bounds.Origin) / 100.0, Hud->WreckScreen01.X, Hud->WreckScreen01.Y, bInShot ? TEXT("IN SHOT") : TEXT("OUT OF SHOT"));
+				}
+			}
 		}
 	}
 }

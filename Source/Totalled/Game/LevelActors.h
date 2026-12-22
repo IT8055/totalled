@@ -35,6 +35,15 @@ public:
 	FBox GetWorldBox() const;
 	/** Ease towards a see-through level, 0 solid .. 1 invisible. Used when the building hides the action. */
 	void UpdateFade(float Target, float Dt);
+	/**
+	 * Where the line from A to B runs inside the building's own box (turned with the building, grown by Margin),
+	 * as distances from A. False if the line misses the box.
+	 */
+	bool LineThroughBox(const FVector& A, const FVector& B, double Margin, double& OutEnter, double& OutExit) const;
+	/** True if the point stands on the building's footprint, grown by Margin. */
+	bool OverFootprint(const FVector& Point, double Margin) const;
+	/** True if the point is inside the building's own box, grown by Margin. */
+	bool HoldsPoint(const FVector& Point, double Margin) const;
 
 	FName ModelName;
 	FString DisplayName;
@@ -52,6 +61,9 @@ private:
 	float Fade = 0.0f;
 	float FadeScale = 1.0f;
 	float FadeApplied = 0.0f;
+	/** A building that stops blocking the view stays see-through for a moment, so a sight line grazing its edge does not make it flicker. */
+	float FadeHold = 0.0f;
+	float FadeHeld = 0.0f;
 };
 
 /** Street furniture: a free voxel body that starts asleep and scores when knocked about. */

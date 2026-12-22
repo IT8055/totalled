@@ -289,6 +289,8 @@ private:
 	float ChaseYaw = 0.0f;
 	FVector SmoothCentre = FVector::ZeroVector;
 	float SmoothSpread = 1500.0f;
+	/** 0..1: how much the pile-up camera is going with the player's wreck instead of framing the whole pile-up. */
+	float WreckFollow = 0.0f;
 	FVector FocusPos = FVector::ZeroVector;
 	float FocusRadius = 600.0f;
 	float Shake = 0.0f;

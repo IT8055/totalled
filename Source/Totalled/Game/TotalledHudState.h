@@ -116,6 +116,9 @@ struct FTotalledHudState
 	bool bDetonated = false;
 	float PileupTimeLeft = 0.0f;
 	TArray<FHudPopup> Popups;
+	/** Where the player's own wreck is in the viewport during the pile-up, 0..1 on each axis, so it can be pointed out. */
+	FVector2D WreckScreen01 = FVector2D(0.5, 0.5);
+	bool bWreckOnScreen = false;
 
 	// Tally
 	/** Lines revealed so far, oldest first. */

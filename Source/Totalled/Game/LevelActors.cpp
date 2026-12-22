@@ -189,8 +189,75 @@ FBox AVoxelStructure::GetWorldBox() const
 	return FBox(Centre - Extent, Centre + Extent);
 }
 
+bool AVoxelStructure::LineThroughBox(const FVector& A, const FVector& B, double Margin, double& OutEnter, double& OutExit) const
+{
+	// Work in the building's own frame, where its box is square to the axes.
+	const FVector Centre = GetCentre();
+	const FQuat Rot = GetActorQuat();
+	const FVector LocalA = Rot.UnrotateVector(A - Centre);
+	const FVector Along = Rot.UnrotateVector(B - A);
+	const double Length = Along.Size();
+	if (Length < 1.0)
+	{
+		return false;
+	}
+	const FVector Half = HalfSize + FVector(Margin);
+	double T0 = 0.0;
+	double T1 = 1.0;
+	for (int32 Axis = 0; Axis < 3; ++Axis)
+	{
+		const double Start = LocalA[Axis];
+		const double Step = Along[Axis];
+		if (FMath::Abs(Step) < 1.0e-6)
+		{
+			if (FMath::Abs(Start) > Half[Axis])
+			{
+				return false;
+			}
+			continue;
+		}
+		double Near = (-Half[Axis] - Start) / Step;
+		double Far = (Half[Axis] - Start) / Step;
+		if (Near > Far)
+		{
+			Swap(Near, Far);
+		}
+		T0 = FMath::Max(T0, Near);
+		T1 = FMath::Min(T1, Far);
+		if (T0 > T1)
+		{
+			return false;
+		}
+	}
+	OutEnter = T0 * Length;
+	OutExit = T1 * Length;
+	return true;
+}
+
+bool AVoxelStructure::OverFootprint(const FVector& Point, double Margin) const
+{
+	const FVector Local = GetActorQuat().UnrotateVector(Point - GetCentre());
+	return FMath::Abs(Local.X) <= HalfSize.X + Margin && FMath::Abs(Local.Y) <= HalfSize.Y + Margin;
+}
+
+bool AVoxelStructure::HoldsPoint(const FVector& Point, double Margin) const
+{
+	const FVector Local = GetActorQuat().UnrotateVector(Point - GetCentre());
+	return FMath::Abs(Local.X) <= HalfSize.X + Margin && FMath::Abs(Local.Y) <= HalfSize.Y + Margin && FMath::Abs(Local.Z) <= HalfSize.Z + Margin;
+}
+
 void AVoxelStructure::UpdateFade(float Target, float Dt)
 {
+	if (Target > 0.0f)
+	{
+		FadeHold = 0.35f;
+		FadeHeld = Target;
+	}
+	else if (FadeHold > 0.0f)
+	{
+		FadeHold -= Dt;
+		Target = FadeHeld;
+	}
 	Target *= FadeScale;
 	Fade = FMath::FInterpConstantTo(Fade, Target, Dt, 3.5f);
 	if (FMath::Abs(Fade - FadeApplied) > 0.01f || (Fade != FadeApplied && (Fade == 0.0f || Fade == Target)))
