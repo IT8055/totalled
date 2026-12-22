@@ -1,4 +1,4 @@
-// The GAME MENU of the main menu: a small overlay (RESUME, OPTIONS, HIGH SCORES, EXIT GAME) with an EXIT TO DESKTOP? step.
+// The GAME MENU of the main menu: a small overlay (RESUME, REPLAYS, OPTIONS, HIGH SCORES, EXIT GAME) with an EXIT TO DESKTOP? step.
 // Input is read with Down() and this file's own edge detection, so it never depends on what PollInput has used up.
 
 #include "Game/TotalledGameMode.h"
@@ -126,7 +126,7 @@ bool ATotalledGameMode::TickGameMenu(float Dt)
 	if (!H.bOpen)
 	{
 		// The options screen and the tables have the screen to themselves.
-		if (Hud->Options.bOpen || Hud->HighScores.Active() || PhaseTime < 0.3f)
+		if (Hud->Options.bOpen || Hud->HighScores.Active() || Hud->Replays.bOpen || ReplaysFlow.PendingWatch != INDEX_NONE || PhaseTime < 0.3f)
 		{
 			return false;
 		}
@@ -216,6 +216,10 @@ bool ATotalledGameMode::TickGameMenu(float Dt)
 		{
 		case EGameMenuRow::Resume:
 			Close(TEXT("resume"), true);
+			break;
+		case EGameMenuRow::Replays:
+			Close(TEXT("replays"), false);
+			ReplaysFlow.bRequestOpen = true;
 			break;
 		case EGameMenuRow::Options:
 			Close(TEXT("options"), false);
@@ -314,7 +318,7 @@ void ATotalledGameMode::BuildGameMenuTest()
 		Add(1, [this, Name, Test]() { GameMenuTestCheck(Name, Test()); });
 	};
 
-	auto IsClosed = [this]() { return Phase == ETotalledPhase::Menu && !Hud->GameMenu.bOpen && !Hud->Options.bOpen && !Hud->HighScores.Active(); };
+	auto IsClosed = [this]() { return Phase == ETotalledPhase::Menu && !Hud->GameMenu.bOpen && !Hud->Options.bOpen && !Hud->HighScores.Active() && !Hud->Replays.bOpen; };
 	auto IsList = [this](int32 Row) { return Phase == ETotalledPhase::Menu && Hud->GameMenu.bOpen && !Hud->GameMenu.bConfirm && Hud->GameMenu.Row == Row; };
 	auto IsConfirm = [this](int32 Choice) { return Phase == ETotalledPhase::Menu && Hud->GameMenu.bOpen && Hud->GameMenu.bConfirm && Hud->GameMenu.Choice == Choice; };
 	const FKey Start = EKeys::Gamepad_Special_Right;
@@ -328,21 +332,21 @@ void ATotalledGameMode::BuildGameMenuTest()
 	Check(TEXT("Start opens the game menu on RESUME"), [IsList]() { return IsList(0); });
 	Check(TEXT("opening with a pad switches to pad prompts"), [this]() { return Hud->bGamepad; });
 	Tap(EKeys::Gamepad_DPad_Up);
-	Check(TEXT("D-pad up from RESUME wraps to EXIT GAME"), [IsList]() { return IsList(3); });
+	Check(TEXT("D-pad up from RESUME wraps to EXIT GAME"), [IsList]() { return IsList(4); });
 	Tap(EKeys::Gamepad_DPad_Down);
 	Check(TEXT("D-pad down from EXIT GAME wraps to RESUME"), [IsList]() { return IsList(0); });
 	Tap(EKeys::W);
-	Check(TEXT("W moves up (wraps to EXIT GAME)"), [IsList]() { return IsList(3); });
+	Check(TEXT("W moves up (wraps to EXIT GAME)"), [IsList]() { return IsList(4); });
 	Check(TEXT("a key press switches to keyboard prompts"), [this]() { return !Hud->bGamepad; });
 	Tap(EKeys::S);
 	Check(TEXT("S moves down (wraps to RESUME)"), [IsList]() { return IsList(0); });
 	Tap(EKeys::Down);
-	Check(TEXT("arrow down moves to OPTIONS"), [IsList]() { return IsList(1); });
+	Check(TEXT("arrow down moves to REPLAYS"), [IsList]() { return IsList(1); });
 	Tap(EKeys::Up);
 	Check(TEXT("arrow up moves to RESUME"), [IsList]() { return IsList(0); });
 	Add(4, [Inject]() { Inject(EKeys::Gamepad_LeftY, -1.0f); });
 	Add(6, [Inject]() { Inject(EKeys::Gamepad_LeftY, 0.0f); });
-	Check(TEXT("left stick down moves to OPTIONS"), [IsList]() { return IsList(1); });
+	Check(TEXT("left stick down moves to REPLAYS"), [IsList]() { return IsList(1); });
 	Add(4, [Inject]() { Inject(EKeys::Gamepad_LeftY, 1.0f); });
 	Add(6, [Inject]() { Inject(EKeys::Gamepad_LeftY, 0.0f); });
 	Check(TEXT("left stick up moves to RESUME"), [IsList]() { return IsList(0); });
@@ -351,11 +355,11 @@ void ATotalledGameMode::BuildGameMenuTest()
 	Tap(PadA);
 	Check(TEXT("A on RESUME closes without starting a level"), IsClosed);
 	Tap(PadB);
-	Check(TEXT("pad B opens the game menu on EXIT GAME"), [IsList]() { return IsList(3); });
+	Check(TEXT("pad B opens the game menu on EXIT GAME"), [IsList]() { return IsList(4); });
 	Tap(PadB);
 	Check(TEXT("pad B closes it without leaving the menu"), IsClosed);
 	Tap(EKeys::Escape);
-	Check(TEXT("ESC opens the game menu on EXIT GAME"), [IsList]() { return IsList(3); });
+	Check(TEXT("ESC opens the game menu on EXIT GAME"), [IsList]() { return IsList(4); });
 	Check(TEXT("ESC does not switch to pad prompts"), [this]() { return !Hud->bGamepad; });
 	Tap(EKeys::Escape);
 	Check(TEXT("ESC closes it"), IsClosed);
@@ -369,14 +373,22 @@ void ATotalledGameMode::BuildGameMenuTest()
 	Tap(EKeys::SpaceBar);
 	Check(TEXT("Space on RESUME closes without starting a level"), IsClosed);
 
-	// OPTIONS and HIGH SCORES.
+	// REPLAYS, OPTIONS and HIGH SCORES.
 	Tap(Start);
+	Tap(EKeys::Gamepad_DPad_Down);
+	Tap(PadA);
+	Check(TEXT("REPLAYS closes the game menu and opens the saved replays"), [this]() { return Phase == ETotalledPhase::Menu && Hud->Replays.bOpen && !Hud->GameMenu.bOpen; });
+	Tap(PadB);
+	Check(TEXT("closing the replays returns to the plain menu"), IsClosed);
+	Tap(Start);
+	Tap(EKeys::Gamepad_DPad_Down);
 	Tap(EKeys::Gamepad_DPad_Down);
 	Tap(PadA);
 	Check(TEXT("OPTIONS closes the game menu and opens the options screen"), [this]() { return Phase == ETotalledPhase::Menu && Hud->Options.bOpen && !Hud->GameMenu.bOpen; });
 	Tap(EKeys::Escape);
 	Check(TEXT("closing the options returns to the plain menu"), IsClosed);
 	Tap(Start);
+	Tap(EKeys::Down);
 	Tap(EKeys::Down);
 	Tap(EKeys::Down);
 	Tap(EKeys::SpaceBar);
@@ -398,13 +410,13 @@ void ATotalledGameMode::BuildGameMenuTest()
 	Tap(EKeys::Left);
 	Check(TEXT("arrow left selects CANCEL"), [IsConfirm]() { return IsConfirm(0); });
 	Tap(PadA);
-	Check(TEXT("CANCEL returns to the list on EXIT GAME"), [IsList]() { return IsList(3); });
+	Check(TEXT("CANCEL returns to the list on EXIT GAME"), [IsList]() { return IsList(4); });
 	Tap(PadA);
 	Tap(PadB);
-	Check(TEXT("B returns from the confirm step to the list"), [IsList]() { return IsList(3); });
+	Check(TEXT("B returns from the confirm step to the list"), [IsList]() { return IsList(4); });
 	Tap(EKeys::Enter);
 	Tap(EKeys::Escape);
-	Check(TEXT("ESC returns from the confirm step to the list"), [IsList]() { return IsList(3); });
+	Check(TEXT("ESC returns from the confirm step to the list"), [IsList]() { return IsList(4); });
 	Tap(PadA);
 	Tap(EKeys::Gamepad_DPad_Right);
 	Check(TEXT("confirm step ready on EXIT"), [IsConfirm]() { return IsConfirm(1); });

@@ -127,6 +127,19 @@ private:
 	void GameMenuTestCheck(const FString& Name, bool bOk);
 	FGameMenuFlow GameMenuFlow;
 
+	// Saved replays on the main menu (Game/TotalledGameMode_Replays.cpp)
+	/** Opens, drives and closes the REPLAYS screen. Returns true while it owns the input (or did this frame). */
+	bool TickReplaysMenu(float Dt);
+	/** Reads the Replays folder into the list. Keeps the cursor on KeepPath if it is still there. */
+	void RefreshReplaysList(const FString& KeepPath);
+	void OpenReplaysMenu();
+	void CloseReplaysMenu(const TCHAR* Why);
+	/** Called by the replay viewer when a saved replay closes: back to the menu with the list open on it. */
+	void ReturnToReplaysMenu(const FString& Path);
+	void TickReplaysWatch();
+	void ReplaysMessage(const FString& Text, bool bBad);
+	FReplaysFlow ReplaysFlow;
+
 	// Vehicle choice (see TotalledGarage.h)
 	/** Fill the menu picker from the roster and the saved unlocks. */
 	void RefreshGarageMenu();

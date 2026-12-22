@@ -40,4 +40,20 @@ struct FTotalledReplayHud
 	float CameraAge = 10.0f;
 	/** Extra controls for the current camera, already worded for the device in use. */
 	FString CameraHint;
+
+	// Saving and saved replays (Game/TotalledReplayFile.h)
+	/** A replay loaded from disk: SAVE is left off the legend and whose replay it is shows at the top right. */
+	bool bFromFile = false;
+	/** For a loaded replay: "DOWNTOWN", "£1,234,567  GOLD", "22 DEC 2026  14:05". */
+	FString FileLevel;
+	FString FileScore;
+	FString FileDate;
+	/** "SAVING", "REPLAY SAVED", "ALREADY SAVED", "SAVE FAILED". Empty for none. */
+	FString SaveMessage;
+	/** The message is a failure (drawn red) rather than news. */
+	bool bSaveMessageBad = false;
+	/** Real seconds since the message changed. */
+	float SaveMessageAge = 10.0f;
+	/** A save is being written in the background. */
+	bool bSaving = false;
 };

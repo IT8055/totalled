@@ -19,6 +19,11 @@ class UMaterialInterface;
 class UVoxelBodyComponent;
 struct FTotalledReplayHud;
 struct FVoxDamageEvent;
+struct FReplayWriter;
+struct FReplayFileData;
+struct FReplayShownPickup;
+struct FReplaySaveJob;
+class ATotalledPickup;
 
 /**
  * Everything drawn while the replay is open: one display mesh per recorded body that changed,
@@ -140,6 +145,8 @@ struct FReplayBody
 	bool bEmpty = false;
 	bool bShown = false;
 	float FadeShown = -1.0f;
+	/** Saved replays: Live is a body of the freshly built level that looks exactly like this one at the start. */
+	bool bFileMatch = false;
 };
 
 struct FReplayPedKey
@@ -256,6 +263,17 @@ public:
 
 	bool IsOpen() const { return bOpen; }
 
+	// Saved replays (TotalledReplaySave.cpp)
+	/**
+	 * REPLAYS screen: loads a saved replay, rebuilds its level and opens the viewer on it. False with a reason for the player if it cannot
+	 * be shown; then OutListState says how the list should mark it from now on (0 as it was, 1 old version, 2 unreadable).
+	 */
+	bool OpenFromFile(const FString& Path, FString& OutProblem, int32* OutListState = nullptr);
+	/** True while the viewer shows a saved replay rather than the attempt just played. */
+	bool IsFromFile() const { return bOpen && bFromFile; }
+	/** True while a saved replay is being written. */
+	bool IsSaving() const;
+
 	// IVoxelDebrisObserver
 	virtual void OnCrumbSpawned(int32 Slot, const FVoxCrumbKey& Key, const FLinearColor& Color, float Emissive) override;
 	virtual void OnCrumbChanged(int32 Slot, const FVoxCrumbKey& Key) override;
@@ -318,6 +336,28 @@ private:
 	void EndTestHold();
 	int32 PlayerBody() const;
 	bool BodyPosAt(int32 Body, float T, FVector& OutPos) const;
+
+	// Saving and saved replays (TotalledReplayFile.cpp, TotalledReplaySave.cpp, TotalledReplayFileTest.cpp)
+	void WritePayload(FReplayWriter& W, const TArray<FReplayShownPickup>& ShownPickups) const;
+	void RequestSave();
+	void TickSave();
+	/** Blocks until a save in flight is on disk (quitting). */
+	void WaitForSave();
+	void SetSaveMessage(const FString& Text, bool bBad);
+	void AdoptFile(FReplayFileData& Data);
+	void MatchFileBodies();
+	void MatchFilePeds(const TArray<uint32>& Prints);
+	void HideFilePickups(const TArray<FReplayShownPickup>& Shown);
+	void TickFileOverrides();
+	void EndFileMode();
+	/** Checksums of what the replay holds and what is drawn at time T, for comparing a saved replay with its source. */
+	FString ChecksumAt(float T, bool bDrawn, TArray<FString>* OutRows = nullptr) const;
+	void TickFileTest(float RealDt);
+	void FileTestShot(const FString& Name);
+	void FileTestPress(const FKey& Key, bool bDown);
+	void FileTestCheck(const FString& Name, bool bOk);
+	void BuildFileTest();
+	int32 FileTestCountFiles() const;
 
 	UPROPERTY()
 	TObjectPtr<ATotalledGameMode> Mode;
@@ -457,4 +497,42 @@ private:
 	FVector2D TestLook = FVector2D::ZeroVector;
 	float TestRewind = 0.0f;
 	TArray<TPair<int32, FTransform>> TestLiveXf;
+
+	// ---------------------------------------------------------------- saving and saved replays
+	/** Unique per recording; written into the file so the same attempt is never saved twice. */
+	FString RecordingId;
+	/** This recording is on disk already (SavedPath). */
+	bool bSaved = false;
+	FString SavedPath;
+	/** The file being written on a worker thread, if any. */
+	TSharedPtr<FReplaySaveJob> SaveJob;
+	/** Frame times while a save runs, to show it never stalls the game. */
+	double SaveWorstFrame = 0.0;
+	double SaveStartTime = 0.0;
+	/** Showing a saved replay: the level was rebuilt for it and the menu comes back when it closes. */
+	bool bFromFile = false;
+	FString FileLevelName;
+	FString FileScoreText;
+	FString FileDateText;
+	FString FilePath;
+	int32 FileMatchedBodies = 0;
+	int32 FileMatchedPeds = 0;
+	/** Fresh pedestrians and tokens with no part in the saved replay, hidden while it shows. */
+	TArray<TWeakObjectPtr<AActor>> FileHiddenActors;
+	TWeakObjectPtr<ATotalledPickup> FileJackpot;
+	bool bFileJackpotShown = false;
+	FVector FileJackpotPos = FVector::ZeroVector;
+
+	// -TotalledReplaySaveTest and -TotalledReplayLoadTest (TotalledReplayFileTest.cpp)
+	int32 FileTestMode = 0;
+	/** Steps run in order; each is called every frame with the seconds since it began until it returns true. */
+	TArray<TFunction<bool(float)>> FileTestSteps;
+	int32 FileTestStep = 0;
+	float FileTestTime = 0.0f;
+	float FileTestMark = 0.0f;
+	int32 FileTestPass = 0;
+	int32 FileTestFail = 0;
+	FString FileTestShotDir;
+	TArray<FString> FileTestLines;
+	double FileTestWorstFrame = 0.0;
 };

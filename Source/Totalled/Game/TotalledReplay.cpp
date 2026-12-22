@@ -169,6 +169,10 @@ void UTotalledReplay::Init(ATotalledGameMode* InMode)
 		Mode->Hud->Replay = HudState;
 	}
 	bTest = FParse::Param(FCommandLine::Get(), TEXT("TotalledReplayTest"));
+	// Saved replay tests (TotalledReplayFileTest.cpp).
+	FileTestMode = FParse::Param(FCommandLine::Get(), TEXT("TotalledReplaySaveTest")) ? 1
+		: (FParse::Param(FCommandLine::Get(), TEXT("TotalledReplayLoadTest")) ? 2 : (FParse::Param(FCommandLine::Get(), TEXT("TotalledReplayListTest")) ? 3 : 0));
+	FParse::Value(FCommandLine::Get(), TEXT("TotalledReplayShots="), FileTestShotDir);
 	CrumbSlots.SetNum(AVoxelDebris::MaxCrumbs);
 	OpenCrumb.Init(INDEX_NONE, AVoxelDebris::MaxCrumbs);
 	FxSlots.SetNum(AVoxelDebris::MaxFx);
@@ -177,6 +181,8 @@ void UTotalledReplay::Init(ATotalledGameMode* InMode)
 
 void UTotalledReplay::Shutdown()
 {
+	// A replay being written is finished first, so quitting never leaves half a file behind.
+	WaitForSave();
 	if (bOpen)
 	{
 		CloseReplay();
@@ -294,9 +300,14 @@ void UTotalledReplay::TickFrame(float RealDt)
 		}
 	}
 
+	TickSave();
 	if (bOpen)
 	{
 		TickViewer(RealDt);
+		if (bOpen && bFromFile)
+		{
+			TickFileOverrides();
+		}
 	}
 	else if (RecState == ERecState::Ready && Mode->Phase == ETotalledPhase::Results && Mode->Hud->bShowResultPrompts)
 	{
@@ -312,6 +323,10 @@ void UTotalledReplay::TickFrame(float RealDt)
 	if (bTest)
 	{
 		TickTest(RealDt);
+	}
+	if (FileTestMode != 0)
+	{
+		TickFileTest(RealDt);
 	}
 }
 
@@ -344,6 +359,9 @@ void UTotalledReplay::BeginRecording()
 	RecFrames = 0;
 	LiveShotsTaken = 0;
 	TestWaitFrames = 0;
+	RecordingId = FGuid::NewGuid().ToString(EGuidFormats::Digits);
+	bSaved = false;
+	SavedPath.Reset();
 	RecState = ERecState::Recording;
 
 	const double Start = FPlatformTime::Seconds();
@@ -468,6 +486,9 @@ void UTotalledReplay::DiscardRecording()
 		I = INDEX_NONE;
 	}
 	TotalEdits = 0;
+	RecordingId.Reset();
+	bSaved = false;
+	SavedPath.Reset();
 	if (HudState.IsValid())
 	{
 		HudState->bAvailable = false;
@@ -1256,7 +1277,20 @@ void UTotalledReplay::CloseReplay()
 	// The results orbit eases back in from wherever the replay camera was.
 	Mode->GoalSpeed = 2.2f;
 	HudState->bOpen = false;
-	Mode->EnterPhase(ETotalledPhase::Results);
+	if (bFromFile)
+	{
+		// A saved replay was opened from the REPLAYS screen: back to it, on the same file.
+		const FString Path = FilePath;
+		EndFileMode();
+		if (Mode->Phase == ETotalledPhase::Replay)
+		{
+			Mode->ReturnToReplaysMenu(Path);
+		}
+	}
+	else
+	{
+		Mode->EnterPhase(ETotalledPhase::Results);
+	}
 
 	UE_LOG(LogTotalled, Display, TEXT("Replay: closed. %d live bodies shown again. Viewer cost avg=%.2fms worst=%.2fms over %d frames, %d mesh builds (%.2f ms avg)"),
 		Restored, ViewFrames > 0 ? ViewSeconds * 1000.0 / ViewFrames : 0.0, ViewWorstFrame * 1000.0, ViewFrames, MeshBuilds,
@@ -1297,6 +1331,8 @@ void UTotalledReplay::BuildStage()
 			bWheelsMoved |= W.Keys.Num() > 1;
 		}
 		B.bDirty = B.Xf.Num() > 1 || B.Batches.Num() > 0 || B.Vis.Num() > 1 || B.RemoveT <= EndT || B.SpawnT > StartT + 0.001f || bWheelsMoved;
+		// A saved replay: only a body of the fresh level that matched exactly may be left to the live world.
+		B.bDirty |= bFromFile && !B.bFileMatch;
 		if (!B.bDirty && B.Xf.Num() > 0)
 		{
 			// Wrecks keep rolling through the tally after the recording stops: anything that changed since

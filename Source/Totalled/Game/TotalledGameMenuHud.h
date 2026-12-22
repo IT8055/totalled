@@ -7,13 +7,15 @@
 enum class EGameMenuRow : uint8
 {
 	Resume,
+	/** The saved replays (TotalledReplaysHud.h). */
+	Replays,
 	Options,
 	HighScores,
 	ExitGame,
 	Count
 };
 
-/** The GAME MENU overlay over the main menu (RESUME, OPTIONS, HIGH SCORES, EXIT GAME) and its EXIT TO DESKTOP? step. Written by the game mode. */
+/** The GAME MENU overlay over the main menu (RESUME, REPLAYS, OPTIONS, HIGH SCORES, EXIT GAME) and its EXIT TO DESKTOP? step. Written by the game mode. */
 struct FHudGameMenu
 {
 	bool bOpen = false;

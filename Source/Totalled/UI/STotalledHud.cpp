@@ -542,6 +542,10 @@ namespace
 
 #include "UI/STotalledHud_GameMenu.inl"
 
+	// ---------------------------------------------------------------- Saved replays
+
+#include "UI/STotalledHud_Replays.inl"
+
 	// ---------------------------------------------------------------- Menu
 
 	void DrawMenu(FPainter& P, const FTotalledHudState& St)
@@ -702,28 +706,36 @@ namespace
 
 		DrawGarageMenu(P, St);
 
+		// Two rows: playing on top, the other screens underneath.
 		TArray<FPromptItem> Items;
+		TArray<FPromptItem> Screens;
 		if (St.bGamepad)
 		{
 			Items.Add({TEXT("A"), TEXT("START")});
 			Items.Add({TEXT("D-PAD"), TEXT("LEVEL")});
 			Items.Add({TEXT("LB / RB"), TEXT("VEHICLE")});
-			Items.Add({TEXT("X"), TEXT("HIGH SCORES")});
-			Items.Add({TEXT("Y"), TEXT("OPTIONS")});
-			Items.Add({TEXT("B"), TEXT("EXIT GAME")});
+			Screens.Add({TEXT("VIEW"), TEXT("REPLAYS")});
+			Screens.Add({TEXT("X"), TEXT("HIGH SCORES")});
+			Screens.Add({TEXT("Y"), TEXT("OPTIONS")});
+			Screens.Add({TEXT("B"), TEXT("EXIT GAME")});
 		}
 		else
 		{
 			Items.Add({TEXT("ENTER"), TEXT("START")});
 			Items.Add({TEXT("A / D"), TEXT("LEVEL")});
 			Items.Add({TEXT("W / S"), TEXT("VEHICLE")});
-			Items.Add({TEXT("H"), TEXT("HIGH SCORES")});
-			Items.Add({TEXT("O"), TEXT("OPTIONS")});
-			Items.Add({TEXT("ESC"), TEXT("EXIT GAME")});
+			Screens.Add({TEXT("R"), TEXT("REPLAYS")});
+			Screens.Add({TEXT("H"), TEXT("HIGH SCORES")});
+			Screens.Add({TEXT("O"), TEXT("OPTIONS")});
+			Screens.Add({TEXT("ESC"), TEXT("EXIT GAME")});
 		}
+		const float PromptAlpha = St.HighScores.Active() || St.GameMenu.bOpen || St.Replays.bOpen ? 0.0f : Sat(T * 2.0f - 0.8f);
 		const float PromptPulse = 1.0f + 0.03f * FMath::Sin(static_cast<float>(P.Now) * 5.0f);
-		FGroupScope Scope(P, FVector2f(P.W * 0.5f, 990.0f), PromptPulse);
-		P.Prompts(FVector2f(P.W * 0.5f, 990.0f), Items, St.HighScores.Active() || St.GameMenu.bOpen ? 0.0f : Sat(T * 2.0f - 0.8f));
+		{
+			FGroupScope Scope(P, FVector2f(P.W * 0.5f, 966.0f), PromptPulse);
+			P.Prompts(FVector2f(P.W * 0.5f, 966.0f), Items, PromptAlpha, 0.84f);
+		}
+		P.Prompts(FVector2f(P.W * 0.5f, 1036.0f), Screens, PromptAlpha, 0.84f);
 	}
 
 	// ---------------------------------------------------------------- Intro
@@ -1403,6 +1415,12 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 	{
 		P.Layer += 16;
 		DrawGameMenu(P, St);
+	}
+
+	if (St.Phase == ETotalledPhase::Menu && (St.Replays.bOpen || St.Replays.bLoading))
+	{
+		P.Layer += 16;
+		DrawReplays(P, St);
 	}
 
 	P.Layer = PaintReplay(AllottedGeometry, OutDrawElements, P.Layer);

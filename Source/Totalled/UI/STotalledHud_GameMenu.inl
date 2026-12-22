@@ -1,4 +1,4 @@
-// The GAME MENU overlay of the main menu: RESUME, OPTIONS, HIGH SCORES, EXIT GAME, and the EXIT TO DESKTOP? step.
+// The GAME MENU overlay of the main menu: RESUME, REPLAYS, OPTIONS, HIGH SCORES, EXIT GAME, and the EXIT TO DESKTOP? step.
 // Included from STotalledHud.cpp inside its anonymous namespace, after STotalledHud_Scores.inl (it reuses ScoreDarkStyle and DrawChevron).
 // State comes from FHudGameMenu (Game/TotalledGameMenuHud.h).
 
@@ -14,9 +14,10 @@ void DrawGameMenu(FPainter& P, const FTotalledHudState& St)
 
 	const float PanelW = 860.0f;
 	const float CentreX = P.W * 0.5f;
-	const float RowH = 96.0f;
-	const float RowGap = 14.0f;
-	const float ListH = 4.0f * RowH + 3.0f * RowGap;
+	const int32 NumRows = static_cast<int32>(EGameMenuRow::Count);
+	const float RowH = 88.0f;
+	const float RowGap = 12.0f;
+	const float ListH = NumRows * RowH + (NumRows - 1) * RowGap;
 	const float PanelH = G.bConfirm ? 410.0f : 150.0f + ListH + 48.0f;
 	const float PanelY = 470.0f - PanelH * 0.5f - 20.0f;
 	const FVector2f PanelPos(CentreX - PanelW * 0.5f, PanelY);
@@ -31,11 +32,12 @@ void DrawGameMenu(FPainter& P, const FTotalledHudState& St)
 	{
 		P.Display(TEXT("GAME MENU"), FVector2f(CentreX, PanelY + 82.0f), 78.0f, Yellow(), 0.5f, PanelW - 100.0f);
 
-		const TCHAR* Labels[] = {TEXT("RESUME"), TEXT("OPTIONS"), TEXT("HIGH SCORES"), TEXT("EXIT GAME")};
+		const TCHAR* Labels[] = {TEXT("RESUME"), TEXT("REPLAYS"), TEXT("OPTIONS"), TEXT("HIGH SCORES"), TEXT("EXIT GAME")};
+		static_assert(UE_ARRAY_COUNT(Labels) == static_cast<int32>(EGameMenuRow::Count), "one label per row");
 		const float RowW = PanelW - 120.0f;
 		const float RowX = CentreX - RowW * 0.5f;
 		const float RowsY = PanelY + 150.0f;
-		for (int32 Index = 0; Index < 4; ++Index)
+		for (int32 Index = 0; Index < NumRows; ++Index)
 		{
 			const bool bSelected = Index == G.Row;
 			const bool bExit = Index == static_cast<int32>(EGameMenuRow::ExitGame);

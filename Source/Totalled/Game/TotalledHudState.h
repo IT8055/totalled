@@ -6,6 +6,7 @@
 #include "Game/TotalledOptionsHud.h"
 #include "Game/TotalledGameMenuHud.h"
 #include "Game/TotalledHighScoreHud.h"
+#include "Game/TotalledReplaysHud.h"
 
 /** Where the game is in one attempt. */
 enum class ETotalledPhase : uint8
@@ -175,6 +176,9 @@ struct FTotalledHudState
 
 	/** The GAME MENU overlay on the main menu. Written by the game mode. */
 	FHudGameMenu GameMenu;
+
+	/** The REPLAYS screen on the main menu. Written by the game mode. */
+	FHudReplays Replays;
 
 	// Menu
 	TArray<FHudMenuLevel> MenuLevels;

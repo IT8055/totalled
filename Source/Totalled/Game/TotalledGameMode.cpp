@@ -718,6 +718,18 @@ void ATotalledGameMode::TickMenu(float Dt)
 		// The options screen owns the input: a button pressed there (X while rebinding, say) must not open the high scores under it.
 		PrimeScoreKeys();
 	}
+	else if (TickReplaysMenu(Dt))
+	{
+		// The REPLAYS screen owns the input (Game/TotalledGameMode_Replays.cpp).
+		PrimeScoreKeys();
+		In.bConfirm = In.bBack = In.bLeft = In.bRight = In.bVehPrev = In.bVehNext = In.bNext = false;
+		TestMenuConfirmAt = -1.0f;
+		if (Phase != ETotalledPhase::Menu)
+		{
+			// A saved replay has just been opened.
+			return;
+		}
+	}
 	else if (TickScoresMenu(Dt))
 	{
 		// The high score view owns the input: the menu must not start, quit or change vehicle under it.

@@ -182,6 +182,16 @@ void UTotalledReplay::PollViewerInput(float RealDt)
 		CleanAge = 0.0f;
 	}
 
+	// Save: View or P. A replay already on disk is never written twice.
+	if (Act(ETotalledAction::ReplaySave))
+	{
+		RequestSave();
+		if (Audio)
+		{
+			Audio->Play2D(TEXT("ui_select"), 0.6f);
+		}
+	}
+
 	// Cameras: bumpers cycle, C or Tab cycles (with Shift it goes back), 1..7 pick one.
 	const int32 NumCams = (int32)EReplayCam::Count;
 	int32 CamStep = 0;
@@ -880,6 +890,11 @@ void UTotalledReplay::FillHud()
 	H.CameraName = ReplayView::CameraNames[FMath::Clamp((int32)Cam, 0, (int32)EReplayCam::Count - 1)];
 	H.CameraAge = CameraAge;
 	H.CameraHint = CameraHintFor(Cam);
+	H.bFromFile = bFromFile;
+	H.FileLevel = FileLevelName;
+	H.FileScore = FileScoreText;
+	H.FileDate = FileDateText;
+	H.bSaving = SaveJob.IsValid();
 }
 
 // ---------------------------------------------------------------------------------------------

@@ -29,6 +29,8 @@ enum class ETotalledAction : uint8
 	ReplayForward,
 	ReplayRestart,
 	ReplayHideHud,
+	/** Writes the replay to disk (Game/TotalledReplayFile.h). Kept before ReplayExit so the options list shows it with the rest. */
+	ReplaySave,
 	ReplayExit,
 	Count
 };

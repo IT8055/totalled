@@ -252,6 +252,28 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 
 	const float FadeIn = FMath::Clamp(R.OpenAge * 4.0f, 0.0f, 1.0f);
 
+	// ------------------------------------------------------------ saving: a short note at the top, even on a clean screen
+	if (!R.SaveMessage.IsEmpty() && (R.bSaving || R.SaveMessageAge < 2.6f))
+	{
+		const float Alpha = R.bSaving ? 1.0f : FMath::Clamp((2.6f - R.SaveMessageAge) * 3.0f, 0.0f, 1.0f) * FMath::Clamp(R.SaveMessageAge * 8.0f, 0.0f, 1.0f);
+		const FString Note = R.bSaving ? FString(TEXT("SAVING")) + FString::ChrN(1 + FMath::FloorToInt32(static_cast<float>(FMath::Fmod(P.Now, 0.9)) / 0.3f), TEXT('.')) : R.SaveMessage;
+		const bool bGood = R.SaveMessage == TEXT("REPLAY SAVED");
+		const FLinearColor Fill = R.bSaving ? RCyan(Alpha) : (R.bSaveMessageBad ? RRed(Alpha) : (bGood ? ReplayRgb(40, 190, 90, Alpha) : RCream(Alpha)));
+		const float TW = P.TextWidth(R.bSaving ? FString(TEXT("SAVING...")) : Note, 30.0f, true);
+		const FVector2f Size(TW + 64.0f, 62.0f);
+		const FVector2f Centre(P.W * 0.5f, 126.0f);
+		P.PillRect(Centre - Size * 0.5f - FVector2f(4.0f, 4.0f), Size + FVector2f(8.0f, 8.0f), RInk(Alpha));
+		P.PillRect(Centre - Size * 0.5f, Size, Fill);
+		if (R.bSaveMessageBad)
+		{
+			P.Display(Note, Centre, 30.0f, FLinearColor(1, 1, 1, Alpha), 0.5f);
+		}
+		else
+		{
+			P.Plain(Note, Centre, 30.0f, RInk(Alpha), 0.5f, true);
+		}
+	}
+
 	// ------------------------------------------------------------ clean screen: only a brief reminder of how to undo it
 	if (R.bClean)
 	{
@@ -291,6 +313,24 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 			const float HintAlpha = FadeIn * (0.55f + 0.45f * FMath::Clamp(3.0f - R.CameraAge, 0.0f, 1.0f));
 			P.Body(R.CameraHint, FVector2f(36.0f + 26.0f + R.CameraCount * 16.0f + 8.0f, Y + 38.0f), 18.0f, RCream(HintAlpha));
 		}
+	}
+
+	// ------------------------------------------------------------ top right: whose replay this is, for one opened from the REPLAYS screen
+	if (R.bFromFile)
+	{
+		const float Y = 50.0f;
+		const FString Score = R.FileScore;
+		const float LevelW = P.TextWidth(R.FileLevel, 26.0f, true);
+		const float ScoreW = P.TextWidth(Score, 24.0f, false);
+		const float DateW = P.TextWidth(R.FileDate, 20.0f, false);
+		const float Width = 24.0f + LevelW + 18.0f + ScoreW + 18.0f + DateW + 24.0f;
+		const float Left = P.W - 36.0f - Width;
+		P.PillRect(FVector2f(Left, Y - 25.0f), FVector2f(Width, 50.0f), RInk(0.6f * FadeIn));
+		float X = Left + 24.0f;
+		X += P.Display(R.FileLevel, FVector2f(X, Y), 26.0f, RCyan(FadeIn)) + 18.0f;
+		X += P.Body(Score, FVector2f(X, Y), 24.0f, RYellow(FadeIn)) + 18.0f;
+		P.Body(R.FileDate, FVector2f(X, Y), 20.0f, RCream(0.85f * FadeIn));
+		P.Body(TEXT("SAVED REPLAY"), FVector2f(P.W - 36.0f - 20.0f, Y + 38.0f), 18.0f, RCream(0.7f * FadeIn), 1.0f);
 	}
 
 	// ------------------------------------------------------------ bottom: timeline, play state, time and speed
@@ -396,6 +436,11 @@ int32 STotalledHud::PaintReplay(const FGeometry& AllottedGeometry, FSlateWindowE
 		}
 		Items.Add({ Key(ETotalledAction::ReplayRestart), TEXT("RESTART") });
 		Items.Add({ Key(ETotalledAction::ReplayHideHud), TEXT("CLEAN") });
+		if (!R.bFromFile)
+		{
+			// A replay opened from the REPLAYS screen is on disk already.
+			Items.Add({ Key(ETotalledAction::ReplaySave), TEXT("SAVE") });
+		}
 		Items.Add({ Key(ETotalledAction::ReplayExit), TEXT("BACK") });
 		// As large as fits beside the time read-out on the left.
 		const float Room = BarW - 470.0f;

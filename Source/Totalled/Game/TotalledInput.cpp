@@ -78,8 +78,10 @@ namespace
 			TEXT("BACK TO THE START OF THE REPLAY."));
 		Set(ETotalledAction::ReplayHideHud, TEXT("replay_hide_hud"), TEXT("HIDE HUD"), EGroup::Replay, UseReplay, UseReplay, EKeys::Gamepad_FaceButton_Top, EKeys::H,
 			TEXT("A CLEAN SCREEN FOR SCREENSHOTS. PRESS AGAIN TO BRING IT BACK."));
+		Set(ETotalledAction::ReplaySave, TEXT("replay_save"), TEXT("SAVE REPLAY"), EGroup::Replay, UseReplay, UseReplay, EKeys::Gamepad_Special_Left, EKeys::P,
+			TEXT("KEEPS THIS REPLAY. WATCH IT AGAIN FROM REPLAYS ON THE MAIN MENU."));
 		Set(ETotalledAction::ReplayExit, TEXT("replay_exit"), TEXT("EXIT REPLAY"), EGroup::Replay, UseReplay, UseReplay, EKeys::Gamepad_FaceButton_Right, EKeys::Escape,
-			TEXT("BACK TO THE RESULTS SCREEN."));
+			TEXT("BACK TO THE RESULTS SCREEN, OR TO THE LIST OF SAVED REPLAYS."));
 		return T;
 	}
 
@@ -392,12 +394,14 @@ void FTotalledBindings::Save(FJsonObject& Obj) const
 void FTotalledBindings::Load(const FJsonObject& Obj)
 {
 	Reset();
+	TArray<int32> NotInFile;
 	for (int32 i = 0; i < TotalledInput::NumActions; ++i)
 	{
 		const TotalledInput::FActionInfo& I = TotalledInput::Info((ETotalledAction)i);
 		const TSharedPtr<FJsonObject>* Entry = nullptr;
 		if (!Obj.TryGetObjectField(I.Id, Entry) || !Entry || !Entry->IsValid())
 		{
+			NotInFile.Add(i);
 			continue;
 		}
 		FString Name;
@@ -415,6 +419,34 @@ void FTotalledBindings::Load(const FJsonObject& Obj)
 			if (TotalledInput::CanBindKeyboard(Key) || Key == I.DefaultKey)
 			{
 				Keys[i] = Key;
+			}
+		}
+	}
+	// An action newer than the file (SAVE REPLAY, say) whose default key the player has since given to something else
+	// moves to the first free key rather than throwing away every binding the player made.
+	for (const int32 i : NotInFile)
+	{
+		const TotalledInput::FActionInfo& I = TotalledInput::Info((ETotalledAction)i);
+		for (int32 Dev = 0; Dev < 2; ++Dev)
+		{
+			const bool bPad = Dev == 0;
+			if (bPad && I.PadFixed)
+			{
+				continue;
+			}
+			FKey& Slot = bPad ? Pad[i] : Keys[i];
+			if (!IsTaken(Slot, bPad, I.Group, bPad ? I.PadUse : I.KeyUse, (ETotalledAction)i))
+			{
+				continue;
+			}
+			for (const FKey& Candidate : bPad ? TotalledInput::PadCandidates() : TotalledInput::KeyboardCandidates())
+			{
+				const FKey Stored = bPad ? TotalledInput::StoredPadKey(Candidate) : Candidate;
+				if (!IsTaken(Stored, bPad, I.Group, bPad ? I.PadUse : I.KeyUse, (ETotalledAction)i))
+				{
+					Slot = Stored;
+					break;
+				}
 			}
 		}
 	}
