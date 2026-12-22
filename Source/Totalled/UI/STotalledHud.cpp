@@ -633,7 +633,19 @@ namespace
 				P.RoundRect(Top + FVector2f(7.0f, 7.0f), FVector2f(CardW - 14.0f, 96.0f), Accent);
 
 				P.Display(Level.Name, Top + FVector2f(CardW * 0.5f, 56.0f), 36.0f, FLinearColor::White, 0.5f, CardW - 44.0f);
-				P.Body(Level.Subtitle, Top + FVector2f(CardW * 0.5f, 132.0f), 25.0f, Cream(), 0.5f, CardW - 36.0f);
+				// A long subtitle goes on two lines at its comma, not shrunk until it cannot be read.
+				const float SubtitleMax = CardW - 36.0f;
+				FString First;
+				FString Second;
+				if (P.TextWidth(Level.Subtitle, 25.0f, false) > SubtitleMax && Level.Subtitle.Split(TEXT(", "), &First, &Second))
+				{
+					P.Body(First, Top + FVector2f(CardW * 0.5f, 121.0f), 23.0f, Cream(), 0.5f, SubtitleMax);
+					P.Body(Second, Top + FVector2f(CardW * 0.5f, 151.0f), 23.0f, Cream(), 0.5f, SubtitleMax);
+				}
+				else
+				{
+					P.Body(Level.Subtitle, Top + FVector2f(CardW * 0.5f, 132.0f), 25.0f, Cream(), 0.5f, SubtitleMax);
+				}
 
 				P.Body(TEXT("BEST"), Top + FVector2f(CardW * 0.5f, 188.0f), 22.0f, Rgb(170, 160, 220));
 				P.Display(Level.Best > 0 ? Money(Level.Best) : TEXT("NOT YET"), Top + FVector2f(CardW * 0.5f, 232.0f), 40.0f, Yellow(), 0.5f, CardW - 56.0f);
@@ -667,20 +679,20 @@ namespace
 			const FHudMenuLevel& Level = St.MenuLevels[Selected];
 			const FString Names[] = {TEXT("BRONZE"), TEXT("SILVER"), TEXT("GOLD"), TEXT("PLATINUM")};
 			const int32 Targets[] = {Level.Bronze, Level.Silver, Level.Gold, Level.Platinum};
-			const float ChipW = 250.0f;
+			const float ChipW = 290.0f;
 			const float ChipGap = 24.0f;
-			const float ChipY = 878.0f;
+			const float ChipY = 884.0f;
 			const float Appear = Pop(T - 0.6f, 0.4f);
 			const float ChipFit = FMath::Min(1.0f, (ColumnW - 60.0f) / (4.0f * (ChipW + ChipGap)));
-			P.Body(TEXT("MEDAL TARGETS"), FVector2f(ColumnX, ChipY - 66.0f), 24.0f, Rgb(190, 180, 240, Sat(Appear)));
+			P.Body(TEXT("MEDAL TARGETS"), FVector2f(ColumnX, ChipY - 72.0f), 24.0f, Rgb(190, 180, 240, Sat(Appear)));
 			for (int32 Chip = 0; Chip < 4; ++Chip)
 			{
 				const FVector2f Centre(ColumnX + (Chip - 1.5f) * (ChipW + ChipGap) * ChipFit, ChipY);
 				const FLinearColor Colour = MedalColour(Names[Chip]);
 				FGroupScope Scope(P, Centre, ChipFit * FMath::Max(0.0f, Pop(T - 0.65f - Chip * 0.06f, 0.4f)));
-				P.Panel(Centre - FVector2f(ChipW * 0.5f, 38.0f), FVector2f(ChipW, 76.0f), Navy(), Colour);
-				P.Body(Names[Chip], Centre + FVector2f(0.0f, -16.0f), 21.0f, Colour);
-				P.Display(Money(Targets[Chip]), Centre + FVector2f(0.0f, 14.0f), 28.0f, FLinearColor::White, 0.5f, ChipW - 24.0f);
+				P.Panel(Centre - FVector2f(ChipW * 0.5f, 44.0f), FVector2f(ChipW, 88.0f), Navy(), Colour);
+				P.Body(Names[Chip], Centre + FVector2f(0.0f, -19.0f), 26.0f, Colour);
+				P.Display(Money(Targets[Chip]), Centre + FVector2f(0.0f, 17.0f), 30.0f, FLinearColor::White, 0.5f, ChipW - 48.0f);
 			}
 		}
 

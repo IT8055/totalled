@@ -204,9 +204,9 @@ void DrawScoreEntry(FPainter& P, const FHudHighScores& H)
 	}
 	P.Body(TEXT("ENTER YOUR INITIALS"), FVector2f(P.W * 0.5f, 484.0f), 40.0f, Cream());
 
-	const float SlotW = 190.0f;
+	const float SlotW = 214.0f;
 	const float SlotH = 220.0f;
-	const float SlotGap = 40.0f;
+	const float SlotGap = 44.0f;
 	const float SlotsX = (P.W - (3.0f * SlotW + 2.0f * SlotGap)) * 0.5f;
 	const float SlotsY = 590.0f;
 	const float Shake = FMath::Sin(H.DenyAge * 70.0f) * 12.0f * Decay(H.DenyAge, 0.4f);
@@ -236,9 +236,10 @@ void DrawScoreEntry(FPainter& P, const FHudHighScores& H)
 		}
 		else
 		{
-			FTextStyle Style = ScoreTextStyle(true, 0.5f, 0.0f);
+			// Sized to sit inside the box: the display face is wide, and a W at full size would spill into its neighbours.
+			FTextStyle Style = ScoreTextStyle(true, 0.5f, SlotW - 56.0f);
 			Style.K = Pop01;
-			P.Text(FString(1, &Letter), Centre + FVector2f(0.0f, 6.0f), 118.0f, (bActive || bTyping) ? Yellow() : FLinearColor::White, Style);
+			P.Text(FString(1, &Letter), Centre + FVector2f(0.0f, 6.0f), 104.0f, (bActive || bTyping) ? Yellow() : FLinearColor::White, Style);
 		}
 		if (bActive)
 		{

@@ -96,14 +96,15 @@ void DrawGarageMenu(FPainter& P, const FTotalledHudState& St)
 		const FLinearColor Medal = MedalColour(V.RequirementMedal);
 		P.RoundRect(BoxPos, BoxSize, FMath::Lerp(Rgb(40, 26, 84), Rgb(120, 24, 44), Deny));
 		DrawPadlock(P, BoxPos + FVector2f(40.0f, 36.0f), 40.0f, Medal, Rgb(40, 26, 84));
-		P.Display(TEXT("LOCKED"), BoxPos + FVector2f(78.0f, 22.0f), 28.0f, FLinearColor::White, 0.0f);
-		P.Body(TEXT("NEEDS ") + V.Requirement, BoxPos + FVector2f(78.0f, 49.0f), 21.0f, Medal, 0.0f, BoxSize.X - 92.0f);
+		// The medal it needs, in that medal's colour and as large as the box allows.
+		P.Display(TEXT("LOCKED"), BoxPos + FVector2f(78.0f, 19.0f), 24.0f, FLinearColor::White, 0.0f);
+		P.Body(V.Requirement, BoxPos + FVector2f(78.0f, 47.0f), 25.0f, Medal, 0.0f, BoxSize.X - 92.0f);
 	}
 	else
 	{
 		P.RoundRect(BoxPos, BoxSize, Rgb(22, 70, 60));
-		const float ReadyW = P.Display(TEXT("READY"), BoxPos + FVector2f(22.0f, 34.0f), 36.0f, Green(), 0.0f);
-		P.Body(St.bGamepad ? TEXT("PRESS A TO DRIVE IT") : TEXT("PRESS ENTER TO DRIVE IT"), BoxPos + FVector2f(BoxSize.X - 20.0f, 35.0f), 20.0f, Cream(), 1.0f, BoxSize.X - ReadyW - 70.0f);
+		// How to start is in the prompt row along the bottom, so this only has to say it can be driven.
+		P.Display(TEXT("READY TO DRIVE"), BoxPos + FVector2f(BoxSize.X * 0.5f, 34.0f), 36.0f, Green(), 0.5f, BoxSize.X - 40.0f);
 	}
 
 	// One pip per vehicle.
