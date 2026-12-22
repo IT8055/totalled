@@ -125,6 +125,26 @@ struct FLevelPedGroup
 	float SpeedMax = 160.0f;
 };
 
+/** A jump ramp ("ramps" in the level file), see ATotalledRamp. All in cm and degrees. */
+struct FLevelRamp
+{
+	/** Middle of the toe, where the ramp leaves the road. */
+	FVector2D Pos = FVector2D::ZeroVector;
+	/** Direction up the ramp. */
+	float Yaw = 0.0f;
+	/** Toe to lip, along the ground. */
+	float Length = 1200.0f;
+	/** Lip height above the toe. */
+	float Height = 150.0f;
+	float Width = 300.0f;
+	/** Length of the curved run-in at the toe. */
+	float Toe = 300.0f;
+	/** Length of the slope down behind the lip; 0 is a sheer drop. */
+	float Back = 0.0f;
+	/** Voxel model drawn over the wedge (may be none). */
+	FName Model;
+};
+
 /** Everything needed to build and run one level. All distances in cm, speeds in cm/s. */
 struct FLevelDef
 {
@@ -146,6 +166,9 @@ struct FLevelDef
 	TArray<FLevelRow> Rows;
 	TArray<FLevelPlacement> Props;
 	TArray<FLevelPlacement> Parked;
+	TArray<FLevelRamp> Ramps;
+	/** Lanes marked "auto_only": driven by -TotalledAutoLane=<id> and nothing else (no traffic, no scoring). */
+	TArray<TSharedPtr<FRailPath>> AutoLanes;
 
 	TArray<TSharedPtr<FRailPath>> Lanes;
 	TArray<FLevelTrafficSpawn> Traffic;

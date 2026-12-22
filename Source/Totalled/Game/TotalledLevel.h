@@ -9,6 +9,7 @@
 
 class ATotalledGround;
 class ATotalledBoostPads;
+class ATotalledRamp;
 
 /** One damaged thing, as the tally sees it. */
 struct FScoreItem
@@ -125,6 +126,9 @@ private:
 
 	UPROPERTY()
 	TArray<TObjectPtr<AVoxelPed>> Peds;
+
+	UPROPERTY()
+	TArray<TObjectPtr<ATotalledRamp>> Ramps;
 
 	TArray<FPlaced> StructureSpawns;
 	TArray<FPlaced> PropSpawns;

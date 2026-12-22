@@ -1,5 +1,5 @@
 """Regenerate every prop and pedestrian:
-blender -b --python-exit-code 1 --python build_all.py [-- street motorway seaside peds]"""
+blender -b --python-exit-code 1 --python build_all.py [-- street motorway seaside peds ramps]"""
 import importlib
 import os
 import sys
@@ -8,7 +8,7 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-FAMILIES = ["street", "motorway", "seaside", "peds"]
+FAMILIES = ["street", "motorway", "seaside", "peds", "ramps"]
 
 
 def main():

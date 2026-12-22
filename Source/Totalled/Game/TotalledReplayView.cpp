@@ -1414,7 +1414,25 @@ void UTotalledReplay::TickTest(float RealDt)
 			}
 			break;
 		case 27:
+			// The lead-in a moment before the crash from the chase camera (a ramp jump, if there was one).
 			if (InStep > 0.3f)
+			{
+				SetCamera(EReplayCam::Chase);
+				Seek(FMath::Max(StartT, CrashT - 1.5f));
+				bPlaying = false;
+				Next();
+			}
+			break;
+		case 28:
+			if (InStep > 1.0f && !bCatchUp)
+			{
+				TestShot(TEXT("lead_in"));
+				Note(FString::Printf(TEXT("lead-in shot at %.3f"), PlayT));
+				Next();
+			}
+			break;
+		case 29:
+			if (InStep > 0.8f)
 			{
 				CloseReplay();
 				TestStage = 2;

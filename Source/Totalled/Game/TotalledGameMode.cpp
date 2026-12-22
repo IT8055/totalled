@@ -4,6 +4,7 @@
 #include "Game/TotalledGarage.h"
 #include "Game/TotalledGround.h"
 #include "Game/TotalledAudio.h"
+#include "Game/TotalledRamp.h"
 #include "Game/TotalledReplay.h"
 #include "Game/TotalledSettings.h"
 #include "UI/STotalledHud.h"
@@ -353,6 +354,11 @@ void ATotalledGameMode::StartAttempt()
 	Hud->bDetonateReady = false;
 	Hud->VehiclesInvolved = 0;
 	Scoring->BeginAttempt();
+	if (!RampJumps.IsValid())
+	{
+		RampJumps = MakeShared<FTotalledRampJumps>();
+	}
+	RampJumps->Reset(this, Hud, LevelIds.IsValidIndex(LevelIndex) ? LevelIds[LevelIndex] : FString(), Active, Level->GetPlayer());
 	LastCountdown = -1;
 	Shake = 0.0f;
 	Flash = 0.0f;
@@ -544,7 +550,13 @@ void ATotalledGameMode::PollInput()
 			if (!AutoLane.IsValid())
 			{
 				double Best = TNumericLimits<double>::Max();
-				for (const TSharedPtr<FRailPath>& Lane : Level->GetDef().Lanes)
+				// Lanes marked "auto_only" (such as ramp_line) can only be asked for by name.
+				TArray<TSharedPtr<FRailPath>> AutoCandidates = Level->GetDef().Lanes;
+				if (!AutoLaneId.IsEmpty())
+				{
+					AutoCandidates.Append(Level->GetDef().AutoLanes);
+				}
+				for (const TSharedPtr<FRailPath>& Lane : AutoCandidates)
 				{
 					// -TotalledAutoLane=<id> picks the line to drive, otherwise the lane the car starts in.
 					if (!AutoLaneId.IsEmpty() && Lane->Id != FName(*AutoLaneId))
@@ -674,6 +686,10 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 	}
 
 	Scoring->Tick(DeltaSeconds, RealDt, Phase);
+	if (RampJumps.IsValid())
+	{
+		RampJumps->Tick(Level->GetPlayer(), Phase);
+	}
 	if (Replay)
 	{
 		Replay->TickFrame(RealDt);
@@ -1133,7 +1149,10 @@ void ATotalledGameMode::BuildTally()
 	if (const AVoxelVehicle* Player = Level->GetPlayer())
 	{
 		const float AirM = Player->GetMaxAirHeight() / 100.0f;
-		AddBonus(TEXT("AIR TIME"), 1, AirM > 3.5f ? FMath::RoundToInt32(AirM * 3000.0f) : 0);
+		// Ramp jumps pay by distance and time in the air; the tumbling height still counts if that is worth more.
+		const int32 RampAir = RampJumps.IsValid() ? RampJumps->GetBonusTotal() : 0;
+		const int32 RampCount = RampJumps.IsValid() ? RampJumps->GetJumpCount() : 0;
+		AddBonus(TEXT("AIR TIME"), FMath::Max(1, RampCount), FMath::Max(AirM > 3.5f ? FMath::RoundToInt32(AirM * 3000.0f) : 0, RampAir));
 	}
 
 	// Scoring extras: the risk bonus from the drive in, jackpot, sets, chains, blast and skill shots.

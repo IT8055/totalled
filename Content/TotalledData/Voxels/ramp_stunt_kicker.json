@@ -1,0 +1,29 @@
+{
+  "name": "ramp_stunt_kicker",
+  "category": "ramp",
+  "size_vox": [
+    67,
+    22,
+    27
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "paint",
+    "3": "wood",
+    "4": "paint",
+    "5": "paint",
+    "6": "metal",
+    "7": "wood",
+    "8": "metal",
+    "9": "plastic",
+    "10": "cloth",
+    "11": "cloth",
+    "12": "cloth",
+    "13": "cloth",
+    "14": "cloth"
+  },
+  "mass_kg": 2500,
+  "value": 6000,
+  "notes": "Seaside stunt show kicker ramp (L 10, H 1.5, toe 2, deck 3.0 m)"
+}

@@ -1,0 +1,19 @@
+{
+  "name": "chevron_board_right",
+  "category": "prop",
+  "size_vox": [
+    2,
+    10,
+    12
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "metal",
+    "4": "metal"
+  },
+  "mass_kg": 25,
+  "value": 150,
+  "notes": "Chevron board, face +X, chevrons point toward +Y"
+}

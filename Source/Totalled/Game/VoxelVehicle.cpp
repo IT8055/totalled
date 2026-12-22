@@ -367,6 +367,10 @@ void AVoxelVehicle::BecomeWreck()
 		return;
 	}
 	const bool bWasDriven = (Mode == EVehicleMode::Driven);
+	if (bWasDriven)
+	{
+		EndRampJump(false);
+	}
 	Mode = EVehicleMode::Wreck;
 	Body->IgnoreDamageFromTag = NAME_None;
 	if (SkidAudio.IsValid())
@@ -736,6 +740,7 @@ void AVoxelVehicle::TickDriven(float Dt)
 	ObjParams.AddObjectTypesToQuery(ECC_PhysicsBody);
 
 	GroundedWheels = 0;
+	RampJump.BeginTick();
 	for (FWheel& W : Wheels)
 	{
 		if (!W.bAttached)
@@ -755,6 +760,7 @@ void AVoxelVehicle::TickDriven(float Dt)
 		const float Len = Hit.Distance - Travel;
 		const float Comp = (W.Radius + StaticSag) - Len;
 		W.Compression = FMath::Clamp(Comp - StaticSag, -Droop, Travel);
+		RampWheelHit(Hit, Comp);
 		if (Comp <= 0.0f)
 		{
 			continue;
@@ -812,8 +818,11 @@ void AVoxelVehicle::TickDriven(float Dt)
 		Body->AddForceAtLocation(WRight * LatF + WFwd * LongF, Hit.ImpactPoint + Up * DriveTune.GripHeight);
 	}
 
-	// Speed-dependent downforce keeps the car planted.
-	Body->AddForce(-Up * Mass * DriveTune.Downforce * FwdSpeed * FwdSpeed);
+	// Speed-dependent downforce keeps the car planted. Not on a ramp or in the air off one: it would slam the car down.
+	if (RampAllowsDownforce())
+	{
+		Body->AddForce(-Up * Mass * DriveTune.Downforce * FwdSpeed * FwdSpeed);
+	}
 
 	// Turn-in help: ease the car's rotation towards what the front wheels are asking for, so it answers the stick at once
 	// and stops turning the moment the stick is centred. The handbrake switches it off so the tail can still be thrown out.
@@ -837,6 +846,7 @@ void AVoxelVehicle::TickDriven(float Dt)
 		Body->AddTorqueInRadians(Fwd * (-120.0f * (TargetSin - RollSin) - 14.0f * RollRate), NAME_None, true);
 	}
 	Body->SetAngularDamping(GroundedWheels > 0 ? 0.3f : 1.2f);
+	TickRampJump(Dt);
 
 	UpdateWheelVisuals(Dt, FwdSpeed);
 }
@@ -1024,7 +1034,7 @@ void AVoxelVehicle::HandleBodyImpact(UVoxelBodyComponent* InBody, AActor* Other,
 		break;
 	case EVehicleMode::Driven:
 	{
-		if (bGround && DeltaV < 320.0f)
+		if (bGround && DeltaV < RampGroundImpactLimit())
 		{
 			return;
 		}

@@ -2,6 +2,7 @@
 #include "Game/TotalledGarage.h"
 #include "Game/TotalledGround.h"
 #include "Game/TotalledBoostPad.h"
+#include "Game/TotalledRamp.h"
 #include "Game/TotalledScoring.h"
 #include "Voxel/VoxelLibrary.h"
 #include "Voxel/VoxelWorldSubsystem.h"
@@ -108,6 +109,19 @@ bool ATotalledLevel::BuildLevel(const FString& LevelId, FString& OutError)
 	for (int32 i = 0; i < PropSpawns.Num(); ++i)
 	{
 		Props[i] = SpawnProp(PropSpawns[i]);
+	}
+	// Jump ramps: fixed and unbreakable, so they are built once and never reset.
+	for (const FLevelRamp& R : Def->Ramps)
+	{
+		FActorSpawnParameters RampParams;
+		RampParams.SpawnCollisionHandlingOverride = ESpawnActorCollisionHandlingMethod::AlwaysSpawn;
+		ATotalledRamp* Ramp = World->SpawnActor<ATotalledRamp>(ATotalledRamp::StaticClass(),
+			ATotalledRamp::GetSpawnTransform(R, Ground->GetHeightAt(R.Pos)), RampParams);
+		if (Ramp)
+		{
+			Ramp->InitRamp(R);
+			Ramps.Add(Ramp);
+		}
 	}
 
 	JackpotTraffic = TotalledScoring::ChooseJackpot(*Def, Lib);
@@ -429,6 +443,7 @@ void ATotalledLevel::Teardown()
 	DestroyAll(Peds);
 	DestroyAll(Props);
 	DestroyAll(Structures);
+	DestroyAll(Ramps);
 	Player = nullptr;
 	Threats.Reset();
 	Pending.Reset();

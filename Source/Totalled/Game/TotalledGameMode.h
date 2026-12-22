@@ -206,6 +206,8 @@ private:
 	TSharedPtr<STotalledHud> HudWidget;
 	/** Near misses, wrong side, pickups, jackpot, sets, chains, skill shots. */
 	TSharedPtr<FTotalledScoring> Scoring;
+	/** Ramp jump call-outs and the AIR TIME total, see TotalledRamp.h. */
+	TSharedPtr<class FTotalledRampJumps> RampJumps;
 	FName MusicName;
 
 	// Levels on offer

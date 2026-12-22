@@ -4,6 +4,7 @@
 #include "GameFramework/Pawn.h"
 #include "Game/RailPath.h"
 #include "Game/TotalledGarage.h"
+#include "Game/TotalledRampJump.h"
 #include "Voxel/VoxelBodyComponent.h"
 #include "VoxelVehicle.generated.h"
 
@@ -89,6 +90,10 @@ public:
 	float GetRailSpeed() const { return RailSpeed; }
 	bool IsGrounded() const { return GroundedWheels > 0; }
 	float GetMaxAirHeight() const { return MaxAirHeight; }
+	/** Ramp jumps (VoxelVehicleJump.cpp): take-offs so far, jumps finished so far, and the last finished one. */
+	int32 GetRampTakeoffs() const { return RampJump.Takeoffs; }
+	int32 GetRampJumpsDone() const { return RampJump.Completed; }
+	const FRampJumpRecord& GetLastRampJump() const { return RampJump.Last; }
 
 	/** Replay support: wheel visuals, their unwrapped spin in degrees, and the model each one shows. */
 	int32 GetNumWheelVisuals() const { return WheelVisuals.Num(); }
@@ -147,6 +152,13 @@ private:
 	void CheckWheelMounts();
 	void DetachRider();
 
+	// Ramp jumps, in VoxelVehicleJump.cpp.
+	void RampWheelHit(const FHitResult& Hit, float Comp);
+	bool RampAllowsDownforce() const;
+	float RampGroundImpactLimit() const;
+	void TickRampJump(float Dt);
+	void EndRampJump(bool bDriveable);
+
 	void HandleBodyImpact(UVoxelBodyComponent* InBody, AActor* Other, UPrimitiveComponent* OtherComp, const FVector& Point, float Impulse);
 	void HandleBodyDamaged(UVoxelBodyComponent* InBody, const FVoxDamageEvent& Event);
 
@@ -200,6 +212,7 @@ private:
 	float PadHold = 0.0f;
 	float PadEase = 0.0f;
 	float PadLimit = 0.0f;
+	FRampJumpState RampJump;
 
 	// Damage state
 	bool bInvolved = false;

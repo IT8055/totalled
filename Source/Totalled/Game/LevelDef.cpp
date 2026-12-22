@@ -728,7 +728,9 @@ TSharedPtr<FLevelDef> FLevelDef::Load(const FString& LevelId, FString& OutError)
 			{
 				Lane->Smooth(SmoothR);
 			}
-			Def->Lanes.Add(Lane);
+			bool bAutoOnly = false;
+			Obj->TryGetBoolField(TEXT("auto_only"), bAutoOnly);
+			(bAutoOnly ? Def->AutoLanes : Def->Lanes).Add(Lane);
 		}
 	}
 
@@ -875,6 +877,61 @@ TSharedPtr<FLevelDef> FLevelDef::Load(const FString& LevelId, FString& OutError)
 		for (const TSharedPtr<FJsonValue>& V : *Arr)
 		{
 			ParseTraffic(V->AsObject(), *Def);
+		}
+	}
+
+	if (Root->TryGetArrayField(TEXT("ramps"), Arr))
+	{
+		for (const TSharedPtr<FJsonValue>& V : *Arr)
+		{
+			const FObj Obj = V->AsObject();
+			FLevelRamp R;
+			if (!Obj.IsValid() || !GetPos(Obj, TEXT("pos"), R.Pos))
+			{
+				continue;
+			}
+			R.Yaw = GetNum(Obj, TEXT("yaw"), 0.0f);
+			R.Length = FMath::Max(2.0f, GetNum(Obj, TEXT("length_m"), 12.0f)) * M;
+			R.Height = FMath::Clamp(GetNum(Obj, TEXT("height_m"), 1.5f), 0.2f, 4.0f) * M;
+			R.Width = FMath::Max(1.0f, GetNum(Obj, TEXT("width_m"), 3.0f)) * M;
+			R.Toe = FMath::Clamp(GetNum(Obj, TEXT("toe_m"), 3.0f) * M, 10.0f, R.Length);
+			R.Back = FMath::Max(0.0f, GetNum(Obj, TEXT("back_m"), 0.0f)) * M;
+			FString Model;
+			if (Obj->TryGetStringField(TEXT("model"), Model))
+			{
+				R.Model = FName(*Model);
+			}
+			Def->Ramps.Add(R);
+
+			// "clear_m": [behind, left, ahead, right] in metres about the toe, along and across the ramp (right is +Y when
+			// the ramp faces +X). Props in it (on the run-up, under the ramp or in the flight path) are left out of the level.
+			TArray<double> Clear;
+			if (GetNumbers(Obj, TEXT("clear_m"), Clear) && Clear.Num() >= 4)
+			{
+				const FVector2D Along(FMath::Cos(FMath::DegreesToRadians(R.Yaw)), FMath::Sin(FMath::DegreesToRadians(R.Yaw)));
+				const FVector2D Across(-Along.Y, Along.X);
+				const int32 Before = Def->Props.Num();
+				Def->Props.RemoveAll([&](const FLevelPlacement& P)
+				{
+					const FVector2D D = (P.Pos - R.Pos) / M;
+					const double A = FVector2D::DotProduct(D, Along);
+					const double C = FVector2D::DotProduct(D, Across);
+					return A >= -Clear[0] && A <= Clear[2] && C >= -Clear[1] && C <= Clear[3];
+				});
+				UE_LOG(LogTotalled, Display, TEXT("Level %s: ramp %s clears %d props"), *LevelId, *R.Model.ToString(), Before - Def->Props.Num());
+			}
+
+			// "dressing": props that belong to the ramp (warning boards and the like), added after the clear.
+			const TArray<TSharedPtr<FJsonValue>>* Dressing = nullptr;
+			if (Obj->TryGetArrayField(TEXT("dressing"), Dressing))
+			{
+				for (const TSharedPtr<FJsonValue>& DV : *Dressing)
+				{
+					FLevelPlacement P;
+					ParsePlacement(DV->AsObject(), P);
+					Def->Props.Add(P);
+				}
+			}
 		}
 	}
 

@@ -1,0 +1,24 @@
+{
+  "name": "ramp_car_transporter",
+  "category": "ramp",
+  "size_vox": [
+    100,
+    22,
+    23
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "paint",
+    "3": "metal",
+    "4": "metal",
+    "5": "plastic",
+    "6": "paint",
+    "7": "rubber",
+    "8": "light_amber",
+    "9": "light_tail"
+  },
+  "mass_kg": 9000,
+  "value": 45000,
+  "notes": "15 m car transporter trailer, top deck lowered as a jump ramp (L 15, H 2.1, toe 3, deck 3.0 m)"
+}
