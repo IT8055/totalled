@@ -1,0 +1,25 @@
+{
+  "name": "village_ramp_lowloader",
+  "category": "ramp",
+  "size_vox": [
+    80,
+    22,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "metal",
+    "4": "metal",
+    "5": "paint",
+    "6": "metal",
+    "7": "plastic",
+    "8": "rubber",
+    "9": "light_tail",
+    "10": "light_amber"
+  },
+  "mass_kg": 4000,
+  "value": 4000,
+  "notes": "Farm low-loader jump ramp (L 12.0 m, H 1.1 m, toe 3.0 m, sheer drop at the lip, deck 3.0 m / 20 voxels, plus one voxel rails each side)"
+}

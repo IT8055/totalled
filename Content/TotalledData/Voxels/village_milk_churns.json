@@ -1,0 +1,21 @@
+{
+  "name": "village_milk_churns",
+  "category": "prop",
+  "size_vox": [
+    8,
+    6,
+    8
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "wood",
+    "3": "metal",
+    "4": "paint",
+    "5": "metal",
+    "6": "metal"
+  },
+  "mass_kg": 60,
+  "value": 250,
+  "notes": "Three milk churns on a wooden stand"
+}

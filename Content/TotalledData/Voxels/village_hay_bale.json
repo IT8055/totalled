@@ -1,0 +1,19 @@
+{
+  "name": "village_hay_bale",
+  "category": "prop",
+  "size_vox": [
+    10,
+    8,
+    10
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "cargo",
+    "2": "cargo",
+    "3": "cargo",
+    "4": "cargo"
+  },
+  "mass_kg": 300,
+  "value": 150,
+  "notes": "Round straw bale on its side, axis along Y, 1.5 m x 1.2 m"
+}

@@ -1,0 +1,24 @@
+{
+  "name": "village_hedge",
+  "category": "building",
+  "size_vox": [
+    10,
+    134,
+    14
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "foliage",
+    "2": "foliage",
+    "3": "foliage",
+    "4": "foliage",
+    "5": "wood",
+    "6": "wood",
+    "7": "foliage",
+    "8": "foliage",
+    "9": "foliage"
+  },
+  "mass_kg": 0,
+  "value": 6000,
+  "notes": "Hedgerow 20 m, identical on both sides. Hawthorn blossom and bramble patches."
+}

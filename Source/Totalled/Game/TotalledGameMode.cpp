@@ -3,6 +3,7 @@
 #include "Game/TotalledGameInstance.h"
 #include "Game/TotalledGarage.h"
 #include "Game/TotalledGround.h"
+#include "Game/TotalledLevelList.h"
 #include "Game/TotalledAudio.h"
 #include "Game/TotalledRamp.h"
 #include "Game/TotalledReplay.h"
@@ -186,13 +187,19 @@ void ATotalledGameMode::StartPlay()
 			MenuVehicle = Resolve(MenuPick);
 		}
 	}
-	for (const TCHAR* Id : { TEXT("downtown"), TEXT("motorway"), TEXT("seaside") })
+	for (const FString& Id : TotalledLevels::All())
 	{
+		if (!TotalledLevels::IsInstalled(Id))
+		{
+			// A listed level whose file is not there yet (a later download, say) is simply left out.
+			UE_LOG(LogTotalled, Display, TEXT("Level %s is not installed, left out of the menu"), *Id);
+			continue;
+		}
 		FString Error;
 		TSharedPtr<FLevelDef> Def = FLevelDef::Load(Id, Error);
 		if (!Def.IsValid())
 		{
-			UE_LOG(LogTotalled, Warning, TEXT("Level %s not available: %s"), Id, *Error);
+			UE_LOG(LogTotalled, Warning, TEXT("Level %s not available: %s"), *Id, *Error);
 			continue;
 		}
 		FHudMenuLevel Info;
@@ -566,6 +573,15 @@ void ATotalledGameMode::PollInput()
 		if (Player && Phase == ETotalledPhase::Run)
 		{
 			const FVector Pos = Player->GetActorLocation();
+			// -TotalledPosLog: where the unattended driver is twice a second, in level metres, for timing traffic against it.
+			static const bool bPosLog = FParse::Param(FCommandLine::Get(), TEXT("TotalledPosLog"));
+			static float NextPosLog = 0.0f;
+			if (bPosLog && Level->GetLevelTime() >= NextPosLog)
+			{
+				NextPosLog = Level->GetLevelTime() + 0.5f;
+				const FVector2D Local = (FVector2D(Pos.X, Pos.Y) - Level->GetDef().Focus) / 100.0;
+				UE_LOG(LogTotalled, Display, TEXT("POSLOG t=%.2f x=%.1f y=%.1f mph=%.0f"), Level->GetLevelTime(), Local.X, Local.Y, Player->GetForwardSpeed() * CmsToMph);
+			}
 			if (!AutoLane.IsValid())
 			{
 				double Best = TNumericLimits<double>::Max();
@@ -764,6 +780,7 @@ void ATotalledGameMode::TickMenu(float Dt)
 		SpawnShowcase();
 		Hud->MenuIndex = LevelIndex;
 		Hud->MenuMoveAge = 0.0f;
+		Hud->MenuMoveStep = Step;
 		if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
 		{
 			Audio->Play2D(TEXT("ui_move"));

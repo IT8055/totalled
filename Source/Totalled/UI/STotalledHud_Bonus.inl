@@ -171,7 +171,7 @@ void DrawBonusResults(FPainter& P, const FTotalledHudState& St)
 				P.Plain(TEXT("OK"), Tick, 15.0f, Ink());
 			}
 			P.Body(S.Label, FVector2f(Pos.X + 66.0f, Y - 10.0f), 23.0f, S.bDone ? FLinearColor::White : Cream(0.85f), 0.0f, 300.0f);
-			P.Body(S.Detail, FVector2f(Pos.X + 66.0f, Y + 14.0f), 16.0f, S.bDone ? Green() : Rgb(180, 170, 230), 0.0f, 340.0f);
+			P.Body(S.Detail, FVector2f(Pos.X + 66.0f, Y + 14.0f), 16.0f, S.bDone ? Green() : Rgb(180, 170, 230), 0.0f, 320.0f);
 			P.Display(Money(S.Value, S.bDone), FVector2f(Pos.X + Size.X - 26.0f, Y), 24.0f, S.bDone ? Yellow() : Rgb(150, 140, 200), 1.0f, 170.0f);
 		}
 	}

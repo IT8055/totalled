@@ -1,0 +1,19 @@
+{
+  "name": "village_field_gate",
+  "category": "prop",
+  "size_vox": [
+    2,
+    24,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "wood",
+    "3": "paint",
+    "4": "metal"
+  },
+  "mass_kg": 45,
+  "value": 300,
+  "notes": "Five-bar field gate between posts, 3.6 m wide"
+}

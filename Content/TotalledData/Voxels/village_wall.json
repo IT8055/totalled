@@ -1,0 +1,21 @@
+{
+  "name": "village_wall",
+  "category": "building",
+  "size_vox": [
+    4,
+    134,
+    8
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "stone",
+    "4": "stone",
+    "5": "stone",
+    "6": "foliage"
+  },
+  "mass_kg": 0,
+  "value": 5000,
+  "notes": "Dry-stone wall 20 m, coping stones along the top."
+}

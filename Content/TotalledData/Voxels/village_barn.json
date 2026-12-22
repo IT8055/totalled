@@ -1,0 +1,30 @@
+{
+  "name": "village_barn",
+  "category": "building",
+  "size_vox": [
+    60,
+    106,
+    60
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "wood",
+    "3": "stone",
+    "4": "stone",
+    "5": "stone",
+    "6": "stone",
+    "7": "wood",
+    "8": "metal",
+    "9": "metal",
+    "10": "brick",
+    "11": "wood",
+    "12": "stone",
+    "13": "metal",
+    "14": "wood",
+    "15": "wood"
+  },
+  "mass_kg": 0,
+  "value": 260000,
+  "notes": "Farm barn, tarred boards on stone plinth, sliding doors on +X, corrugated roof, hay inside."
+}

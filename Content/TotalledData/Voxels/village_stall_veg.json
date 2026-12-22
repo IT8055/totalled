@@ -1,0 +1,28 @@
+{
+  "name": "village_stall_veg",
+  "category": "prop",
+  "size_vox": [
+    13,
+    20,
+    17
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "cloth",
+    "2": "cloth",
+    "3": "wood",
+    "4": "wood",
+    "5": "wood",
+    "7": "paint",
+    "8": "foliage",
+    "9": "foliage",
+    "10": "foliage",
+    "11": "paint",
+    "12": "paint",
+    "13": "plastic",
+    "14": "paint"
+  },
+  "mass_kg": 160,
+  "value": 700,
+  "notes": "Veg stall, green and white awning, front +X, 3.0 m wide"
+}

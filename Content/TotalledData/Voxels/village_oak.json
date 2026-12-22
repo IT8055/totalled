@@ -1,0 +1,20 @@
+{
+  "name": "village_oak",
+  "category": "prop",
+  "size_vox": [
+    40,
+    37,
+    49
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "foliage",
+    "2": "foliage",
+    "3": "foliage",
+    "4": "wood",
+    "5": "wood"
+  },
+  "mass_kg": 2500,
+  "value": 900,
+  "notes": "Big village-green oak, about 6 m crown and 7.5 m tall"
+}

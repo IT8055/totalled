@@ -1,0 +1,25 @@
+{
+  "name": "village_cross",
+  "category": "building",
+  "size_vox": [
+    46,
+    46,
+    60
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "stone",
+    "4": "stone",
+    "5": "stone",
+    "6": "stone",
+    "7": "stone",
+    "8": "wood",
+    "9": "metal",
+    "10": "metal"
+  },
+  "mass_kg": 0,
+  "value": 650000,
+  "notes": "Octagonal open market cross. Eight pillars with arches, see-through between them. Slate pyramid roof, lantern, gilded ball, weathervane."
+}

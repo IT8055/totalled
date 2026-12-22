@@ -1,0 +1,21 @@
+{
+  "name": "village_duck",
+  "category": "prop",
+  "size_vox": [
+    3,
+    3,
+    4
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "skin",
+    "2": "skin",
+    "3": "plastic",
+    "4": "paint",
+    "5": "skin",
+    "6": "paint"
+  },
+  "mass_kg": 1,
+  "value": 20,
+  "notes": "Mallard duck, beak toward +X"
+}

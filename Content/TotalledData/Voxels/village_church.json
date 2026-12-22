@@ -1,0 +1,43 @@
+{
+  "name": "village_church",
+  "category": "building",
+  "size_vox": [
+    74,
+    174,
+    130
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "stone",
+    "4": "stone",
+    "5": "glass",
+    "6": "glass",
+    "7": "glass",
+    "8": "glass",
+    "9": "glass",
+    "10": "metal",
+    "11": "stone",
+    "12": "stone",
+    "13": "stone",
+    "14": "wood",
+    "15": "wood",
+    "16": "wood",
+    "17": "metal",
+    "18": "metal",
+    "19": "metal",
+    "20": "paint",
+    "21": "paint",
+    "22": "metal",
+    "23": "metal",
+    "24": "wood",
+    "25": "metal",
+    "26": "interior",
+    "27": "interior",
+    "28": "paint"
+  },
+  "mass_kg": 0,
+  "value": 2600000,
+  "notes": "Parish church. Nave along Y, chancel at -Y end, square tower at +Y end (clock on +X), porch on +X."
+}

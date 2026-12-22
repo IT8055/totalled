@@ -1,0 +1,20 @@
+{
+  "name": "village_bridge_parapet",
+  "category": "building",
+  "size_vox": [
+    6,
+    106,
+    10
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "stone",
+    "2": "stone",
+    "3": "stone",
+    "4": "stone",
+    "5": "foliage"
+  },
+  "mass_kg": 0,
+  "value": 40000,
+  "notes": "Stone bridge parapet 16 m with a pier each end. Wall 4 deep x 8 high, piers 6 x 10."
+}

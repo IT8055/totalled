@@ -1,0 +1,33 @@
+{
+  "name": "village_stall_cake",
+  "category": "prop",
+  "size_vox": [
+    13,
+    20,
+    17
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "cloth",
+    "2": "cloth",
+    "3": "wood",
+    "4": "wood",
+    "6": "paint",
+    "7": "paint",
+    "8": "paint",
+    "9": "paint",
+    "10": "paint",
+    "11": "paint",
+    "12": "paint",
+    "13": "paint",
+    "14": "paint",
+    "15": "foliage",
+    "16": "cloth",
+    "17": "cloth",
+    "18": "cloth",
+    "19": "cloth"
+  },
+  "mass_kg": 140,
+  "value": 750,
+  "notes": "Cake and jam stall, blue and white awning with bunting, front +X"
+}

@@ -1,0 +1,17 @@
+{
+  "name": "village_signpost",
+  "category": "prop",
+  "size_vox": [
+    13,
+    24,
+    19
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "plastic",
+    "2": "paint"
+  },
+  "mass_kg": 70,
+  "value": 350,
+  "notes": "Black and white fingerpost with three arms"
+}

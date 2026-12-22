@@ -185,6 +185,8 @@ struct FTotalledHudState
 	int32 MenuIndex = 0;
 	/** Real seconds since the menu selection last changed. */
 	float MenuMoveAge = 10.0f;
+	/** The last level step (+1 right, -1 left), so the level strip slides the right way. */
+	int32 MenuMoveStep = 0;
 
 	// Effects
 	/** 0..1 white flash over the whole screen (explosions, impact). */

@@ -1,0 +1,91 @@
+{
+  "name": "farm_tractor",
+  "category": "truck",
+  "size_vox": [
+    28,
+    16,
+    19
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "4": "glass",
+    "7": "plastic",
+    "9": "metal",
+    "10": "chrome",
+    "11": "light_head",
+    "12": "light_tail",
+    "13": "light_amber",
+    "14": "plastic",
+    "17": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "20": "plastic",
+    "21": "plastic",
+    "25": "fuel",
+    "26": "metal",
+    "27": "metal"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.55
+  },
+  "default_tint": [
+    205,
+    40,
+    36
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        6.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        6.5,
+        15.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        22.5,
+        2.0,
+        1.5
+      ],
+      "model": "wheel_van",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        22.5,
+        14.0,
+        1.5
+      ],
+      "model": "wheel_van",
+      "steer": true,
+      "drive": false
+    }
+  ],
+  "mass_kg": 5000,
+  "value": 60000,
+  "hitch_vox": [
+    3.0,
+    8.0,
+    3.0
+  ],
+  "notes": "Farm tractor, front +X. hitch_vox = drawbar pin at the rear, 0.6 m above the road (z 3.0). Rear drive wheel_truck, front steer wheel_van."
+}

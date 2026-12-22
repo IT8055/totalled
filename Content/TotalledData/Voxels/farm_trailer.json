@@ -1,0 +1,74 @@
+{
+  "name": "farm_trailer",
+  "category": "trailer",
+  "size_vox": [
+    40,
+    16,
+    19
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "9": "metal",
+    "12": "light_tail",
+    "13": "light_amber",
+    "15": "plastic",
+    "26": "metal",
+    "27": "paint",
+    "28": "wood",
+    "29": "plastic",
+    "30": "cargo",
+    "31": "cargo",
+    "32": "cargo",
+    "33": "cargo"
+  },
+  "wheels": [
+    {
+      "pos_vox": [
+        11.0,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        11.0,
+        15.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        19.0,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        19.0,
+        15.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    }
+  ],
+  "mass_kg": 3500,
+  "value": 18000,
+  "hitch_vox": [
+    38.0,
+    8.0,
+    3.0
+  ],
+  "notes": "Two-axle farm trailer with a bale load, drawbar toward +X. hitch_vox = drawbar eye at the front tip, z 3.0 like the tractor's pin. Tandem axles mid-length with a drop stand."
+}

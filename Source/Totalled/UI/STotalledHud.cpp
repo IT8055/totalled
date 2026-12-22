@@ -611,26 +611,62 @@ namespace
 			const FLinearColor Accents[] = {Cyan(), Pink(), Orange(), Green(), Purple(), Yellow()};
 			const float CardW = 330.0f;
 			const float CardH = 340.0f;
-			const float Slot = CardW + 36.0f;
 			// The right hand side belongs to the vehicle picker: the levels share what is left of it.
 			const float ColumnW = St.Garage.Vehicles.Num() > 0 ? GaragePanelX(P) - 30.0f : P.W;
 			const float ColumnX = ColumnW * 0.5f;
-			const float Fit = FMath::Min(1.0f, (ColumnW - 110.0f) / (Count * Slot));
 			const float RowY = 580.0f;
 			const int32 Selected = FMath::Clamp(St.MenuIndex, 0, Count - 1);
+			// A sliding strip: the chosen level large in the middle, one neighbour either side at nearly full size,
+			// the rest off the strip. Nothing is shrunk to make room, however many levels there are.
+			const float SideK = 0.95f;
+			const float Slot = FMath::Min(410.0f, (ColumnW * 0.5f - CardW * SideK * 0.5f - 20.0f));
+			const float Slide = St.MenuMoveStep * (1.0f - EaseOutCubic(St.MenuMoveAge / 0.3f));
+			// Where each card sits on the strip, in slots from the middle (wrapping round, as the selection does).
+			auto StripPos = [&](int32 Index)
+			{
+				float Pos = (float)(Index - Selected) + Slide;
+				if (Count > 2)
+				{
+					const float Half = Count * 0.5f;
+					while (Pos >= Half) { Pos -= Count; }
+					while (Pos < -Half) { Pos += Count; }
+				}
+				return Pos;
+			};
+
+			// Where the strip is: a dot per level above the cards.
+			if (Count > 1)
+			{
+				const float DotGap = 30.0f;
+				const float Appear = Pop(T - 0.3f, 0.4f);
+				for (int32 Index = 0; Index < Count; ++Index)
+				{
+					const FVector2f Dot(ColumnX + (Index - (Count - 1) * 0.5f) * DotGap, 360.0f);
+					const bool bOn = Index == Selected;
+					P.Disc(Dot, bOn ? 11.0f : 8.0f, Ink(0.9f), Appear);
+					P.Disc(Dot, bOn ? 8.0f : 5.0f, bOn ? Yellow() : Rgb(150, 140, 200), Appear);
+				}
+			}
 
 			auto DrawCard = [&](int32 Index)
 			{
 				const FHudMenuLevel& Level = St.MenuLevels[Index];
 				const bool bSelected = Index == Selected;
 				const FLinearColor Accent = Accents[Index % 6];
-				const float Entrance = Pop(T - 0.3f - Index * 0.08f, 0.4f);
-				const float SelectK = bSelected ? 1.0f + 0.25f * EaseOutBack(St.MenuMoveAge / 0.35f) : 1.0f;
+				const float Pos = StripPos(Index);
+				const float Away = FMath::Abs(Pos);
+				if (Away >= 1.6f)
+				{
+					return;
+				}
+				const float Entrance = Pop(T - 0.3f - FMath::RoundToInt(Away) * 0.08f, 0.4f);
+				const float StripK = FMath::Lerp(1.0f, SideK, Sat(Away)) * Sat((1.6f - Away) / 0.6f);
+				const float SelectK = bSelected ? 1.0f + 0.18f * EaseOutBack(St.MenuMoveAge / 0.35f) : 1.0f;
 				const float Wobble = bSelected ? FMath::Sin(St.MenuMoveAge * 28.0f) * 3.0f * Decay(St.MenuMoveAge, 0.4f) : 0.0f;
-				const FVector2f Centre(ColumnX + (Index - (Count - 1) * 0.5f) * Slot * Fit, RowY);
+				const FVector2f Centre(ColumnX + Pos * Slot, RowY);
 				const FVector2f Top = Centre - FVector2f(CardW * 0.5f, CardH * 0.5f);
 
-				FGroupScope Scope(P, Centre, Fit * SelectK * FMath::Max(0.0f, Entrance), Wobble);
+				FGroupScope Scope(P, Centre, StripK * SelectK * FMath::Max(0.0f, Entrance), Wobble);
 
 				const float Glow = bSelected ? 0.6f + 0.4f * FMath::Sin(static_cast<float>(P.Now) * 6.0f) : 0.0f;
 				if (bSelected)

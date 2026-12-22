@@ -1,0 +1,19 @@
+{
+  "name": "village_straw_stack",
+  "category": "prop",
+  "size_vox": [
+    16,
+    8,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "cargo",
+    "2": "cargo",
+    "3": "cargo",
+    "4": "cargo"
+  },
+  "mass_kg": 220,
+  "value": 220,
+  "notes": "Stack of rectangular straw bales, 2.4 x 1.2 x 1.4 m"
+}

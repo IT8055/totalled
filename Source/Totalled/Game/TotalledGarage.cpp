@@ -1,6 +1,7 @@
 #include "Game/TotalledGarage.h"
 #include "Game/TotalledSave.h"
 #include "Game/LevelDef.h"
+#include "Game/TotalledLevelList.h"
 #include "Totalled.h"
 #include "Dom/JsonObject.h"
 #include "Misc/CommandLine.h"
@@ -13,8 +14,6 @@
 
 namespace
 {
-	const TCHAR* const LevelIds[3] = { TEXT("downtown"), TEXT("motorway"), TEXT("seaside") };
-
 	FGarageVehicle Make(const TCHAR* Id, const TCHAR* Name, const TCHAR* Noun, const TCHAR* Model, const TCHAR* Level, const TCHAR* Medal, const TCHAR* Blurb)
 	{
 		FGarageVehicle V;
@@ -257,7 +256,8 @@ TArray<FName> FGarageSave::AwardMedal(const FString& LevelId, int32 MedalRank)
 		if (V.UnlockLevel.IsNone())
 		{
 			bEarned = true;
-			for (const TCHAR* Id : LevelIds)
+			// "On every level" means every level that is installed: one still to come cannot hold a vehicle back.
+			for (const FString& Id : TotalledLevels::Installed())
 			{
 				const int32* Rank = BestMedal.Find(Id);
 				bEarned = bEarned && Rank && *Rank >= Need;
@@ -347,7 +347,7 @@ void FGarageSave::Load(const TMap<FString, int32>& BestScores)
 
 	// One-off migration: nothing stored yet, so the medals already won (saved best scores against each level's
 	// targets) open what they open. After this the stored set is the only truth and nothing is ever re-locked.
-	for (const TCHAR* Id : LevelIds)
+	for (const FString& Id : TotalledLevels::Installed())
 	{
 		const int32* Score = BestScores.Find(Id);
 		if (!Score)
