@@ -151,7 +151,8 @@ void DrawGarageResults(FPainter& P, const FTotalledHudState& St)
 	if (!G.NextName.IsEmpty() && Age > 0.9f)
 	{
 		const float Appear = FMath::Max(0.0f, Pop(Age - 0.9f, 0.4f));
-		const FVector2f Size(400.0f, 136.0f);
+		// Narrow enough to stay clear of the prompt row beside it.
+		const FVector2f Size(372.0f, 136.0f);
 		const FVector2f Pos(50.0f, P.H - 40.0f - Size.Y);
 		FGroupScope Scope(P, Pos + Size * 0.5f, Appear);
 		P.Panel(Pos, Size, Navy(0.92f), MedalColour(G.NextMedal));

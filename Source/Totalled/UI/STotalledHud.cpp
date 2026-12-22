@@ -860,7 +860,21 @@ namespace
 			}
 			const int32 Tier = FMath::Clamp(Popup.Tier, 0, 2);
 			const float Rise = EaseOutCubic(Life) * (46.0f + 14.0f * Tier);
-			const FVector2f Pos(FMath::Clamp(static_cast<float>(Popup.Screen01.X) * P.W, 130.0f, P.W - 130.0f), FMath::Clamp(static_cast<float>(Popup.Screen01.Y) * P.H - Rise, 90.0f, P.H - 90.0f));
+			FVector2f Pos(FMath::Clamp(static_cast<float>(Popup.Screen01.X) * P.W, 130.0f, P.W - 130.0f), FMath::Clamp(static_cast<float>(Popup.Screen01.Y) * P.H - Rise, 90.0f, P.H - 90.0f));
+			// Never on top of the score block (top left), the vehicle count and bonus list (top right) or the prompt
+			// (bottom centre): a popup that lands on one is moved out by the shortest way.
+			if (Pos.X < 700.0f && Pos.Y < 420.0f)
+			{
+				if (700.0f - Pos.X < 420.0f - Pos.Y) { Pos.X = 700.0f; } else { Pos.Y = 420.0f; }
+			}
+			else if (Pos.X > P.W - 610.0f && Pos.Y < 470.0f)
+			{
+				if (Pos.X - (P.W - 610.0f) < 470.0f - Pos.Y) { Pos.X = P.W - 610.0f; } else { Pos.Y = 470.0f; }
+			}
+			else if (Pos.Y > 890.0f && FMath::Abs(Pos.X - P.W * 0.5f) < 430.0f)
+			{
+				Pos.Y = 890.0f;
+			}
 			const float Alpha = 0.92f * (1.0f - Sat((Life - 0.55f) / 0.45f));
 			const float AmountSize = Tier == 0 ? 20.0f : (Tier == 1 ? 25.0f : 32.0f);
 			FLinearColor Colour = Tier == 0 ? FLinearColor::White : (Tier == 1 ? Yellow() : FMath::Lerp(Orange(), Red(), 0.5f + 0.5f * FMath::Sin(Popup.Age * 18.0f)));

@@ -4320,7 +4320,7 @@
   "sight_m": 28,
   "reaction_s": 0.8
  },
- "targets": {"bronze": 9000000, "silver": 18000000, "gold": 29000000, "platinum": 45000000},"bonuses":[{"type":"involve_within","label":"GRIDLOCK","count":20,"seconds":8,"value":100000},{"type":"wreck_vehicle","label":"TANKER TROUBLE","model":"trailer_tanker","count":1,"value":120000},{"type":"destroy_structure","label":"NOW SHOWING","model":"cinema","fraction":0.06,"value":150000},{"type":"hit_all","label":"FULL FARE","targets":["black_cab","bus_double","coach"],"value":80000},{"type":"near_misses","label":"THREAD THE NEEDLE","count":4,"value":80000},{"type":"collect_all","label":"TOKEN HOARDER","value":120000}]
+ "targets": {"bronze": 9000000, "silver": 18000000, "gold": 29000000, "platinum": 52000000},"bonuses":[{"type":"involve_within","label":"GRIDLOCK","count":20,"seconds":8,"value":100000},{"type":"wreck_vehicle","label":"TANKER TROUBLE","model":"trailer_tanker","count":1,"value":120000},{"type":"destroy_structure","label":"NOW SHOWING","model":"cinema","fraction":0.06,"value":150000},{"type":"hit_all","label":"FULL FARE","targets":["black_cab","bus_double","coach"],"value":80000},{"type":"near_misses","label":"THREAD THE NEEDLE","count":4,"value":80000},{"type":"collect_all","label":"TOKEN HOARDER","value":120000}]
 ,"boost_pads":[{"pos":[-549.69,-6.45],"yaw":-11.97,"length":14,"width":3.2},{"pos":[-312.51,-29.3],"yaw":2.53,"length":14,"width":3},{"pos":[-206.59,-9.21],"yaw":4.03,"length":14,"width":3.2}],
 "pickups":[{"type":"wreck_mult","pos":[20,-2.5,2.5]},{"type":"wreck_mult","pos":[-4,-24,2.5]}]
 }

@@ -8875,7 +8875,7 @@
   "sight_m": 60,
   "reaction_s": 0.9
  },
- "targets": {"bronze": 6500000, "silver": 13000000, "gold": 21000000, "platinum": 33000000},"bonuses":[{"type":"involve_within","label":"TAILBACK","count":30,"seconds":10,"value":120000},{"type":"destroy_structure","label":"BRIDGE OUT","model":"overpass_span","fraction":0.08,"value":250000},{"type":"destroy_structure","label":"SERVICES CLOSED","model":"petrol_station","fraction":0.15,"value":150000},{"type":"wreck_vehicle","label":"JACKKNIFE","model":"truck_cab","count":3,"value":120000},{"type":"impact_mph","label":"FAST LANE","mph":110,"value":75000},{"type":"collect_all","label":"TOKEN HOARDER","value":120000}]
+ "targets": {"bronze": 6500000, "silver": 13000000, "gold": 21000000, "platinum": 39000000},"bonuses":[{"type":"involve_within","label":"TAILBACK","count":30,"seconds":10,"value":120000},{"type":"destroy_structure","label":"BRIDGE OUT","model":"overpass_span","fraction":0.08,"value":250000},{"type":"destroy_structure","label":"SERVICES CLOSED","model":"petrol_station","fraction":0.15,"value":150000},{"type":"wreck_vehicle","label":"JACKKNIFE","model":"truck_cab","count":3,"value":120000},{"type":"impact_mph","label":"FAST LANE","mph":110,"value":75000},{"type":"collect_all","label":"TOKEN HOARDER","value":120000}]
 ,"boost_pads":[{"pos":[-540,17.1],"yaw":0,"length":14,"width":3},{"pos":[-261.75,5.13],"yaw":-12.33,"length":14,"width":3},{"pos":[-124.98,-11.17],"yaw":-4.11,"length":14,"width":3}],
 "pickups":[{"type":"wreck_mult","pos":[62,-4.5,2.5]},{"type":"wreck_mult","pos":[22,6,2.5]}]
 }
