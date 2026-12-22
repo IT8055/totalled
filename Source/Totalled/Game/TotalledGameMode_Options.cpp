@@ -401,9 +401,9 @@ void ATotalledGameMode::TickOptions(float Dt)
 
 	if (!H.bOpen)
 	{
-		const bool bOpenPressed = O.Edge(EKeys::Gamepad_FaceButton_Top) || O.Edge(EKeys::Gamepad_Special_Right) || O.Edge(EKeys::O);
-		// Not over the high score view, which has the screen to itself.
-		if (Phase == ETotalledPhase::Menu && PhaseTime > 0.3f && bOpenPressed && !O.bMuteInput && !Hud->HighScores.Active())
+		const bool bOpenPressed = O.Edge(EKeys::Gamepad_FaceButton_Top) || O.Edge(EKeys::O);
+		// Not over the high score view, which has the screen to itself, nor the game menu (Start belongs to that now).
+		if (Phase == ETotalledPhase::Menu && PhaseTime > 0.3f && bOpenPressed && !O.bMuteInput && !Hud->HighScores.Active() && !Hud->GameMenu.bOpen)
 		{
 			Hud->bGamepad = !O.Edge(EKeys::O);
 			SetOptionsOpen(true);

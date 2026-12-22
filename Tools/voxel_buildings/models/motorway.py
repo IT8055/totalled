@@ -45,15 +45,16 @@ def overpass_span():
 
 
 def gantry_sign():
-    b = B("gantry_sign", 10, 106, 52)
+    # Tall enough for a double-decker (29 voxels) to pass under the signs with room to spare: 38 voxels clear, as the bridge.
+    b = B("gantry_sign", 10, 106, 62)
     c = b.c
     steel, st_lt, dk = c("steel"), c("steel_lt"), c("dark_metal")
     for y0 in (1, 99):
         b.box(0, y0 - 1, 0, 9, y0 + 6, 1, c("concrete"))          # base plate
-        b.box(2, y0, 2, 7, y0 + 5, 51, steel)                      # leg (hollow)
-        b.box(4, y0 + 2, 2, 5, y0 + 3, 49, 0)
+        b.box(2, y0, 2, 7, y0 + 5, 61, steel)                      # leg (hollow)
+        b.box(4, y0 + 2, 2, 5, y0 + 3, 59, 0)
     # truss: two planes (x 2..3 and 6..7)
-    zb, zt = 38, 49
+    zb, zt = 48, 59
     for x0 in (2, 6):
         b.box(x0, 6, zb, x0 + 1, 99, zb + 1, st_lt)
         b.box(x0, 6, zt, x0 + 1, 99, zt + 1, st_lt)
@@ -77,15 +78,15 @@ def gantry_sign():
     ws = distribute(8, 97, 28, 3)
     texts = [("M4", "BATH"), ("M25", "LONDON"), ("A406", "TOWN")]
     for i, u in enumerate(ws):
-        f.box(u, 28, u + 27, 47, 0, 1, blue)
-        f.box(u, 28, u + 27, 28, 0, 0, wh); f.box(u, 47, u + 27, 47, 0, 0, wh)
-        f.box(u, 28, u, 47, 0, 0, wh); f.box(u + 27, 28, u + 27, 47, 0, 0, wh)
+        f.box(u, 38, u + 27, 57, 0, 1, blue)
+        f.box(u, 38, u + 27, 38, 0, 0, wh); f.box(u, 57, u + 27, 57, 0, 0, wh)
+        f.box(u, 38, u, 57, 0, 0, wh); f.box(u + 27, 38, u + 27, 57, 0, 0, wh)
         t1, t2 = texts[i]
-        f.centred_text(t1, u + 2, u + 25, 40, glow, 1, 0, 0)
-        f.centred_text(t2, u + 2, u + 25, 33, glow, 1, 0, 0)
+        f.centred_text(t1, u + 2, u + 25, 50, glow, 1, 0, 0)
+        f.centred_text(t2, u + 2, u + 25, 43, glow, 1, 0, 0)
         # arrow: left, up, right
         cx = u + 14
-        z = 30
+        z = 40
         if i == 1:
             f.box(cx, z, cx, z + 1, 0, 0, glow)
         elif i == 0:

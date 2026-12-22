@@ -52,7 +52,8 @@ namespace
 			// Heavy enough that one car does not write it off: it takes a second car, or one lorry.
 			T.HitMassRef = 3000.0f;
 			T.ComDrop = 110.0f; T.GripHeight = 110.0f; T.BlastScale = 2.0f;
-			T.CamBack = 1050.0f; T.CamUp = 560.0f; T.CamAhead = 700.0f; T.CamLookZ = 190.0f;
+			// High enough to see the road over the roof: the lane ahead must not hide behind the vehicle.
+			T.CamBack = 1100.0f; T.CamUp = 1060.0f; T.CamAhead = 1080.0f; T.CamLookZ = 130.0f;
 			R.Add(V);
 		}
 		{
@@ -61,7 +62,7 @@ namespace
 			T.TopSpeed = 4700.0f; T.BoostTopSpeed = 5900.0f; T.EngineAccel = 950.0f; T.BoostAccel = 1700.0f;
 			T.MaxCornering = 2300.0f; T.YawGain = 8.0f; T.SteerRate = 14.0f; T.DamageScale = 0.8f; T.HitMassRef = 1250.0f;
 			T.ComDrop = 40.0f; T.GripHeight = 55.0f;
-			T.CamBack = 740.0f; T.CamUp = 320.0f; T.CamAhead = 430.0f; T.CamLookZ = 125.0f;
+			T.CamBack = 760.0f; T.CamUp = 410.0f; T.CamAhead = 500.0f; T.CamLookZ = 115.0f;
 			R.Add(V);
 		}
 		{
@@ -70,7 +71,8 @@ namespace
 			T.TopSpeed = 4400.0f; T.BoostTopSpeed = 5300.0f; T.EngineAccel = 640.0f; T.BoostAccel = 1100.0f;
 			T.MaxCornering = 1700.0f; T.YawGain = 6.5f; T.SteerRate = 10.0f; T.DamageScale = 0.55f; T.HitMassRef = 2400.0f;
 			T.ComDrop = 85.0f; T.GripHeight = 90.0f; T.BlastScale = 1.5f;
-			T.CamBack = 920.0f; T.CamUp = 450.0f; T.CamAhead = 600.0f; T.CamLookZ = 160.0f;
+			// High enough to see the road over the box: the lane ahead must not hide behind the vehicle.
+			T.CamBack = 960.0f; T.CamUp = 900.0f; T.CamAhead = 1000.0f; T.CamLookZ = 100.0f;
 			R.Add(V);
 		}
 		{
@@ -80,7 +82,7 @@ namespace
 			T.BoostSeconds = 5.0f; T.BoostRefill = 0.08f;
 			T.MaxCornering = 2100.0f; T.YawGain = 7.5f; T.SteerRate = 13.0f; T.DamageScale = 0.8f; T.HitMassRef = 1250.0f;
 			T.ComDrop = 50.0f; T.GripHeight = 65.0f;
-			T.CamBack = 780.0f; T.CamUp = 340.0f; T.CamAhead = 440.0f; T.CamLookZ = 135.0f;
+			T.CamBack = 800.0f; T.CamUp = 470.0f; T.CamAhead = 540.0f; T.CamLookZ = 120.0f;
 			R.Add(V);
 		}
 		{
@@ -102,7 +104,8 @@ namespace
 			T.TopSpeed = 4700.0f; T.BoostTopSpeed = 5700.0f; T.EngineAccel = 560.0f; T.BoostAccel = 1000.0f;
 			T.MaxCornering = 1500.0f; T.YawGain = 6.0f; T.SteerRate = 9.0f; T.DamageScale = 0.5f; T.HitMassRef = 3000.0f;
 			T.ComDrop = 100.0f; T.GripHeight = 100.0f; T.BlastScale = 1.6f;
-			T.CamBack = 1150.0f; T.CamUp = 560.0f; T.CamAhead = 760.0f; T.CamLookZ = 190.0f;
+			// High enough to see the road over the roof: the lane ahead must not hide behind the vehicle.
+			T.CamBack = 1180.0f; T.CamUp = 940.0f; T.CamAhead = 1050.0f; T.CamLookZ = 120.0f;
 			R.Add(V);
 		}
 		return R;

@@ -8,6 +8,7 @@
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledScoring.h"
 #include "Game/TotalledScoreFlow.h"
+#include "Game/TotalledGameMenuHud.h"
 #include "TotalledGameMode.generated.h"
 
 class ATotalledEnvironment;
@@ -115,6 +116,16 @@ private:
 	void PrimeScoreKeys();
 	bool RepeatStep(FScoreFlow::FRepeat& State, int32 Dir, float Dt);
 	void ScoreSound(const TCHAR* Name);
+
+	// Game menu overlay on the main menu (Game/TotalledGameMode_GameMenu.cpp)
+	/** Opens, drives and closes the overlay. Returns true while it owns the input (or did this frame). */
+	bool TickGameMenu(float Dt);
+	void ExitToDesktop();
+	/** -TotalledGameMenuTest: runs after the rest of the frame in every phase. */
+	void TickGameMenuTestSteps();
+	void BuildGameMenuTest();
+	void GameMenuTestCheck(const FString& Name, bool bOk);
+	FGameMenuFlow GameMenuFlow;
 
 	// Vehicle choice (see TotalledGarage.h)
 	/** Fill the menu picker from the roster and the saved unlocks. */

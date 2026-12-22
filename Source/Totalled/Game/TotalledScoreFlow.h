@@ -66,6 +66,8 @@ struct FScoreFlow
 	int32 BrowseLevel = 0;
 	bool bShowFlagApplied = false;
 	bool bBrowseStickLatched = false;
+	/** The game menu asked for the tables: the next menu tick opens them. */
+	bool bRequestBrowse = false;
 
 	// -TotalledScoreInject=<keys|pad|menu>: simulated key presses, to test the real input path.
 	FString InjectScript;

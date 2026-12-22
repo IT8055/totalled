@@ -4,6 +4,7 @@
 #include "Game/TotalledBonusHud.h"
 #include "Game/TotalledGarageHud.h"
 #include "Game/TotalledOptionsHud.h"
+#include "Game/TotalledGameMenuHud.h"
 #include "Game/TotalledHighScoreHud.h"
 
 /** Where the game is in one attempt. */
@@ -169,6 +170,9 @@ struct FTotalledHudState
 
 	/** High score tables and the initials entry. Written by the game mode. */
 	FHudHighScores HighScores;
+
+	/** The GAME MENU overlay on the main menu. Written by the game mode. */
+	FHudGameMenu GameMenu;
 
 	// Menu
 	TArray<FHudMenuLevel> MenuLevels;

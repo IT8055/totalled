@@ -547,9 +547,13 @@ bool ATotalledGameMode::TickScoresMenu(float Dt)
 		// X on a pad, H on a keyboard.
 		const bool bPadX = ScorePressed(EKeys::Gamepad_FaceButton_Left);
 		const bool bKeyH = ScorePressed(EKeys::H);
-		if (bPadX || bKeyH)
+		if (bPadX || bKeyH || F.bRequestBrowse)
 		{
-			Hud->bGamepad = bPadX;
+			if (!F.bRequestBrowse)
+			{
+				Hud->bGamepad = bPadX;
+			}
+			F.bRequestBrowse = false;
 			Open();
 			return true;
 		}

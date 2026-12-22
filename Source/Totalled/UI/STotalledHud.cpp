@@ -538,6 +538,10 @@ namespace
 
 #include "UI/STotalledHud_Scores.inl"
 
+	// ---------------------------------------------------------------- Game menu overlay
+
+#include "UI/STotalledHud_GameMenu.inl"
+
 	// ---------------------------------------------------------------- Menu
 
 	void DrawMenu(FPainter& P, const FTotalledHudState& St)
@@ -706,6 +710,7 @@ namespace
 			Items.Add({TEXT("LB / RB"), TEXT("VEHICLE")});
 			Items.Add({TEXT("X"), TEXT("HIGH SCORES")});
 			Items.Add({TEXT("Y"), TEXT("OPTIONS")});
+			Items.Add({TEXT("B"), TEXT("EXIT GAME")});
 		}
 		else
 		{
@@ -714,11 +719,11 @@ namespace
 			Items.Add({TEXT("W / S"), TEXT("VEHICLE")});
 			Items.Add({TEXT("H"), TEXT("HIGH SCORES")});
 			Items.Add({TEXT("O"), TEXT("OPTIONS")});
-			Items.Add({TEXT("ESC"), TEXT("QUIT")});
+			Items.Add({TEXT("ESC"), TEXT("EXIT GAME")});
 		}
 		const float PromptPulse = 1.0f + 0.03f * FMath::Sin(static_cast<float>(P.Now) * 5.0f);
 		FGroupScope Scope(P, FVector2f(P.W * 0.5f, 990.0f), PromptPulse);
-		P.Prompts(FVector2f(P.W * 0.5f, 990.0f), Items, St.HighScores.Active() ? 0.0f : Sat(T * 2.0f - 0.8f));
+		P.Prompts(FVector2f(P.W * 0.5f, 990.0f), Items, St.HighScores.Active() || St.GameMenu.bOpen ? 0.0f : Sat(T * 2.0f - 0.8f));
 	}
 
 	// ---------------------------------------------------------------- Intro
@@ -1350,6 +1355,12 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 		// A gap in the layers, so the last text drawn under this screen cannot show through its wash.
 		P.Layer += 16;
 		DrawHighScores(P, St);
+	}
+
+	if (St.GameMenu.bOpen)
+	{
+		P.Layer += 16;
+		DrawGameMenu(P, St);
 	}
 
 	P.Layer = PaintReplay(AllottedGeometry, OutDrawElements, P.Layer);

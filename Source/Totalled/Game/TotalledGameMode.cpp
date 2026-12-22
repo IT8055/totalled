@@ -665,11 +665,19 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 	TickShowcase(RealDt);
 	UpdateHud(RealDt);
 	TickAutoShots(RealDt);
+	TickGameMenuTestSteps();
 }
 
 void ATotalledGameMode::TickMenu(float Dt)
 {
-	if (Hud->Options.bOpen)
+	if (TickGameMenu(Dt))
+	{
+		// The game menu owns the input: the menu underneath must not start, quit or move, and the tables must not open under it.
+		PrimeScoreKeys();
+		In.bConfirm = In.bBack = In.bLeft = In.bRight = In.bVehPrev = In.bVehNext = In.bNext = false;
+		TestMenuConfirmAt = -1.0f;
+	}
+	else if (Hud->Options.bOpen)
 	{
 		// The options screen owns the input: a button pressed there (X while rebinding, say) must not open the high scores under it.
 		PrimeScoreKeys();
@@ -726,11 +734,7 @@ void ATotalledGameMode::TickMenu(float Dt)
 		StartAttempt();
 		return;
 	}
-	if (In.bBack)
-	{
-		FPlatformMisc::RequestExit(false);
-		return;
-	}
+	// B and ESC open the game menu (TickGameMenu) instead of quitting.
 	// The street behind the menu is the live level; loop it before its script runs dry.
 	if (Level->GetLevelTime() > 40.0f)
 	{
