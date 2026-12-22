@@ -1,0 +1,24 @@
+{
+  "name": "dock_port_office",
+  "category": "building",
+  "size_vox": [
+    52,
+    92,
+    64
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "brick",
+    "2": "interior",
+    "3": "concrete",
+    "4": "interior",
+    "5": "stone",
+    "6": "glass",
+    "7": "paint",
+    "8": "paint",
+    "9": "paint"
+  },
+  "mass_kg": 0,
+  "value": 1400000,
+  "notes": "Three storey brick port office, entrance on +X."
+}

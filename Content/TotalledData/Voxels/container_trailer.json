@@ -1,0 +1,166 @@
+{
+  "name": "container_trailer",
+  "category": "trailer",
+  "size_vox": [
+    91,
+    17,
+    25
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "5": "plastic",
+    "9": "metal",
+    "10": "chrome",
+    "12": "light_tail",
+    "13": "light_amber",
+    "15": "plastic",
+    "26": "metal",
+    "27": "paint",
+    "28": "cargo",
+    "29": "cargo",
+    "30": "cargo"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.55
+  },
+  "default_tint": [
+    36,
+    96,
+    150
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        9.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        9.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        9.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        9.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        18.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        18.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        18.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        18.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        27.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        27.5,
+        16.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        27.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        27.5,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": false
+    }
+  ],
+  "mass_kg": 22000,
+  "value": 95000,
+  "hitch_vox": [
+    84.0,
+    8.5,
+    6.0
+  ],
+  "notes": "Skeletal semi-trailer carrying a 40 ft container (tint index). Kingpin at hitch_vox."
+}

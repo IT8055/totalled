@@ -1,0 +1,167 @@
+{
+  "name": "freight_loco",
+  "category": "train",
+  "size_vox": [
+    128,
+    18,
+    27
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "4": "glass",
+    "9": "metal",
+    "10": "chrome",
+    "11": "light_head",
+    "12": "light_tail",
+    "16": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "21": "plastic",
+    "25": "fuel",
+    "26": "metal",
+    "27": "metal",
+    "28": "metal",
+    "29": "paint",
+    "30": "paint",
+    "31": "metal",
+    "32": "paint"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.55
+  },
+  "default_tint": [
+    18,
+    112,
+    104
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        13.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        13.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        21.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        21.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        29.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        29.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        98.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        98.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        106.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        106.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        114.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        114.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    }
+  ],
+  "mass_kg": 60000,
+  "value": 900000,
+  "notes": "Diesel freight locomotive, 19.2 m. Cabs both ends, buffers at x=0 and x=L-1. Fuel tank between the bogies (enclosed). Body uses the tint index (jackpot gold works)."
+}

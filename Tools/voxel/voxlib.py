@@ -12,7 +12,7 @@ import numpy as np
 
 KINDS = {"paint", "metal", "chrome", "glass", "rubber", "plastic", "light_head", "light_tail",
          "light_amber", "light_sign", "interior", "cargo", "fuel", "wood", "cloth"}
-CATEGORIES = {"car", "taxi", "van", "bus", "truck", "trailer", "bike", "wheel"}
+CATEGORIES = {"car", "taxi", "van", "bus", "truck", "trailer", "bike", "wheel", "train"}
 
 OUT_DIR = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
                                         "Content", "TotalledData", "Voxels"))

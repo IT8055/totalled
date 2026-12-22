@@ -1,0 +1,30 @@
+{
+  "name": "dock_stack_a",
+  "category": "building",
+  "size_vox": [
+    48,
+    81,
+    34
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "metal",
+    "4": "metal",
+    "5": "paint",
+    "6": "paint",
+    "7": "paint",
+    "8": "paint",
+    "9": "paint",
+    "10": "paint",
+    "11": "paint",
+    "12": "paint",
+    "13": "paint",
+    "14": "paint",
+    "15": "paint"
+  },
+  "mass_kg": 0,
+  "value": 260000,
+  "notes": "Container stack, three 40 ft rows two high, long side along Y."
+}

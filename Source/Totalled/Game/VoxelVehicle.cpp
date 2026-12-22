@@ -41,6 +41,12 @@ namespace
 		{
 			return { 140.0f, 260.0f, 420.0f, 2100.0f, 2100.0f, 5200.0f, 1500, 26 };
 		}
+		if (Cat == TEXT("train"))
+		{
+			// A loaded train cannot stop for whatever is on the crossing: it barely slows, and a tank wagon goes up like a tanker.
+			const bool bTank = ModelName.ToString().Contains(TEXT("tank"));
+			return { 60.0f, 110.0f, 130.0f, bTank ? 2100.0f : 1100.0f, bTank ? 2100.0f : 1300.0f, 6000.0f, 1600, 30 };
+		}
 		if (Cat == TEXT("bus"))
 		{
 			return { 170.0f, 280.0f, 470.0f, 950.0f, 1150.0f, 5000.0f, 1400, 26 };
@@ -614,7 +620,7 @@ void AVoxelVehicle::TickRail(float Dt)
 			const FVector Loc = Body->GetComponentLocation();
 			const FString Cat = Category.ToString();
 			const FName Horn = Cat == TEXT("bus") ? FName(TEXT("horn_bus"))
-				: (Cat == TEXT("truck") ? FName(TEXT("horn_truck")) : FName((TrafficIndex & 1) ? TEXT("horn_car_a") : TEXT("horn_car_b")));
+				: ((Cat == TEXT("truck") || Cat == TEXT("train")) ? FName(TEXT("horn_truck")) : FName((TrafficIndex & 1) ? TEXT("horn_car_a") : TEXT("horn_car_b")));
 			Audio->PlayAt(Horn, Loc, 0.8f, 1.0f);
 			SkidAudio = Audio->StartLoopAttached(TEXT("skid_loop"), Body, 0.6f, 1.0f);
 		}
@@ -1014,8 +1020,10 @@ void AVoxelVehicle::HandleBodyImpact(UVoxelBodyComponent* InBody, AActor* Other,
 		}
 		const AVoxelVehicle* OtherVehicle = Cast<AVoxelVehicle>(Other);
 		const bool bOtherRail = OtherVehicle && OtherVehicle->GetMode() == EVehicleMode::Rail;
-		// A nudge in a queue is ignored; a real knock takes the vehicle off its lane for good.
-		if (DeltaV > (bOtherRail ? 130.0f : 45.0f))
+		// A nudge in a queue is ignored; a real knock takes the vehicle off its lane for good. A train is so heavy that a
+		// car at full speed barely changes its speed, so any solid hit from off the rails derails it.
+		const float KnockDv = bOtherRail ? 130.0f : (Category == TEXT("train") ? 12.0f : 45.0f);
+		if (DeltaV > KnockDv)
 		{
 			if (DebugCauses())
 			{

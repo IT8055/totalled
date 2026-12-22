@@ -1,0 +1,121 @@
+{
+  "name": "container_wagon",
+  "category": "train",
+  "size_vox": [
+    100,
+    18,
+    26
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "paint",
+    "10": "chrome",
+    "26": "metal",
+    "27": "metal",
+    "28": "metal",
+    "29": "paint",
+    "30": "paint",
+    "32": "paint",
+    "34": "cargo",
+    "35": "cargo",
+    "36": "cargo",
+    "37": "cargo"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.72,
+    "3": 0.55
+  },
+  "default_tint": [
+    150,
+    44,
+    36
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        10.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        10.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        18.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        18.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        81.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        81.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        89.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        89.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    }
+  ],
+  "mass_kg": 30000,
+  "value": 140000,
+  "notes": "Container flat wagon, 15 m, one 40 ft container (tint index) with cargo inside."
+}

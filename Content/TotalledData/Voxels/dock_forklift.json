@@ -1,0 +1,74 @@
+{
+  "name": "dock_forklift",
+  "category": "van",
+  "size_vox": [
+    22,
+    10,
+    17
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "11": "light_head",
+    "12": "light_tail",
+    "13": "light_amber",
+    "16": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "26": "metal",
+    "27": "metal"
+  },
+  "tint": {
+    "1": 1.0
+  },
+  "default_tint": [
+    236,
+    110,
+    24
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        13.5,
+        1.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        13.5,
+        9.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        3.5,
+        1.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        3.5,
+        9.0,
+        1.0
+      ],
+      "model": "wheel_car",
+      "steer": true,
+      "drive": false
+    }
+  ],
+  "mass_kg": 3800,
+  "value": 32000,
+  "notes": "Counterbalance forklift with overhead guard and forks at the front."
+}

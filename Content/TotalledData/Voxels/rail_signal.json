@@ -1,0 +1,21 @@
+{
+  "name": "rail_signal",
+  "category": "prop",
+  "size_vox": [
+    4,
+    6,
+    34
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "metal",
+    "3": "plastic",
+    "4": "light_tail",
+    "5": "metal",
+    "6": "paint"
+  },
+  "mass_kg": 80,
+  "value": 2500,
+  "notes": "Railway colour light signal at danger, lamps toward +X"
+}

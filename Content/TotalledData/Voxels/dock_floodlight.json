@@ -1,0 +1,21 @@
+{
+  "name": "dock_floodlight",
+  "category": "prop",
+  "size_vox": [
+    9,
+    10,
+    110
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "metal",
+    "3": "metal",
+    "4": "light_head",
+    "5": "metal",
+    "6": "light_tail"
+  },
+  "mass_kg": 900,
+  "value": 9000,
+  "notes": "16 m dock floodlight mast, lamps toward +X"
+}

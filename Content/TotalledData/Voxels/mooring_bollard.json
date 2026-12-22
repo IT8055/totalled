@@ -1,0 +1,17 @@
+{
+  "name": "mooring_bollard",
+  "category": "prop",
+  "size_vox": [
+    6,
+    6,
+    6
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "metal"
+  },
+  "mass_kg": 600,
+  "value": 300,
+  "notes": "Cast iron mooring bollard"
+}

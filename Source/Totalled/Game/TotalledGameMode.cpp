@@ -207,6 +207,25 @@ void ATotalledGameMode::StartPlay()
 		LevelIds.Add(Id);
 		MenuInfo.Add(Info);
 	}
+	// -TotalledLevel=<id> can also start a level file that is not on the menu yet, so a new level can be tried out.
+	if (!StartLevel.IsEmpty() && !LevelIds.Contains(StartLevel))
+	{
+		FString Error;
+		if (TSharedPtr<FLevelDef> Def = FLevelDef::Load(StartLevel, Error))
+		{
+			FHudMenuLevel Info;
+			Info.Name = Def->Name;
+			Info.Subtitle = Def->Subtitle;
+			Info.Best = GI ? GI->GetBestScore(StartLevel) : 0;
+			Info.BestMedal = MedalFor(*Def, Info.Best);
+			Info.Bronze = Def->Bronze;
+			Info.Silver = Def->Silver;
+			Info.Gold = Def->Gold;
+			Info.Platinum = Def->Platinum;
+			LevelIds.Add(StartLevel);
+			MenuInfo.Add(Info);
+		}
+	}
 	if (LevelIds.Num() == 0)
 	{
 		UE_LOG(LogTotalled, Error, TEXT("No levels found in %s"), *(UVoxelLibrary::GetDataDir() / TEXT("Levels")));

@@ -1,0 +1,21 @@
+{
+  "name": "crossing_barrier",
+  "category": "prop",
+  "size_vox": [
+    5,
+    50,
+    11
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "paint",
+    "3": "paint",
+    "4": "metal",
+    "5": "light_tail",
+    "6": "rubber"
+  },
+  "mass_kg": 160,
+  "value": 2400,
+  "notes": "Lowered level crossing half barrier, pedestal at -Y, 7.5 m boom toward +Y, face +X"
+}

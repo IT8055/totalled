@@ -1,0 +1,19 @@
+{
+  "name": "wheel_rail",
+  "category": "wheel",
+  "size_vox": [
+    7,
+    2,
+    7
+  ],
+  "ground_z_vox": 0.0,
+  "materials": {
+    "1": "metal",
+    "2": "chrome",
+    "3": "metal"
+  },
+  "wheels": [],
+  "mass_kg": 60,
+  "value": 400,
+  "notes": "Steel rail wheel, axle along Y, symmetric. Same size as wheel_truck."
+}

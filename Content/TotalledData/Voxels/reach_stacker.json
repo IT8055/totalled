@@ -1,0 +1,95 @@
+{
+  "name": "reach_stacker",
+  "category": "truck",
+  "size_vox": [
+    66,
+    26,
+    32
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "4": "glass",
+    "5": "plastic",
+    "12": "light_tail",
+    "13": "light_amber",
+    "16": "interior",
+    "18": "interior",
+    "19": "plastic",
+    "26": "metal",
+    "27": "metal"
+  },
+  "tint": {
+    "1": 1.0
+  },
+  "default_tint": [
+    246,
+    190,
+    24
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        54.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        54.5,
+        3.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        54.5,
+        23.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        54.5,
+        25.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": false,
+      "drive": true
+    },
+    {
+      "pos_vox": [
+        12.5,
+        1.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        12.5,
+        25.0,
+        2.5
+      ],
+      "model": "wheel_truck",
+      "steer": true,
+      "drive": false
+    }
+  ],
+  "mass_kg": 45000,
+  "value": 420000,
+  "notes": "Container reach stacker: counterweight at the rear, boom with spreader over the front."
+}

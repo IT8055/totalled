@@ -1,0 +1,115 @@
+{
+  "name": "tank_wagon",
+  "category": "train",
+  "size_vox": [
+    92,
+    18,
+    26
+  ],
+  "ground_z_vox": -1.0,
+  "materials": {
+    "1": "paint",
+    "10": "chrome",
+    "25": "fuel",
+    "26": "metal",
+    "27": "metal",
+    "28": "metal",
+    "29": "paint",
+    "30": "paint",
+    "32": "paint",
+    "34": "paint"
+  },
+  "tint": {
+    "1": 1.0
+  },
+  "default_tint": [
+    52,
+    54,
+    60
+  ],
+  "wheels": [
+    {
+      "pos_vox": [
+        9.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        9.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        17.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        17.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        74.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        74.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        82.0,
+        4.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    },
+    {
+      "pos_vox": [
+        82.0,
+        14.0,
+        2.5
+      ],
+      "model": "wheel_rail",
+      "steer": false,
+      "drive": false
+    }
+  ],
+  "mass_kg": 42000,
+  "value": 260000,
+  "notes": "Fuel tank wagon, 13.8 m. Barrel shell uses the tint index; fuel enclosed. Burns and blows up."
+}

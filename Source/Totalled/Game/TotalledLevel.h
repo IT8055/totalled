@@ -95,6 +95,8 @@ private:
 
 	AVoxelVehicle* SpawnVehicle(FName Model, const FColor* Tint, const FVector& Pos, float Yaw);
 	bool SpawnTraffic(const FLevelTrafficSpawn& Spawn, bool bCheckClear);
+	/** A train ("freight_loco+container_wagon+..."): its units coupled end to end on one lane. TotalledLevel_Train.cpp. */
+	bool SpawnTrain(const FLevelTrafficSpawn& Spawn, const TSharedPtr<FRailPath>& Lane, bool bCheckClear);
 	AVoxelStructure* SpawnStructure(const FPlaced& P);
 	AVoxelProp* SpawnProp(const FPlaced& P);
 	void SpawnDynamic();

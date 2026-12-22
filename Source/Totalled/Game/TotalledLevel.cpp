@@ -15,7 +15,7 @@ namespace
 	int32 TierForVehicle(FName Category)
 	{
 		const FString Cat = Category.ToString();
-		if (Cat == TEXT("bus") || Cat == TEXT("truck") || Cat == TEXT("trailer"))
+		if (Cat == TEXT("bus") || Cat == TEXT("truck") || Cat == TEXT("trailer") || Cat == TEXT("train"))
 		{
 			return 2;
 		}
@@ -199,11 +199,16 @@ bool ATotalledLevel::SpawnTraffic(const FLevelTrafficSpawn& Spawn, bool bCheckCl
 	FString TrailerName;
 	CabName.Split(TEXT("+"), &CabName, &TrailerName);
 	TSharedPtr<const FVoxelModel> CabModel = Lib->FindModel(FName(*CabName));
-	TSharedPtr<const FVoxelModel> TrailerModel = TrailerName.IsEmpty() ? nullptr : Lib->FindModel(FName(*TrailerName));
+	const bool bTrain = CabModel.IsValid() && CabModel->Category == TEXT("train");
+	TSharedPtr<const FVoxelModel> TrailerModel = (TrailerName.IsEmpty() || bTrain) ? nullptr : Lib->FindModel(FName(*TrailerName));
 	if (!CabModel.IsValid())
 	{
 		UE_LOG(LogTotalled, Warning, TEXT("Missing vehicle model %s"), *CabName);
 		return true;
+	}
+	if (bTrain)
+	{
+		return SpawnTrain(Spawn, Lane, bCheckClear);
 	}
 
 	const float CabHalf = CabModel->Grid.Dim.X * Vox::Size * 0.5f;

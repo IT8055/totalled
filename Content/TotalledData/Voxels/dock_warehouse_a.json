@@ -1,0 +1,26 @@
+{
+  "name": "dock_warehouse_a",
+  "category": "building",
+  "size_vox": [
+    82,
+    160,
+    68
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "3": "metal",
+    "4": "concrete",
+    "5": "paint",
+    "6": "metal",
+    "7": "metal",
+    "8": "paint",
+    "9": "paint",
+    "10": "glass",
+    "11": "paint",
+    "12": "paint"
+  },
+  "mass_kg": 0,
+  "value": 900000,
+  "notes": "Clad dock warehouse with roller doors on +X and a fascia sign."
+}

@@ -1,0 +1,21 @@
+{
+  "name": "dock_crane",
+  "category": "building",
+  "size_vox": [
+    250,
+    100,
+    231
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "metal",
+    "2": "metal",
+    "3": "metal",
+    "4": "metal",
+    "5": "paint",
+    "6": "glass"
+  },
+  "mass_kg": 0,
+  "value": 3500000,
+  "notes": "Quay crane, legs at x 70-74 and 140-144, boom along +X at 22 m."
+}

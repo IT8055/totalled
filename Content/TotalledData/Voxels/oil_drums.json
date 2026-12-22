@@ -1,0 +1,22 @@
+{
+  "name": "oil_drums",
+  "category": "prop",
+  "size_vox": [
+    12,
+    8,
+    9
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "wood",
+    "2": "wood",
+    "3": "paint",
+    "4": "fuel",
+    "5": "metal",
+    "6": "paint",
+    "7": "paint"
+  },
+  "mass_kg": 1300,
+  "value": 900,
+  "notes": "Pallet of six 200 litre oil drums, fuel sealed inside"
+}

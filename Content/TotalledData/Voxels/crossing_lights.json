@@ -1,0 +1,22 @@
+{
+  "name": "crossing_lights",
+  "category": "prop",
+  "size_vox": [
+    3,
+    13,
+    33
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "plastic",
+    "3": "paint",
+    "4": "light_tail",
+    "5": "metal",
+    "6": "paint",
+    "7": "paint"
+  },
+  "mass_kg": 70,
+  "value": 2200,
+  "notes": "Level crossing lights and warning cross on a post, face +X"
+}

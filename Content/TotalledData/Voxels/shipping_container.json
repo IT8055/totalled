@@ -1,0 +1,29 @@
+{
+  "name": "shipping_container",
+  "category": "prop",
+  "size_vox": [
+    40,
+    16,
+    17
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "paint",
+    "2": "paint",
+    "3": "metal",
+    "4": "metal",
+    "5": "paint"
+  },
+  "tint": {
+    "1": 1.0,
+    "2": 0.75
+  },
+  "default_tint": [
+    36,
+    96,
+    150
+  ],
+  "mass_kg": 2300,
+  "value": 6000,
+  "notes": "Loose 6 m shipping container, doors at -X, tint = body colour"
+}

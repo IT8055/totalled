@@ -1,0 +1,21 @@
+{
+  "name": "dock_fuel_tank",
+  "category": "building",
+  "size_vox": [
+    62,
+    62,
+    62
+  ],
+  "ground_z_vox": 0,
+  "materials": {
+    "1": "concrete",
+    "2": "metal",
+    "3": "paint",
+    "4": "metal",
+    "5": "metal",
+    "6": "metal"
+  },
+  "mass_kg": 0,
+  "value": 600000,
+  "notes": "9 m bulk fuel tank, ladder on +X."
+}

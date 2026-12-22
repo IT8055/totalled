@@ -179,7 +179,7 @@ def finish(m, name, cat, mass, value, notes="", default_tint=None, check_fuel=Tr
         fi = m.p.by_name["fuel"]
         if not g.fuel_enclosed(fi):
             raise SystemExit(name + ": fuel not fully enclosed")
-        assert name in ("gas_bottles", "fuel_pump"), name + ": fuel only allowed in gas_bottles / fuel_pump"
+        assert name in ("gas_bottles", "fuel_pump", "oil_drums"), name + ": fuel only allowed in gas_bottles / fuel_pump / oil_drums"
     else:
         assert not any(ents[i - 1]["kind"] == "fuel" for i in used)
     materials = {str(i): ents[i - 1]["kind"] for i in used}
