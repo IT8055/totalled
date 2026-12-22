@@ -11,7 +11,6 @@
 #include "Engine/Engine.h"
 #include "Sound/AudioSettings.h"
 #include "Misc/CommandLine.h"
-#include "Misc/PackageName.h"
 #include "Misc/Parse.h"
 #include "Totalled.h"
 
@@ -34,11 +33,11 @@ USoundBase* UTotalledAudio::Find(FName Name)
 	{
 		// The chosen set first: folder B or C. What it does not hold comes from the original below.
 		const TCHAR Folder = Style == 1 ? TEXT('B') : TEXT('C');
-		const FString Package = FString::Printf(TEXT("/Game/Totalled/Audio/%c/%s"), Folder, *Base);
-		if (FPackageName::DoesPackageExist(Package))
-		{
-			Sound = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("%s.%s"), *Package, *Base), nullptr, LOAD_NoWarn | LOAD_Quiet);
-		}
+		// Simply tried, with no check first: a set leaves most world sounds out on purpose, and a load that finds
+		// nothing is the same answer in the editor and in a packaged game (checked in both). A packaged development
+		// build logs one SkipPackage line for each sound a set leaves out, which is expected.
+		const FString Path = FString::Printf(TEXT("/Game/Totalled/Audio/%c/%s.%s"), Folder, *Base, *Base);
+		Sound = LoadObject<USoundBase>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
 		UE_LOG(LogTotalled, Display, TEXT("Audio: %s %s"), *Base, Sound ? *FString::Printf(TEXT("from set %c"), Folder) : TEXT("from the original set"));
 	}
 	if (!Sound)
