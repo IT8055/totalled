@@ -275,6 +275,17 @@ bool ATotalledGround::IsRoad(const FVector2D& WorldXY) const
 	return Idx != INDEX_NONE && IsCarriageway(Types[Idx]);
 }
 
+int32 ATotalledGround::GetTypeIndexAt(const FVector2D& WorldXY) const
+{
+	const int32 Idx = CellIndex(WorldXY);
+	return Idx == INDEX_NONE ? INDEX_NONE : (int32)Types[Idx];
+}
+
+FName ATotalledGround::GetTypeName(int32 Index)
+{
+	return Index >= 0 && Index < GT_Count ? FName(GTypes[Index].Name) : NAME_None;
+}
+
 void ATotalledGround::Build(const FLevelDef& Def)
 {
 	// Power-of-two texture so it can carry mips (distant road markings would shimmer otherwise).

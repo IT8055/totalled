@@ -5,6 +5,7 @@
 #include "Game/TotalledGround.h"
 #include "Game/TotalledLevelList.h"
 #include "Game/TotalledAudio.h"
+#include "Game/TotalledBackdrop.h"
 #include "Game/TotalledRamp.h"
 #include "Game/TotalledReplay.h"
 #include "Game/TotalledSettings.h"
@@ -1884,6 +1885,10 @@ void ATotalledGameMode::TickCamera(float Dt)
 			{
 				S->UpdateFade(Blockers.Contains(S) ? 0.86f : 0.0f, Dt);
 			}
+		}
+		if (ATotalledBackdrop* Backdrop = Level->GetBackdrop())
+		{
+			Backdrop->UpdateFade(Eye, Targets, DepthDir, SubjectDepth, Subject, Dt);
 		}
 
 		// -TotalledFadeLog: say which buildings are see-through whenever the set changes.

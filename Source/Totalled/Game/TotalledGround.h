@@ -30,6 +30,10 @@ public:
 	bool IsRoad(const FVector2D& WorldXY) const;
 
 	FVector2D GetExtent() const { return Extent; }
+	/** Index of the ground type painted at a point (see GetTypeName), or INDEX_NONE off the ground. */
+	int32 GetTypeIndexAt(const FVector2D& WorldXY) const;
+	/** Name of a ground type index ("road", "pavement", ...), or NAME_None past the last. */
+	static FName GetTypeName(int32 Index);
 
 private:
 	int32 CellIndex(const FVector2D& WorldXY) const;

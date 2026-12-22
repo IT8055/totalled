@@ -1,4 +1,5 @@
 #include "Game/LevelDef.h"
+#include "Game/TotalledBackdropDef.h"
 #include "Voxel/VoxelLibrary.h"
 #include "Totalled.h"
 #include "Misc/FileHelper.h"
@@ -1090,6 +1091,12 @@ TSharedPtr<FLevelDef> FLevelDef::Load(const FString& LevelId, FString& OutError)
 		Def->Silver = (int32)GetNum(*Targets, TEXT("silver"), (float)Def->Silver);
 		Def->Gold = (int32)GetNum(*Targets, TEXT("gold"), (float)Def->Gold);
 		Def->Platinum = (int32)GetNum(*Targets, TEXT("platinum"), (float)Def->Platinum);
+	}
+
+	const FObj* BackdropObj = nullptr;
+	if (Root->TryGetObjectField(TEXT("backdrop"), BackdropObj))
+	{
+		TotalledBackdropDef::Parse(*BackdropObj, GOrigin, Def->Backdrop);
 	}
 
 	return Def;

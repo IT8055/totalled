@@ -2,6 +2,7 @@
 
 #include "CoreMinimal.h"
 #include "Game/RailPath.h"
+#include "Game/TotalledBackdropDef.h"
 
 /** A painted ground shape. Coordinates in cm. */
 struct FLevelPaint
@@ -209,6 +210,9 @@ struct FLevelDef
 	float SunIntensity = 7.0f;
 	float SkyIntensity = 1.15f;
 	FLinearColor FogColor = FLinearColor(0.42f, 0.55f, 0.72f);
+
+	/** Scenery around the route (the "backdrop" section; see TotalledBackdropDef.h). */
+	FLevelBackdrop Backdrop;
 
 	TSharedPtr<FRailPath> FindLane(FName LaneId) const
 	{

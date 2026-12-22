@@ -4894,4 +4894,41 @@
  "targets": {"bronze": 9000000, "silver": 18000000, "gold": 29000000, "platinum": 52000000},"bonuses":[{"type":"involve_within","label":"GRIDLOCK","count":20,"seconds":8,"value":100000},{"type":"wreck_vehicle","label":"TANKER TROUBLE","model":"trailer_tanker","count":1,"value":120000},{"type":"destroy_structure","label":"NOW SHOWING","model":"cinema","fraction":0.06,"value":150000},{"type":"hit_all","label":"FULL FARE","targets":["black_cab","bus_double","coach"],"value":80000},{"type":"near_misses","label":"THREAD THE NEEDLE","count":4,"value":80000},{"type":"collect_all","label":"TOKEN HOARDER","value":120000}]
 ,"boost_pads":[{"pos":[-549.69,-6.45],"yaw":-11.97,"length":14,"width":3.2},{"pos":[-312.51,-29.3],"yaw":2.53,"length":14,"width":3},{"pos":[-206.59,-9.21],"yaw":4.03,"length":14,"width":3.2}],
 "pickups":[{"type":"wreck_mult","pos":[20,-2.5,2.5]},{"type":"wreck_mult","pos":[-4,-24,2.5]}]
+,"backdrop": {
+  "seed": 11,
+  "ground_margin_m": 1,
+  "paint_over": ["pavement"],
+  "keep_out": [{"rect": [-108, -116, -22, -30]}],
+  "streets": [
+   {"from": [0, 147], "to": [0, 1300], "width_m": 13.6, "pavement_m": 4.5},
+   {"from": [0, -147], "to": [0, -1300], "width_m": 13.6, "pavement_m": 4.5},
+   {"from": [169, 0], "to": [1500, 0], "width_m": 13.6, "pavement_m": 4.5},
+   {"from": [-652, -6], "to": [-1500, -6], "width_m": 13.6, "pavement_m": 4.5},
+   {"from": [-345, 61], "to": [-345, 1300], "width_m": 6.8, "pavement_m": 3.5},
+   {"from": [-345, -137], "to": [-345, -1300], "width_m": 6.8, "pavement_m": 3.5}
+  ],
+  "zones": [
+   {"rect": [-150, -154, 175, 154], "style": "city_block", "height_m": [10, 24], "block_m": [40, 70], "lot_m": [12, 26], "street_m": 9, "palette": "city", "seed": 1},
+   {"rect": [-400, -154, -150, 154], "style": "city_block", "height_m": [8, 16], "block_m": [40, 70], "lot_m": [10, 22], "street_m": 9, "palette": "brick", "seed": 2},
+   {"rect": [-654, -154, -400, 154], "style": "terraces", "height_m": [6, 9], "palette": "brick", "seed": 3},
+   {"rect": [175, -154, 574, 154], "style": "offices", "height_m": [16, 40], "block_m": [50, 80], "lot_m": [16, 30], "street_m": 10, "palette": "city", "seed": 4},
+   {"rect": [-654, 153, 574, 420], "style": "city_block", "height_m": [12, 32], "block_m": [55, 90], "lot_m": [16, 32], "street_m": 12, "palette": "city", "seed": 5},
+   {"rect": [-654, -420, 574, -153], "style": "city_block", "height_m": [12, 32], "block_m": [55, 90], "lot_m": [16, 32], "street_m": 12, "palette": "city", "seed": 6},
+   {"rect": [-654, 420, 574, 900], "style": "offices", "height_m": [20, 50], "block_m": [70, 110], "lot_m": [26, 48], "street_m": 14, "density": 0.7, "palette": "towers", "seed": 7},
+   {"rect": [-654, -900, 574, -420], "style": "offices", "height_m": [20, 50], "block_m": [70, 110], "lot_m": [26, 48], "street_m": 14, "density": 0.7, "palette": "towers", "seed": 8},
+   {"rect": [574, -900, 1400, 900], "style": "towers", "height_m": [45, 120], "density": 0.55, "palette": "towers", "seed": 9},
+   {"rect": [-1400, -900, -654, 900], "style": "terraces", "height_m": [6, 10], "palette": "brick", "seed": 10},
+   {"rect": [-654, -1300, 1400, -900], "style": "skyline", "height_m": [20, 70], "density": 0.5, "palette": "city", "seed": 12},
+   {"rect": [-654, 900, 1400, 1300], "style": "skyline", "height_m": [20, 70], "density": 0.5, "palette": "city", "seed": 13}
+  ],
+  "pieces": [
+   {"type": "church", "pos": [-520, 250], "yaw": -90, "seed": 1},
+   {"type": "crane", "pos": [700, 320], "size_m": [0, 0, 75], "seed": 2},
+   {"type": "crane", "pos": [860, -260], "size_m": [0, 0, 90], "seed": 3},
+   {"type": "mast", "pos": [-900, 520], "size_m": [0, 0, 80]}
+  ],
+  "horizon": [
+   {"style": "skyline", "radius_m": 1700, "depth_m": 700, "height_m": [25, 110], "count": 170, "palette": "city", "seed": 1, "ground": "paving"}
+  ]
+ }
 }

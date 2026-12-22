@@ -10,6 +10,7 @@
 class ATotalledGround;
 class ATotalledBoostPads;
 class ATotalledRamp;
+class ATotalledBackdrop;
 
 /** One damaged thing, as the tally sees it. */
 struct FScoreItem
@@ -60,6 +61,8 @@ public:
 	AVoxelVehicle* GetPlayer() const { return Player; }
 	ATotalledGround* GetGround() const { return Ground; }
 	ATotalledBoostPads* GetBoostPads() const { return BoostPads; }
+	/** The scenery around the route; null if the level has none. */
+	ATotalledBackdrop* GetBackdrop() const { return Backdrop; }
 	float GetLevelTime() const { return LevelTime; }
 	int32 GetVehiclesInvolved() const { return VehiclesInvolved; }
 	int32 GetExplosions() const { return Explosions; }
@@ -113,6 +116,9 @@ private:
 
 	UPROPERTY()
 	TObjectPtr<ATotalledBoostPads> BoostPads;
+
+	UPROPERTY()
+	TObjectPtr<ATotalledBackdrop> Backdrop;
 
 	UPROPERTY()
 	TObjectPtr<AVoxelVehicle> Player;

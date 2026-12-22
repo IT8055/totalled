@@ -471,6 +471,87 @@ L["rules"] = {"run_time": 26, "pileup_time": 15, "detonate_at": 12, "sight_m": 2
 # From five unattended test_line runs in the coupe (31.2, 35.5, 36.2, 36.3 and 39.9 million, median 36.2 million).
 L["targets"] = {"bronze": 11000000, "silver": 22000000, "gold": 36000000, "platinum": 58000000}
 
+# ------------------------------------------------------------------------------------------------ backdrop
+# Scenery around the level (see Source/Totalled/Game/TotalledBackdropDef.h): the rest of the port, the dock basin with
+# quay cranes and ships, a tank farm, the town of Brackmouth to the south and fields and hills beyond. Plain blocks,
+# generated in the game and kept clear of the roads, the railway, the yards' own furniture and every scripted path.
+FAR = 1700.0
+L["backdrop"] = {
+    "seed": 41,
+    # The crossing, the railway curves and the yards around them stay as they are.
+    "keep_out": [{"rect": [CX - 140.0, -153.0, QX + 75.0, 153.0]}],
+    "streets": [
+        {"from": [-ROAD_END, 0], "to": [-FAR, 0], "width_m": 14, "pavement_m": 3},
+        {"from": [ROAD_END, 0], "to": [FAR, 0], "width_m": 14, "pavement_m": 3},
+        {"from": [QX, -150], "to": [QX, -1300], "width_m": 7.2, "pavement_m": 2.2},
+        {"from": [-900, -14], "to": [-900, -1300], "width_m": 8, "pavement_m": 2},
+        {"from": [900, -14], "to": [900, -1300], "width_m": 8, "pavement_m": 2},
+        {"from": [-FAR, -820], "to": [FAR, -820], "width_m": 9, "pavement_m": 3},
+        {"from": [-FAR, 372], "to": [FAR, 372], "width_m": 9, "pavement_m": 2},
+    ],
+    "ground": [
+        # The dock basin, and the far quay with its apron.
+        {"rect": [-FAR, 124, FAR, 330], "type": "water"},
+        {"rect": [-FAR, 118, -614, 124], "type": "concrete"},
+        {"rect": [614, 118, FAR, 124], "type": "concrete"},
+        {"rect": [-FAR, 330, FAR, 362], "type": "concrete"},
+    ],
+    "zones": [
+        # Inside the level: more of the yards on its bare hardstanding.
+        {"rect": [-614, 52, CX - 140, 121], "style": "containers", "ground": "none", "seed": 1},
+        {"rect": [-614, -88, CX - 140, -30], "style": "containers", "ground": "none", "height_m": [5, 8], "seed": 2},
+        {"rect": [QX + 75, 26, 614, 104], "style": "containers", "ground": "none", "seed": 3},
+        {"rect": [QX + 75, -420, 614, -30], "style": "tanks", "ground": "none", "density": 0.6, "seed": 4},
+        # South of the railway, inside and beyond the level.
+        {"rect": [-FAR, -420, CX - 140, -103], "style": "containers", "ground": "none", "density": 0.85, "seed": 5},
+        # Along Dock Road beyond both ends.
+        {"rect": [-FAR, 14, -620, 116], "style": "containers", "ground": "none", "seed": 6},
+        {"rect": [620, 14, FAR, 116], "style": "containers", "ground": "none", "seed": 7},
+        {"rect": [-FAR, -95, -620, -14], "style": "industrial", "ground": "none", "palette": "docks", "seed": 8},
+        {"rect": [620, -800, FAR, -14], "style": "terraces", "palette": "brick", "density": 0.85, "seed": 9},
+        # Warehouses behind the yards, the container terminal across the basin and the sheds behind it.
+        {"rect": [-FAR, -800, 614, -440], "style": "sheds", "palette": "docks", "density": 0.85, "seed": 10},
+        {"rect": [-FAR, 382, FAR, 640], "style": "containers", "ground": "concrete", "density": 0.85, "seed": 11},
+        {"rect": [-FAR, 660, FAR, 900], "style": "sheds", "palette": "docks", "density": 0.8, "seed": 12},
+        # The town of Brackmouth to the south.
+        {"rect": [-FAR, -1300, FAR, -830], "style": "terraces", "palette": "brick", "density": 0.85, "seed": 13},
+        # Fields out to the hills.
+        {"rect": [-2600, -2400, 2600, -1320], "style": "fields", "density": 0.5, "seed": 14},
+        {"rect": [-2600, 920, 2600, 2100], "style": "fields", "density": 0.5, "seed": 15},
+        {"rect": [-2600, -1320, -1720, 920], "style": "fields", "density": 0.5, "seed": 16},
+        {"rect": [1720, -1320, 2600, 920], "style": "fields", "density": 0.5, "seed": 17},
+    ],
+    "pieces": [
+        # Quay cranes on the level's own quay (beyond the crossing) and along the far quay, booms over the water.
+        {"type": "quay_crane", "pos": [300, 110], "yaw": 0, "seed": 1},
+        {"type": "quay_crane", "pos": [470, 110], "yaw": 0, "seed": 2},
+        {"type": "quay_crane", "pos": [-820, 110], "yaw": 0, "seed": 3},
+        {"type": "quay_crane", "pos": [-1120, 110], "yaw": 0, "seed": 4},
+    ] + [{"type": "quay_crane", "pos": [x, 346], "yaw": 180, "seed": 10 + k}
+         for k, x in enumerate((-1250, -900, -560, -200, 160, 520, 880, 1240))] + [
+        # Ships alongside the far quay, one at the level's quay and one coming in.
+        {"type": "ship", "pos": [-1050, 311], "yaw": 0, "size_m": [200], "color": [40, 50, 70], "seed": 1},
+        {"type": "ship", "pos": [-380, 309], "yaw": 180, "size_m": [240], "color": [170, 40, 40], "seed": 2},
+        {"type": "ship", "pos": [360, 311], "yaw": 0, "size_m": [210], "color": [30, 80, 60], "seed": 3},
+        {"type": "ship", "pos": [1000, 313], "yaw": 180, "size_m": [170], "seed": 4},
+        {"type": "ship", "pos": [-210, 141], "yaw": 0, "size_m": [150], "color": [40, 50, 70], "seed": 5},
+        {"type": "ship", "pos": [140, 215], "yaw": 172, "size_m": [90], "seed": 6},
+        # A grain terminal on the far quay, a chimney and a mast in the town, the church spire.
+        {"type": "silos", "pos": [-1450, 420], "yaw": 0, "size_m": [70, 17, 38], "seed": 1},
+        {"type": "chimney", "pos": [1350, -560], "size_m": [0, 0, 65], "seed": 2},
+        {"type": "church", "pos": [-260, -1050], "yaw": 90, "palette": "stone", "size_m": [36, 13, 46], "seed": 3},
+        {"type": "mast", "pos": [1500, -1200], "size_m": [0, 0, 80], "seed": 4},
+    ],
+    "horizon": [
+        {"style": "town", "radius_m": 2350, "depth_m": 450, "arc": [195, 345], "height_m": [8, 14], "count": 110,
+         "palette": "brick", "seed": 1},
+        {"style": "skyline", "radius_m": 2500, "depth_m": 300, "arc": [60, 120], "height_m": [20, 45], "count": 30,
+         "palette": "industrial", "seed": 2},
+        {"style": "hills", "radius_m": 2900, "depth_m": 800, "arc": [0, 360], "height_m": [60, 170], "count": 40,
+         "seed": 3},
+    ],
+}
+
 if __name__ == "__main__":
     with open(OUT, "w", newline="\n") as f:
         json.dump(L, f, separators=(",", ":"))

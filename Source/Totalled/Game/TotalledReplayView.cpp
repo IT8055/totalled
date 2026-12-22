@@ -3,6 +3,7 @@
 #include "Game/TotalledGameMode.h"
 #include "Game/TotalledLevel.h"
 #include "Game/TotalledGround.h"
+#include "Game/TotalledBackdrop.h"
 #include "Game/TotalledAudio.h"
 #include "Game/TotalledSettings.h"
 #include "Game/LevelActors.h"
@@ -44,7 +45,8 @@ namespace ReplayView
 				return true;
 			}
 		}
-		return false;
+		const ATotalledBackdrop* Backdrop = Level->GetBackdrop();
+		return Backdrop && Backdrop->LineBlocked(A, B);
 	}
 
 	bool InsideStructure(const ATotalledLevel* Level, const FVector& P, float Margin)
@@ -56,7 +58,8 @@ namespace ReplayView
 				return true;
 			}
 		}
-		return false;
+		const ATotalledBackdrop* Backdrop = Level->GetBackdrop();
+		return Backdrop && Backdrop->IsInside(P, Margin);
 	}
 
 	template <typename TKey>

@@ -3,6 +3,7 @@
 #include "Game/TotalledGround.h"
 #include "Game/TotalledBoostPad.h"
 #include "Game/TotalledRamp.h"
+#include "Game/TotalledBackdrop.h"
 #include "Game/TotalledScoring.h"
 #include "Voxel/VoxelLibrary.h"
 #include "Voxel/VoxelWorldSubsystem.h"
@@ -121,6 +122,15 @@ bool ATotalledLevel::BuildLevel(const FString& LevelId, FString& OutError)
 		{
 			Ramp->InitRamp(R);
 			Ramps.Add(Ramp);
+		}
+	}
+	// Scenery around the route, kept clear of everything placed above.
+	if (Def->Backdrop.bEnabled)
+	{
+		Backdrop = World->SpawnActor<ATotalledBackdrop>(ATotalledBackdrop::StaticClass(), FTransform::Identity);
+		if (Backdrop)
+		{
+			Backdrop->Build(this);
 		}
 	}
 
@@ -461,6 +471,11 @@ void ATotalledLevel::Teardown()
 		BoostPads->Destroy();
 	}
 	BoostPads = nullptr;
+	if (IsValid(Backdrop))
+	{
+		Backdrop->Destroy();
+	}
+	Backdrop = nullptr;
 	Ground = nullptr;
 	if (UVoxelWorldSubsystem* VW = UVoxelWorldSubsystem::Get(this))
 	{
