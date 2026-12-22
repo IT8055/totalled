@@ -85,7 +85,8 @@ public:
 	 * Blast: spawns the fireball and pushes plain rigid bodies at once. Voxel bodies in range are carved and then
 	 * pushed over the next few frames, within the carve budget. Strength is a velocity change in cm/s at the centre.
 	 */
-	void Explode(const FVector& Location, float RadiusCm, float Strength, AActor* Source);
+	// FireballCm sizes the fire and smoke; left negative it follows the blast radius.
+	void Explode(const FVector& Location, float RadiusCm, float Strength, AActor* Source, float FireballCm = -1.0f);
 
 	/** Remove all chunks and loose debris (level restart). */
 	void ClearDebris();

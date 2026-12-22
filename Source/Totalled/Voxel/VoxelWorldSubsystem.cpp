@@ -15,6 +15,9 @@ CSV_DEFINE_CATEGORY(Totalled, true);
 namespace
 {
 	/** Velocity change from a blast, with a lift so wrecks jump rather than just slide. */
+	// The most a blast shoves the body it came from (cm/s before the mass scale): an ordinary car's own blast, no more.
+	const float SelfBlastStrength = 950.0f;
+
 	void ApplyBlastImpulse(UPrimitiveComponent* Comp, const FVector& Location, float RadiusCm, float Strength, float Falloff)
 	{
 		if (!Comp || !Comp->IsSimulatingPhysics())
@@ -289,7 +292,7 @@ void UVoxelWorldSubsystem::ClearDebris()
 	}
 }
 
-void UVoxelWorldSubsystem::Explode(const FVector& Location, float RadiusCm, float Strength, AActor* Source)
+void UVoxelWorldSubsystem::Explode(const FVector& Location, float RadiusCm, float Strength, AActor* Source, float FireballCm)
 {
 	CSV_SCOPED_TIMING_STAT(Totalled, VoxExplode);
 	CSV_CUSTOM_STAT(Totalled, Explosions, 1, ECsvCustomStatOp::Accumulate);
@@ -301,7 +304,7 @@ void UVoxelWorldSubsystem::Explode(const FVector& Location, float RadiusCm, floa
 
 	if (AVoxelDebris* D = GetDebris())
 	{
-		D->SpawnExplosion(Location, RadiusCm * 0.45f);
+		D->SpawnExplosion(Location, FireballCm >= 0.0f ? FireballCm : RadiusCm * 0.45f);
 	}
 
 	FCollisionObjectQueryParams ObjParams;
@@ -374,7 +377,8 @@ void UVoxelWorldSubsystem::Explode(const FVector& Location, float RadiusCm, floa
 				P.Event = Ev;
 				P.BlastLocation = Location;
 				P.BlastRadiusCm = RadiusCm;
-				P.BlastStrength = Strength;
+				// Whatever blew up only hops: sent up at full strength it leaves the scene, and the camera that follows it leaves too.
+				P.BlastStrength = (Owner == Source) ? FMath::Min(Strength, SelfBlastStrength) : Strength;
 				P.Falloff = Falloff;
 				// Its shove follows the carve.
 				continue;

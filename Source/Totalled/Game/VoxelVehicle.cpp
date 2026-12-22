@@ -1123,7 +1123,7 @@ void AVoxelVehicle::Ignite(float Fuse)
 	}
 }
 
-void AVoxelVehicle::ExplodeNow(float RadiusScale)
+void AVoxelVehicle::ExplodeNow(float RadiusScale, float FireballScale)
 {
 	if (bExploded)
 	{
@@ -1145,9 +1145,38 @@ void AVoxelVehicle::ExplodeNow(float RadiusScale)
 	{
 		RadiusScale *= DriveTune.BlastScale;
 	}
+	const float Radius = Tune.BlastRadius * RadiusScale;
+	const float Strength = Tune.BlastStrength * RadiusScale;
+	// The fireball is normally sized from the blast. The player's is a show: bigger than its reach, but the heavy vehicles and
+	// the charge tokens stack up on an already large blast, so past this size it grows slowly and never whites out the screen.
+	float Fireball = Radius * 0.45f * FireballScale;
+	if (bIsPlayer)
+	{
+		const float Knee = 1200.0f;
+		if (Fireball > Knee)
+		{
+			Fireball = Knee + (Fireball - Knee) * 0.25f;
+		}
+	}
 	if (VW)
 	{
-		VW->Explode(Centre, Tune.BlastRadius * RadiusScale, Tune.BlastStrength * RadiusScale, this);
+		VW->Explode(Centre, Radius, Strength, this, Fireball);
+		if (bIsPlayer)
+		{
+			UE_LOG(LogTotalled, Display, TEXT("DETONATION vehicle=%s radius_m=%.1f strength=%.0f fireball_m=%.1f"), *ModelName.ToString(), Radius / 100.0f, Strength, Fireball / 100.0f);
+			if (AVoxelDebris* Debris = VW->GetDebris())
+			{
+				// A ring of dust runs out along whatever is under the wreck (the road, or a roof if it ended up on one).
+				FVector Ground(Centre.X, Centre.Y, Centre.Z - BodyHeight * 0.5f);
+				FHitResult Hit;
+				FCollisionQueryParams Params(SCENE_QUERY_STAT(BlastGround), false, this);
+				if (GetWorld()->LineTraceSingleByObjectType(Hit, Centre, Centre - FVector(0.0, 0.0, 3000.0), FCollisionObjectQueryParams(ECC_WorldStatic), Params))
+				{
+					Ground = Hit.ImpactPoint;
+				}
+				Debris->SpawnShockwave(Ground + FVector(0.0, 0.0, 10.0), Fireball * 2.0f);
+			}
+		}
 	}
 
 	// Burnt-out shell.

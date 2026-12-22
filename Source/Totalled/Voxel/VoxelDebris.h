@@ -85,6 +85,8 @@ public:
 
 	/** Fireball, flash cubes, smoke column and sparks. */
 	void SpawnExplosion(const FVector& Pos, float RadiusCm);
+	// A ring of dust racing out along the ground to RadiusCm, so the reach of a big blast can be seen.
+	void SpawnShockwave(const FVector& Pos, float RadiusCm);
 	void SpawnSparks(const FVector& Pos, const FVector& Dir, int32 Count, float Speed = 900.0f);
 	void SpawnSmokePuff(const FVector& Pos, int32 Count, float SizeCm = 40.0f, const FColor& Color = FColor(70, 70, 74));
 	void SpawnDust(const FVector& Pos, int32 Count, const FColor& Color);

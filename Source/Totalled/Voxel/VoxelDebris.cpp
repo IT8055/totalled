@@ -208,32 +208,58 @@ void AVoxelDebris::SpawnFxCube(const FVector& Pos, const FVector& Vel, float Siz
 void AVoxelDebris::SpawnExplosion(const FVector& Pos, float RadiusCm)
 {
 	const float R = RadiusCm;
+	// A big blast gets more cubes, each a smaller share of the radius, and they last a little longer:
+	// it should read as a fireball, not as a handful of giant blocks.
+	const float Big = FMath::Clamp(R / 600.0f, 1.0f, 4.0f);
+	const float Cube = 1.0f / FMath::Sqrt(Big);
+	const float Linger = 1.0f + 0.2f * (Big - 1.0f);
 	// Core flash.
-	for (int32 i = 0, N = ScaledCount(26); i < N; ++i)
+	for (int32 i = 0, N = ScaledCount(FMath::RoundToInt32(26.0f * Big)); i < N; ++i)
 	{
 		const FVector Dir = Rng.VRand();
 		SpawnFxCube(Pos + Dir * R * 0.1f, Dir * Rng.FRandRange(0.6f, 2.2f) * R + FVector(0, 0, R * 0.8f),
-			Rng.FRandRange(0.18f, 0.34f) * R, 0.0f, Rng.FRandRange(0.35f, 0.75f),
+			Rng.FRandRange(0.18f, 0.34f) * R * Cube, 0.0f, Rng.FRandRange(0.35f, 0.75f) * Linger,
 			FLinearColor(1.0f, 0.85f, 0.35f), FLinearColor(1.0f, 0.25f, 0.02f), 40.0f, 6.0f, -200.0f, 2.2f);
 	}
 	// Rolling fire.
-	for (int32 i = 0, N = ScaledCount(34); i < N; ++i)
+	for (int32 i = 0, N = ScaledCount(FMath::RoundToInt32(34.0f * Big)); i < N; ++i)
 	{
 		const FVector Dir = Rng.VRand();
 		SpawnFxCube(Pos + Dir * R * 0.25f, Dir * Rng.FRandRange(0.4f, 1.4f) * R + FVector(0, 0, R * 1.2f),
-			Rng.FRandRange(0.12f, 0.26f) * R, Rng.FRandRange(0.02f, 0.08f) * R, Rng.FRandRange(0.6f, 1.3f),
+			Rng.FRandRange(0.12f, 0.26f) * R * Cube, Rng.FRandRange(0.02f, 0.08f) * R * Cube, Rng.FRandRange(0.6f, 1.3f) * Linger,
 			FLinearColor(1.0f, 0.45f, 0.05f), FLinearColor(0.25f, 0.03f, 0.0f), 18.0f, 1.0f, -500.0f, 1.6f);
 	}
 	// Smoke column: small puffs that climb away quickly, so the wrecks underneath stay in view.
-	for (int32 i = 0, N = ScaledCount(30); i < N; ++i)
+	for (int32 i = 0, N = ScaledCount(FMath::RoundToInt32(30.0f * Big)); i < N; ++i)
 	{
 		const FVector Dir = Rng.VRand();
 		const float Grey = Rng.FRandRange(0.015f, 0.06f);
 		SpawnFxCube(Pos + Dir * R * 0.25f, Dir * Rng.FRandRange(0.15f, 0.5f) * R + FVector(0, 0, R * Rng.FRandRange(1.4f, 2.6f)),
-			Rng.FRandRange(0.06f, 0.11f) * R, Rng.FRandRange(0.12f, 0.2f) * R, Rng.FRandRange(1.1f, 2.2f),
+			Rng.FRandRange(0.06f, 0.11f) * R * Cube, Rng.FRandRange(0.12f, 0.2f) * R * Cube, Rng.FRandRange(1.1f, 2.2f),
 			FLinearColor(Grey, Grey, Grey), FLinearColor(Grey * 2.0f, Grey * 2.0f, Grey * 2.0f), 0.0f, 0.0f, -450.0f, 1.0f);
 	}
-	SpawnSparks(Pos, FVector::UpVector, 50, R * 4.0f);
+	SpawnSparks(Pos, FVector::UpVector, FMath::RoundToInt32(50.0f * Big), R * 4.0f);
+}
+
+void AVoxelDebris::SpawnShockwave(const FVector& Pos, float RadiusCm)
+{
+	const int32 Count = ScaledCount(FMath::Clamp(FMath::RoundToInt32(RadiusCm / 15.0f), 60, 220));
+	const float Life = 0.55f;
+	const float Drag = 2.0f;
+	// With this drag a cube covers Speed / Drag * (1 - exp(-Drag * Life)) in its life: set the speed so that is the blast radius.
+	const float Speed = RadiusCm * Drag / (1.0f - FMath::Exp(-Drag * Life));
+	const float Start = Rng.FRandRange(0.0f, 2.0f * PI);
+	for (int32 i = 0; i < Count; ++i)
+	{
+		const float Angle = Start + 2.0f * PI * i / Count;
+		const FVector Dir(FMath::Cos(Angle), FMath::Sin(Angle), 0.0f);
+		const float Size = RadiusCm * Rng.FRandRange(0.022f, 0.04f);
+		// Bright at the start, dust by the end, and small enough that the wrecks behind it stay in view.
+		SpawnFxCube(Pos + Dir * RadiusCm * 0.06f + FVector(0, 0, Size * 0.6f),
+			Dir * Speed * Rng.FRandRange(0.9f, 1.0f) + FVector(0, 0, Speed * Rng.FRandRange(0.0f, 0.03f)),
+			Size, Size * 1.6f, Life * Rng.FRandRange(0.85f, 1.0f),
+			FLinearColor(1.0f, 0.82f, 0.5f), FLinearColor(0.36f, 0.33f, 0.3f), 4.0f, 0.0f, 0.0f, Drag);
+	}
 }
 
 void AVoxelDebris::SpawnSparks(const FVector& Pos, const FVector& Dir, int32 Count, float Speed)

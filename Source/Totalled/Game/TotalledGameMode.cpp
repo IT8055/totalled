@@ -341,6 +341,11 @@ void ATotalledGameMode::StartAttempt()
 	{
 		return;
 	}
+	if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
+	{
+		// Loaded now so the detonation does not wait on it: a small car's blast is the first thing to use this sound.
+		Audio->Find(TEXT("explosion_big"));
+	}
 	// A locked vehicle can never get this far: the menu refuses it, and ActiveVehicle falls back to the coupe.
 	const FName Active = ActiveVehicle();
 	const bool bVehicleChanged = Level->GetPlayerVehicleId() != Active;
@@ -1001,10 +1006,20 @@ void ATotalledGameMode::TickPileup(float Dt)
 	if (bReady && In.bConfirm && Player)
 	{
 		bDetonated = true;
-		Player->ExplodeNow(1.9f * Scoring->BlastScale());
-		ImpactSlowTime = 1.1f;
+		// The big one is a show more than a bigger bomb: the blast reaches a little further than it used to, while the
+		// fireball and its ring are about twice the size. A much longer reach flattens the scene at once and ends the pile-up early.
+		Player->ExplodeNow(2.25f * Scoring->BlastScale(), 1.7f);
+		// Longer in slow motion than it used to be, so the fireball and the ring can be watched going out.
+		ImpactSlowTime = 1.6f;
 		SetDilation(0.2f);
-		Rumble(1.0f, 0.8f);
+		Flash = FMath::Max(Flash, 0.8f);
+		Shake = 1.8f;
+		Rumble(1.0f, 1.2f);
+		if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
+		{
+			// A second, deeper layer under the blast's own sound.
+			Audio->Play2D(TEXT("explosion_big"), 0.9f, 0.72f);
+		}
 	}
 
 	UpdateLiveScore(RealDt);

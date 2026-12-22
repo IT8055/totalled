@@ -70,7 +70,8 @@ public:
 
 	/** Start burning; the vehicle explodes when the fuse runs out. */
 	void Ignite(float Fuse);
-	void ExplodeNow(float RadiusScale = 1.0f);
+	// FireballScale sizes the fire, smoke and flash apart from the blast itself: a bigger show without a bigger reach.
+	void ExplodeNow(float RadiusScale = 1.0f, float FireballScale = 1.0f);
 
 	EVehicleMode GetMode() const { return Mode; }
 	bool IsInvolved() const { return bInvolved; }
