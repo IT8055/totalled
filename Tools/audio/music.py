@@ -1,6 +1,7 @@
 """Music loops via ACE-Step 1.5 (turbo AIO checkpoint) in a local ComfyUI, then loop-made in numpy.
 
   python music.py              generate candidates through ComfyUI (uses a running server, or starts and stops its own), then process
+  python music.py --style b|c  extra styles: B synthwave -> out_b, C lo-fi -> out_c (raw takes in music_raw/b, music_raw/c)
   python music.py --reprocess  skip ComfyUI, rebuild the loops from the raw candidates in music_raw/
 
 Rules followed: one ComfyUI process only (an already running server is reused, never duplicated),
@@ -60,6 +61,54 @@ TRACKS = {
               "hard hitting and loud, instrumental, "
               "no cute melodies, no chiptune, no whistling, no ukulele, no glockenspiel, no bright major key, no vocals, no singing"),
         how="ACE-Step 1.5 turbo (ComfyUI), 174 BPM F minor, dark drum and bass prompt; 32 bars, tail cross-faded into head (3 s equal power)."),
+}
+
+
+# ---------------------------------------------------------------- additional styles (B synthwave, C lo-fi)
+# Built for long sessions: longer loops, nothing harsh, groove-led, instrumental. No artist names.
+CALM = (", instrumental, groove-led, smooth and warm, soft top end, no harsh distortion, no piercing highs, "
+        "no repeating lead melody, no vocals, no singing, no choir, no humming, no spoken words")
+TRACKS_B = {
+    "music_menu_loop": dict(
+        bpm=100, bars=32, key="A minor", hi_max=0.10,
+        tags=("Retro synthwave, 100 BPM, minor key, warm analog pads, slow pulsing bass, gated reverb snare, "
+              "gentle arpeggio, night drive mood, cool and relaxed, spacious, evolving" + CALM),
+        how="retro synthwave night-drive prompt"),
+    "music_run_loop": dict(
+        bpm=128, bars=48, key="E minor", hi_max=0.14,
+        tags=("Driving synthwave, 128 BPM, punchy side-chained bass, fast arpeggios, electronic toms, "
+              "tight kick and snare, urgent but smooth, steady forward drive, minor key" + CALM),
+        how="driving synthwave prompt"),
+    "music_tally_loop": dict(
+        bpm=118, bars=32, key="C major", hi_max=0.14,
+        tags=("Bright triumphant synth-pop, 118 BPM, lifting chords, brass-like synth stabs, hand claps, "
+              "building pay-out feel, warm, uplifting, tight groove" + CALM),
+        how="triumphant synth-pop prompt"),
+}
+TRACKS_C = {
+    "music_menu_loop": dict(
+        bpm=82, bars=24, key="F major", hi_max=0.08, hi_min=0.001,
+        tags=("Lo-fi hip hop, 82 BPM, mellow electric piano chords, warm upright bass, soft dusty boom bap drums, "
+              "light vinyl texture, laid back, jazzy, relaxed, cosy" + CALM),
+        how="lo-fi hip hop prompt"),
+    "music_run_loop": dict(
+        bpm=96, bars=32, key="D minor", hi_max=0.10, hi_min=0.002,
+        tags=("Funky laid-back boom bap, 96 BPM, head-nodding cruising groove, clavinet and electric piano, "
+              "round bass, crisp but soft drums, steady rolling groove" + CALM),
+        how="laid-back funky boom bap prompt"),
+    "music_tally_loop": dict(
+        bpm=100, bars=32, key="G major", hi_max=0.10, hi_min=0.002,
+        tags=("Feel-good jazzy lo-fi funk, 100 BPM, electric piano stabs, muted trumpet hits, building, warm, "
+              "satisfying pay-out feel, mellow drums" + CALM),
+        how="feel-good jazzy lo-fi funk prompt"),
+}
+SOURCE_B = {"music_menu_loop": 190.0, "music_run_loop": 200.0, "music_tally_loop": 160.0}
+SOURCE_C = {"music_menu_loop": 170.0, "music_run_loop": 190.0, "music_tally_loop": 180.0}
+# style key -> config. Style "a" is the original behaviour and files, untouched.
+STYLES = {
+    "a": dict(tracks=TRACKS, source=SOURCE_SECONDS, raw=RAW, out=OUT, air=2.0, sets=False),
+    "b": dict(tracks=TRACKS_B, source=SOURCE_B, raw=os.path.join(RAW, "b"), out=os.path.join(HERE, "out_b"), air=0.0, sets=True),
+    "c": dict(tracks=TRACKS_C, source=SOURCE_C, raw=os.path.join(RAW, "c"), out=os.path.join(HERE, "out_c"), air=0.0, sets=True),
 }
 
 
@@ -127,8 +176,9 @@ def fetch(info, dest):
     open(dest, "wb").write(http("/view?" + q, timeout=120))
 
 
-def generate():
-    os.makedirs(RAW, exist_ok=True)
+def generate(style="a"):
+    st = STYLES[style]
+    os.makedirs(st["raw"], exist_ok=True)
     started = None
     if not server_up():
         print("starting ComfyUI")
@@ -136,11 +186,11 @@ def generate():
     else:
         print("reusing running ComfyUI")
     try:
-        for name, tr in TRACKS.items():
+        for name, tr in st["tracks"].items():
             bar = 4 * 60.0 / tr["bpm"]
-            seconds = SOURCE_SECONDS[name]
+            seconds = st["source"][name]
             for seed in SEEDS:
-                dest = os.path.join(RAW, f"{name}_s{seed}.flac")
+                dest = os.path.join(st["raw"], f"{name}_s{seed}.flac")
                 if os.path.exists(dest):
                     continue
                 t0 = time.time()
@@ -293,25 +343,82 @@ def metrics(loop, req_bpm):
                 crest100=float(np.mean(cr)), seam=seam, vox=vox, beat=beat_score(loop, req_bpm))
 
 
-def master_eq(loop):
+def master_eq(loop, air=2.0):
     """Zero-phase circular (FFT) EQ so the loop stays periodic: tame sub-bass (-5 dB under 90 Hz, smooth to 0 dB at 220 Hz),
     gentle +2 dB air above 3 kHz. Keeps the bass from hogging the loudness budget."""
     n = len(loop)
     fr = np.fft.rfftfreq(n, 1 / SR)
     lo = -5.0 * np.clip((220.0 - fr) / 130.0, 0, 1) ** 1.5
-    hi = 2.0 * np.clip((fr - 2000.0) / 2000.0, 0, 1)
+    hi = air * np.clip((fr - 2000.0) / 2000.0, 0, 1)
     g = 10 ** ((lo + hi) / 20.0)
     return np.fft.irfft(np.fft.rfft(loop, axis=0) * g[:, None], n, axis=0)
 
 
-def process():
+def loop_extras(path, loop, tr, w, cands):
+    """Checks on a finished loop for the extra styles: file level numbers, tempo of the finished loop, wrap spectrum match."""
+    from build_audio import measure_lufs
+    x, sr = sf.read(path)
+    n = len(x)
+    fl, hop = flux_of(x)
+    bpm, _ = grid_fit(fl, hop, tr["bpm"])
+    # spectrum of the 1.5 s before the wrap vs the 1.5 s after it (circular), mean abs log10 band difference
+    k = int(1.5 * SR)
+    before, after = x[-k:], x[:k]
+    spec_d = float(np.mean(np.abs(logspec(before) - logspec(after))))
+    # reference: same measure between two ordinary neighbouring 1.5 s blocks mid-loop
+    mid = n // 2
+    ref_d = float(np.mean(np.abs(logspec(x[mid - k:mid]) - logspec(x[mid:mid + k]))))
+    rms_b = float(np.sqrt(np.mean(before ** 2)))
+    rms_a = float(np.sqrt(np.mean(after ** 2)))
+    return dict(duration=n / SR, bars=tr["bars"], requested_bpm=tr["bpm"], measured_bpm=float(bpm), bpm_loop_len=float(60.0 * tr["bars"] * 4 / (n / SR)),
+                lufs=measure_lufs(path), peak_db=float(20 * np.log10(np.max(np.abs(x)))), wrap_spec_dist=spec_d,
+                midloop_spec_dist_ref=ref_d, wrap_rms_ratio_db=float(20 * np.log10(rms_a / (rms_b + 1e-12))),
+                window_start=float(w["start"]), window_tempo=float(w["bpm"]),
+                seed_scores=[[c[1], round(float(c[0]), 2), c[5]] for c in cands])
+
+
+def loop_xfade_flat(x, fade_s):
+    """dsp.loop_xfade with the level held flat across the fade.
+
+    The window is chosen where the tail and the head sound most alike, so an equal-power fade adds them almost
+    coherently and the first seconds of every pass swell by up to 3 dB. Here the mix is divided by the gain that the
+    measured power and correlation of the two predict, block by block, so the fade is as loud as the music either
+    side of it. Where the two are unrelated the correction is 1 and this is the plain equal-power fade.
+    """
+    f = int(fade_s * SR)
+    head, tail = x[:f], x[-f:]
+    th = np.linspace(0, np.pi / 2, f)
+    a, b = np.sin(th), np.cos(th)
+    hm = head.mean(axis=1) if x.ndim == 2 else head
+    tm = tail.mean(axis=1) if x.ndim == 2 else tail
+    win = int(0.4 * SR)
+    kernel = np.hanning(win)
+    kernel /= kernel.sum()
+
+    def smooth(v):
+        return np.convolve(np.pad(v, win // 2, mode="reflect"), kernel, mode="same")[win // 2:win // 2 + len(v)]
+
+    ph, pt, c = smooth(hm * hm), smooth(tm * tm), smooth(hm * tm)
+    mixed_power = a * a * ph + b * b * pt + 2 * a * b * c
+    wanted = a * a * ph + b * b * pt
+    comp = np.sqrt(np.clip(wanted / np.maximum(mixed_power, 1e-12), 0.45, 1.0))
+    if x.ndim == 2:
+        a, b, comp = a[:, None], b[:, None], comp[:, None]
+    mixed = (head * a + tail * b) * comp
+    return np.concatenate([mixed, x[f:-f]], axis=0)
+
+
+def process(style="a"):
+    st = STYLES[style]
+    RAW_, OUT_ = st["raw"], st["out"]
+    os.makedirs(OUT_, exist_ok=True)
     meta = {}
     report = {}
     from build_audio import measure_lufs, write_wav
-    for name, tr in TRACKS.items():
+    for name, tr in st["tracks"].items():
         cands = []
         for seed in SEEDS:
-            p = os.path.join(RAW, f"{name}_s{seed}.flac")
+            p = os.path.join(RAW_, f"{name}_s{seed}.flac")
             if not os.path.exists(p):
                 continue
             x, sr = sf.read(p)
@@ -325,9 +432,10 @@ def process():
                 continue
             i0 = int(round(w["start"] * SR))
             n = int(round(w["loop_len"] * SR)) + int(XFADE * SR)
-            loop = loop_xfade(x[i0:i0 + n], XFADE)
+            # Style A keeps the fade it was made with; the later styles use the level one.
+            loop = (loop_xfade if style == "a" else loop_xfade_flat)(x[i0:i0 + n], XFADE)
             loop = loop - loop.mean(axis=0)
-            loop = master_eq(loop)
+            loop = master_eq(loop, st["air"])
             mt = metrics(loop, tr["bpm"])
             mt["tempo"] = w["bpm"]
             mt["dist"] = w["dist"]
@@ -341,7 +449,7 @@ def process():
                 bad.append("mud")
             if mt["hi"] > tr.get("hi_max", 1.0):
                 bad.append("crowded top")
-            if mt["hi"] < 0.01:
+            if mt["hi"] < tr.get("hi_min", 0.01):
                 bad.append("dull")
             if mt["beatless"] > 2.0:
                 bad.append("beatless")
@@ -357,7 +465,7 @@ def process():
             continue
         cands.sort(key=lambda c: -c[0])
         score, seed, loop, w, mt, bad = cands[0]
-        path = os.path.join(OUT, name + ".wav")
+        path = os.path.join(OUT_, name + ".wav")
         loop = normalize_peak(loop, -6.0)
         for _ in range(4):
             write_wav(path, loop)
@@ -368,19 +476,32 @@ def process():
         write_wav(path, loop)
         fin = metrics(loop, tr["bpm"])
         report[name] = dict(seed=seed, tried=[c[1] for c in cands], final=fin, bad=bad)
+        if st["sets"]:
+            report[name].update(loop_extras(path, loop, tr, w, cands))
         how = (f"ACE-Step 1.5 turbo (ComfyUI), requested {tr['bpm']} BPM {tr['key']}, instrumental, hard revamp prompt; best of {len(cands)} seeds by measurement (seed {seed}). "
                f"Measured tempo {w['bpm']:.1f} BPM; {tr['bars']}-bar bar-aligned window taken from {w['start']:.1f} s with the {XFADE:.0f} s tail cross-faded into the head (equal power).")
         meta[name] = dict(loop=True, family="music", how=how)
         print(f"wrote {name}.wav {len(loop) / SR:.2f}s")
-    json.dump(meta, open(os.path.join(HERE, "music_meta.json"), "w"), indent=1)
-    json.dump(report, open(os.path.join(HERE, "music_report.json"), "w"), indent=1)
+    if not st["sets"]:
+        json.dump(meta, open(os.path.join(HERE, "music_meta.json"), "w"), indent=1)
+        json.dump(report, open(os.path.join(HERE, "music_report.json"), "w"), indent=1)
+    else:
+        rp = os.path.join(HERE, "music_report_sets.json")
+        allr = json.load(open(rp)) if os.path.exists(rp) else {}
+        allr[style] = report
+        json.dump(allr, open(rp, "w"), indent=1)
 
 
 def main():
-    os.makedirs(OUT, exist_ok=True)
+    style = "a"
+    if "--style" in sys.argv:
+        style = sys.argv[sys.argv.index("--style") + 1].lower()
+    if style not in STYLES:
+        raise SystemExit("unknown style " + style)
+    os.makedirs(STYLES[style]["out"], exist_ok=True)
     if "--reprocess" not in sys.argv:
-        generate()
-    process()
+        generate(style)
+    process(style)
 
 
 if __name__ == "__main__":

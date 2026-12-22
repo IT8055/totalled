@@ -898,6 +898,25 @@ void ATotalledGameMode::TickMenu(float Dt)
 		TestMenuStepAt = -1.0f;
 		In.bRight = true;
 	}
+	{
+		// -TotalledStyleCycleTest: steps through the soundtracks and sound sets on the menu, the way the options rows do.
+		static const bool bStyleTest = FParse::Param(FCommandLine::Get(), TEXT("TotalledStyleCycleTest"));
+		static int32 Stage = 0;
+		const int32 Music[] = {1, 2, 2, 0};
+		const int32 Sounds[] = {0, 1, 2, 0};
+		if (bStyleTest && Stage < 4 && PhaseTime >= 2.0f + Stage * 2.0f)
+		{
+			FTotalledSettings& S = FTotalledSettings::Get();
+			S.MusicStyle = Music[Stage];
+			S.SoundStyle = Sounds[Stage];
+			TotalledSettingsApply::World(S, GetWorld());
+			const UTotalledAudio* Audio = UTotalledAudio::Get(this);
+			UE_LOG(LogTotalled, Display, TEXT("StyleCycleTest: stage %d asked music=%d sounds=%d, audio has music=%d sounds=%d, menu music %s"), Stage, S.MusicStyle, S.SoundStyle,
+				Audio ? Audio->GetMusicStyle() : -1, Audio ? Audio->GetSoundStyle() : -1, MusicLoop && MusicLoop->IsPlaying() ? TEXT("playing") : TEXT("NOT playing"));
+			ScoreSound(TEXT("tally_item_big"));
+			++Stage;
+		}
+	}
 	const int32 Step = (In.bRight ? 1 : 0) - (In.bLeft ? 1 : 0);
 	if (Step != 0 && LevelIds.Num() > 1)
 	{
