@@ -148,6 +148,8 @@ void FTotalledSettings::ToJson(FJsonObject& Root) const
 	A->SetNumberField(TEXT("master"), MasterVolume);
 	A->SetNumberField(TEXT("music"), MusicVolume);
 	A->SetNumberField(TEXT("effects"), EffectsVolume);
+	A->SetNumberField(TEXT("music_style"), MusicStyle);
+	A->SetNumberField(TEXT("sound_style"), SoundStyle);
 	Root.SetObjectField(TEXT("audio"), A);
 
 	const TSharedRef<FJsonObject> P = MakeShared<FJsonObject>();
@@ -200,6 +202,8 @@ void FTotalledSettings::FromJson(const FJsonObject& Root)
 		MasterVolume = ReadInt(**Obj, TEXT("master"), MasterVolume, 0, 100);
 		MusicVolume = ReadInt(**Obj, TEXT("music"), MusicVolume, 0, 100);
 		EffectsVolume = ReadInt(**Obj, TEXT("effects"), EffectsVolume, 0, 100);
+		MusicStyle = ReadInt(**Obj, TEXT("music_style"), MusicStyle, 0, NumAudioStyles - 1);
+		SoundStyle = ReadInt(**Obj, TEXT("sound_style"), SoundStyle, 0, NumAudioStyles - 1);
 	}
 	if (Root.TryGetObjectField(TEXT("gameplay"), Obj) && Obj && Obj->IsValid())
 	{
@@ -225,7 +229,20 @@ FString FTotalledSettings::Describe() const
 		Shadows, Effects, PostProcess, AntiAliasing, Debris, MasterVolume, MusicVolume, EffectsVolume, bKmh ? TEXT("kmh") : TEXT("mph"),
 		bVibration ? 1 : 0, CameraShake, Steering, DeadZone, bInvertReplayLookY ? 1 : 0);
 	Out += Bindings == FTotalledBindings() ? TEXT(" controls=default") : TEXT(" controls=custom");
+	Out += FString::Printf(TEXT(" music_style=%d sound_style=%d"), MusicStyle, SoundStyle);
 	return Out;
+}
+
+const TCHAR* FTotalledSettings::MusicStyleName(int32 Style)
+{
+	static const TCHAR* Names[NumAudioStyles] = { TEXT("BREAKBEAT"), TEXT("SYNTHWAVE"), TEXT("LO-FI") };
+	return Names[FMath::Clamp(Style, 0, NumAudioStyles - 1)];
+}
+
+const TCHAR* FTotalledSettings::SoundStyleName(int32 Style)
+{
+	static const TCHAR* Names[NumAudioStyles] = { TEXT("ARCADE"), TEXT("MELLOW"), TEXT("RETRO") };
+	return Names[FMath::Clamp(Style, 0, NumAudioStyles - 1)];
 }
 
 bool FTotalledSettings::SameAs(const FTotalledSettings& O) const
@@ -234,7 +251,7 @@ bool FTotalledSettings::SameAs(const FTotalledSettings& O) const
 		&& Preset == O.Preset && PresetBase == O.PresetBase && Shadows == O.Shadows && Effects == O.Effects && PostProcess == O.PostProcess && AntiAliasing == O.AntiAliasing
 		&& Debris == O.Debris && MasterVolume == O.MasterVolume && MusicVolume == O.MusicVolume && EffectsVolume == O.EffectsVolume && bKmh == O.bKmh
 		&& bVibration == O.bVibration && CameraShake == O.CameraShake && Steering == O.Steering && DeadZone == O.DeadZone
-		&& bInvertReplayLookY == O.bInvertReplayLookY && Bindings == O.Bindings;
+		&& bInvertReplayLookY == O.bInvertReplayLookY && Bindings == O.Bindings && MusicStyle == O.MusicStyle && SoundStyle == O.SoundStyle;
 }
 
 void FTotalledSettings::ResetGraphics()
@@ -254,6 +271,8 @@ void FTotalledSettings::ResetAudio()
 	MasterVolume = D.MasterVolume;
 	MusicVolume = D.MusicVolume;
 	EffectsVolume = D.EffectsVolume;
+	MusicStyle = D.MusicStyle;
+	SoundStyle = D.SoundStyle;
 }
 
 void FTotalledSettings::ResetGameplay()
@@ -470,6 +489,7 @@ void TotalledSettingsApply::World(const FTotalledSettings& S, UWorld* InWorld)
 	}
 	if (UTotalledAudio* Audio = InWorld->GetSubsystem<UTotalledAudio>())
 	{
+		Audio->SetStyles(S.MusicStyle, S.SoundStyle);
 		Audio->SetVolumes(S.MasterVolume / 100.0f, S.MusicVolume / 100.0f, S.EffectsVolume / 100.0f);
 	}
 	if (UVoxelWorldSubsystem* VW = InWorld->GetSubsystem<UVoxelWorldSubsystem>())

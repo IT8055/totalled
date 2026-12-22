@@ -41,8 +41,8 @@ Accelerate           Right trigger         W  or Up
 Brake / reverse      Left trigger          S  or Down
 Boost                A  or RB              Left Shift
 Handbrake            X                     Space
-Restart the level    View button           R
-Back to the menu     Menu button           Esc
+Restart the run      Hold View button      Hold R
+Pause                Menu button           Esc
 
 After you crash:
 Steer your wreck     Left stick            A / D / W / S
@@ -50,7 +50,11 @@ Detonate             A (when it is armed)  Enter or Space
 Slow motion          Left trigger          Left Shift
 Full speed           Right trigger         Tab
 
-Every button can be changed in OPTIONS, under CONTROLS.
+Pause gives you RESUME, RESTART, OPTIONS and MAIN MENU.
+
+Every button can be changed in OPTIONS, under CONTROLS. OPTIONS also
+has three kinds of music and three sets of sounds to pick from, under
+AUDIO.
 
 
 HOW TO SCORE BIG

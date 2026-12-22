@@ -159,6 +159,10 @@ void ATotalledGameMode::StartPlay()
 		FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuVehicle="), MenuPick);
 		FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuConfirm="), TestMenuConfirmAt);
 		FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuStep="), TestMenuStepAt);
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledHoldRestart="), TestRestartAt);
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledPauseAt="), PauseFlow.TestAt);
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledPauseFor="), PauseFlow.TestFor);
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledPauseDo="), PauseFlow.TestDo);
 		auto Resolve = [](const FString& Text) -> FName
 		{
 			for (const FGarageVehicle& V : TotalledGarage::All())
@@ -246,6 +250,12 @@ void ATotalledGameMode::StartPlay()
 	FString MenuLevel;
 	FParse::Value(FCommandLine::Get(), TEXT("TotalledMenuLevel="), MenuLevel);
 	const int32 StartIndex = FMath::Max(0, LevelIds.IndexOfByKey(StartLevel.IsEmpty() ? MenuLevel : StartLevel));
+	if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
+	{
+		// The saved soundtrack and sound set go on before the first note plays.
+		Audio->SetStyles(FTotalledSettings::Get().MusicStyle, FTotalledSettings::Get().SoundStyle);
+		Audio->OnStylesChanged.AddUObject(this, &ATotalledGameMode::OnAudioStylesChanged);
+	}
 	if (StartLevel.IsEmpty() && !bAuto)
 	{
 		// The window has shown nothing yet, and building the first level takes seconds: put the start-up card up first.
@@ -370,6 +380,7 @@ void ATotalledGameMode::StartAttempt()
 	{
 		// Loaded now so the detonation does not wait on it: a small car's blast is the first thing to use this sound.
 		Audio->Find(TEXT("explosion_big"));
+		Audio->Find(TEXT("detonation"));
 	}
 	// A locked vehicle can never get this far: the menu refuses it, and ActiveVehicle falls back to the coupe.
 	const FName Active = ActiveVehicle();
@@ -702,6 +713,14 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 {
 	Super::Tick(DeltaSeconds);
 	RealDt = FMath::Clamp((float)FApp::GetDeltaTime(), 0.0001f, 0.1f);
+	TickPauseTestKeys();
+	if (bPauseOpen)
+	{
+		// Paused: the attempt stands still and no phase clock runs. Only the pause menu and its options are alive.
+		TickPause(RealDt);
+		TickAutoShots(RealDt);
+		return;
+	}
 	PhaseTime += RealDt;
 
 	if (PendingWork)
@@ -767,13 +786,59 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 	// Leaving an attempt early.
 	if (Phase == ETotalledPhase::Run || Phase == ETotalledPhase::Pileup || Phase == ETotalledPhase::Intro || Phase == ETotalledPhase::Tally)
 	{
-		if (In.bRestart)
+		// RESTART is held, not tapped. The latch makes it one restart per hold, however long the button stays down.
+		const float HoldSeconds = 0.7f;
+		const bool bTestHold = TestRestartAt >= 0.0f && Phase == ETotalledPhase::Run && PhaseTime >= TestRestartAt;
+		const bool bHeld = ActionEdges.Held(ETotalledAction::Restart) || bTestHold;
+		// PAUSE is the old QUIT TO MENU button: it stops the attempt and offers the choices instead of throwing the run away.
+		const bool bPausePressed = Phase == ETotalledPhase::Tally ? ActionEdges.Pressed(ETotalledAction::Quit) : In.bBack;
+		const bool bTestPause = PauseFlow.TestAt >= 0.0f && Phase == ETotalledPhase::Run && PhaseTime >= PauseFlow.TestAt;
+		if (!bHeld)
 		{
-			AfterLoadingNotice(TEXT("RESTARTING..."), false, [this]() { StartAttempt(); });
+			RestartHold = 0.0f;
+			bRestartLatched = false;
 		}
-		else if (In.bBack && Phase != ETotalledPhase::Tally)
+		else if (!bRestartLatched)
 		{
-			EnterPhase(ETotalledPhase::Menu);
+			RestartHold += RealDt;
+			if (RestartHold >= HoldSeconds)
+			{
+				RestartHold = 0.0f;
+				bRestartLatched = true;
+				TestRestartAt = -1.0f;
+				UE_LOG(LogTotalled, Display, TEXT("Restart: held for %.1f s in phase %d, restarting the attempt"), HoldSeconds, static_cast<int32>(Phase));
+				AfterLoadingNotice(TEXT("RESTARTING..."), false, [this]() { StartAttempt(); });
+			}
+		}
+		Hud->RestartHold = RestartHold / HoldSeconds;
+		if (!PendingWork && !bRestartLatched && (bPausePressed || bTestPause))
+		{
+			if (bTestPause)
+			{
+				PauseFlow.TestAt = -1.0f;
+				PauseFlow.bTestRunning = true;
+				PauseFlow.TestAge = 0.0f;
+				PauseFlow.TestStage = 0;
+				if (PauseFlow.TestDo.Equals(TEXT("keys"), ESearchCase::IgnoreCase))
+				{
+					// The real way in: the PAUSE button, seen by the next frame.
+					PauseFlow.TestStage = 10;
+					PauseTestTap(EKeys::Gamepad_Special_Right);
+				}
+			}
+			if (bPausePressed || PauseFlow.TestStage != 10)
+			{
+				OpenPause();
+			}
+		}
+	}
+	else
+	{
+		RestartHold = 0.0f;
+		Hud->RestartHold = 0.0f;
+		if (!ActionEdges.Held(ETotalledAction::Restart))
+		{
+			bRestartLatched = false;
 		}
 	}
 
@@ -1082,8 +1147,19 @@ void ATotalledGameMode::TickPileup(float Dt)
 		Rumble(1.0f, 1.2f);
 		if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
 		{
-			// A second, deeper layer under the blast's own sound.
-			Audio->Play2D(TEXT("explosion_big"), 0.9f, 0.72f);
+			if (Audio->Find(TEXT("detonation")))
+			{
+				// The detonation has a sound of its own, played flat and full so it lands with the flash.
+				// The replay recorder hears of it too, so a replay has it where the wreck stood.
+				Audio->Play2D(TEXT("detonation"), 0.9f, 1.0f);
+				Audio->OnWorldSound.Broadcast(TEXT("detonation"), Player->GetActorLocation(), 0.9f, 1.0f);
+				UE_LOG(LogTotalled, Display, TEXT("DETONATION sound: detonation"));
+			}
+			else
+			{
+				// Without it, a second, deeper layer under the blast's own sound.
+				Audio->Play2D(TEXT("explosion_big"), 0.9f, 0.72f);
+			}
 		}
 	}
 
@@ -2161,12 +2237,39 @@ void ATotalledGameMode::PlayMusic(FName Name, float Volume)
 	}
 	StopLoop(MusicLoop, 0.6f);
 	MusicName = Name;
+	MusicVolumeNow = Volume;
 	if (!Name.IsNone())
 	{
 		if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
 		{
 			MusicLoop = Audio->StartLoop2D(Name, Volume, 1.0f);
 		}
+	}
+}
+
+void ATotalledGameMode::OnAudioStylesChanged()
+{
+	UTotalledAudio* Audio = UTotalledAudio::Get(this);
+	if (!Audio)
+	{
+		return;
+	}
+	// Loops hold on to the sound they started with, so each one playing is started again from the new set.
+	if (MusicLoop && !MusicName.IsNone())
+	{
+		const FName Name = MusicName;
+		StopLoop(MusicLoop, 0.25f);
+		MusicName = NAME_None;
+		PlayMusic(Name, MusicVolumeNow);
+	}
+	if (EngineLoop)
+	{
+		StopLoop(EngineLoop, 0.05f);
+		EngineLoop = Audio->StartLoop2D(TEXT("engine_loop"), 0.45f, 1.0f);
+	}
+	if (bPauseOpen)
+	{
+		PauseLoops(true);
 	}
 }
 

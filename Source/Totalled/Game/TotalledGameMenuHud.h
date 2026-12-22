@@ -31,6 +31,47 @@ struct FHudGameMenu
 	float StepAge = 10.0f;
 };
 
+/** The rows of the pause menu of an attempt, top to bottom. */
+enum class EPauseRow : uint8
+{
+	Resume,
+	Restart,
+	Options,
+	MainMenu,
+	Count
+};
+
+/** The PAUSED overlay over a frozen attempt. Written by the game mode (Game/TotalledGameMode_Pause.cpp). */
+struct FHudPause
+{
+	bool bOpen = false;
+	/** Selected row, an EPauseRow. */
+	int32 Row = 0;
+	/** Real seconds since it opened and since the cursor last moved. */
+	float OpenAge = 10.0f;
+	float MoveAge = 10.0f;
+};
+
+/** What the game mode keeps between frames for the pause menu. Not read by the HUD. */
+struct FPauseFlow
+{
+	TMap<FKey, bool> Prev;
+	int32 VerticalDir = 0;
+	float VerticalNext = 0.0f;
+
+	// Test hooks: -TotalledPauseAt=<s> pauses that far into the drive, -TotalledPauseFor=<s> real seconds later it does
+	// -TotalledPauseDo=resume|restart|menu|options (options: opens them over the pause, closes them, then resumes).
+	// -TotalledPauseDo=keys presses the real buttons instead: PAUSE to open it, down once, then A, which must restart.
+	float TestAt = -1.0f;
+	float TestFor = 3.0f;
+	FString TestDo;
+	bool bTestRunning = false;
+	float TestAge = 0.0f;
+	int32 TestStage = 0;
+	/** Keys the test has pressed and the frames left until it lets each go. */
+	TArray<TPair<FKey, int32>> TestReleases;
+};
+
 /** What the game mode keeps between frames for the overlay. Not read by the HUD. */
 struct FGameMenuFlow
 {

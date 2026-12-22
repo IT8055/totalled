@@ -144,6 +144,31 @@ private:
 	void GameMenuTestCheck(const FString& Name, bool bOk);
 	FGameMenuFlow GameMenuFlow;
 
+	// Pause menu of an attempt (Game/TotalledGameMode_Pause.cpp)
+	void OpenPause();
+	void ClosePause(const TCHAR* Why);
+	/** The only thing that runs while paused: the pause menu, and the options screen opened from it. */
+	void TickPause(float Dt);
+	void PauseDo(EPauseRow Row);
+	/** The 2D loops count as interface sounds, which the engine plays on through a pause, so they are held by hand. */
+	void PauseLoops(bool bPause);
+	/** Test only: a button pressed as the player would, and let go a few frames later. */
+	void PauseTestTap(const FKey& Key);
+	void PauseTestKey(const FKey& Key, bool bDown);
+	void TickPauseTestKeys();
+	bool bPauseOpen = false;
+	FPauseFlow PauseFlow;
+
+	// RESTART has to be held, so a slip of the thumb cannot throw a run away.
+	float RestartHold = 0.0f;
+	bool bRestartLatched = false;
+	/** -TotalledHoldRestart=<s>: holds RESTART from that far into the drive (to test it). */
+	float TestRestartAt = -1.0f;
+
+	/** The soundtrack or sound set changed: the loops playing now start again from the new one. */
+	void OnAudioStylesChanged();
+	float MusicVolumeNow = 0.5f;
+
 	// Saved replays on the main menu (Game/TotalledGameMode_Replays.cpp)
 	/** Opens, drives and closes the REPLAYS screen. Returns true while it owns the input (or did this frame). */
 	bool TickReplaysMenu(float Dt);

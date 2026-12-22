@@ -605,6 +605,7 @@ namespace
 	// ---------------------------------------------------------------- Game menu overlay
 
 #include "UI/STotalledHud_GameMenu.inl"
+#include "UI/STotalledHud_Pause.inl"
 
 	// ---------------------------------------------------------------- Saved replays
 
@@ -864,6 +865,14 @@ namespace
 			FGroupScope Scope(P, Centre, Appear);
 			P.PillRect(Centre - FVector2f(Width * 0.5f + 40.0f, 38.0f), FVector2f(Width + 80.0f, 76.0f), Ink(0.7f));
 			P.Body(St.Hint, Centre, 38.0f, Cream());
+		}
+
+		{
+			// The two buttons that are not under a thumb, shown before every run. Named from the bindings.
+			TArray<FPromptItem> Items;
+			Items.Add({St.Options.Label(ETotalledAction::Restart, St.bGamepad), TEXT("HOLD TO RESTART")});
+			Items.Add({St.Options.Label(ETotalledAction::Quit, St.bGamepad), TEXT("PAUSE")});
+			P.Prompts(FVector2f(P.W * 0.5f, 996.0f), Items, Sat(T * 2.0f - 1.0f));
 		}
 
 
@@ -1499,7 +1508,9 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 		return P.Layer + 1;
 	}
 
-	switch (St.Phase)
+	// Options opened from the pause menu have the screen to themselves: the attempt's own HUD would show through them.
+	const bool bPauseOptions = St.Pause.bOpen && St.Options.bOpen;
+	switch (bPauseOptions ? ETotalledPhase::Replay : St.Phase)
 	{
 	case ETotalledPhase::Menu: DrawMenu(P, St); break;
 	case ETotalledPhase::Intro: DrawIntro(P, St); break;
@@ -1530,6 +1541,24 @@ int32 STotalledHud::OnPaint(const FPaintArgs& Args, const FGeometry& AllottedGeo
 	}
 
 	P.Layer = PaintReplay(AllottedGeometry, OutDrawElements, P.Layer);
+
+	if (St.Pause.bOpen)
+	{
+		P.Layer += 16;
+		if (St.Options.bOpen)
+		{
+			DrawOptions(P, St);
+		}
+		else
+		{
+			DrawPauseMenu(P, St);
+		}
+	}
+	else if (St.RestartHold > 0.02f)
+	{
+		P.Layer += 16;
+		DrawRestartHold(P, St);
+	}
 
 	if (St.Loading == 1)
 	{

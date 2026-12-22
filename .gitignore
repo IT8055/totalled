@@ -27,3 +27,8 @@ Releases/
 
 # Scratch files the packaging tool leaves behind
 Build/Windows/FileOpenOrder/
+
+# The alternative soundtracks: their loops live in the SoundWave assets (Content/Totalled/Audio/B and C).
+# The WAV sources are big and can be made again with Tools/audio/music.py --style b|c.
+Tools/audio/out_b/music_*.wav
+Tools/audio/out_c/music_*.wav

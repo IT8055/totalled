@@ -20,6 +20,7 @@ Loops are loudness-matched to -14 LUFS (ffmpeg ebur128, integrated) with a memor
 | debris_rattle_1.wav | 0.80 | no | 1 | -1.0 | -22.2 | 3328 | 0% | - | - | 230 randomly clustered mini-resonators (blocks, 500-5200 Hz, 2-14 ms decay) with decaying density; 800 ms. |
 | debris_rattle_2.wav | 0.80 | no | 1 | -1.0 | -21.0 | 3220 | 0% | - | - | Second seed of the block clatter with different clusters; 800 ms. |
 | detonate_ready.wav | 0.70 | no | 1 | -1.0 | -13.6 | 1959 | 0% | - | - | Three rising self-FM alarm sweeps (700 to 1500 Hz, 233 ms each) that end on a C7 ding. |
+| detonation.wav | 4.60 | no | 2 | -1.0 | -13.6 | 821 | 70% | - | pass | Player detonation, stereo 4.6 s: N-wave crack + 30 ms bright burst, 112-50 Hz saturated punch, 58-27 Hz sub, 65-320 Hz noise body, pink-noise fireball roar with low-pass sweeping 5 kHz to 340 Hz and turbulent AM, building slapback echoes, swelling L/R rumble to 4 s, 32 panned metal, glass and thud debris hits (0.3-3 s), street reverb, look-ahead limiter. |
 | engine_loop.wav | 1.00 | yes | 1 | -8.8 | -12.6 | 236 | 66% | seam 2.58, -14.0 LUFS | - | Exactly periodic (1 s) additive engine: 110 Hz firing stack + 55 Hz half-order, exhaust chuff noise, integer-rate irregularity; saturated. |
 | explosion_1.wav | 1.50 | no | 1 | -1.0 | -15.2 | 71 | 98% | - | pass | Fireball: 78-30 Hz sub sweep, 95-185 Hz thump, low-pass noise sweeping 7 kHz to 120 Hz, crack transient, crackle tail; 1.5 s. |
 | explosion_2.wav | 1.50 | no | 1 | -1.0 | -15.3 | 61 | 99% | - | pass | Second explosion seed with different noise and debris. |

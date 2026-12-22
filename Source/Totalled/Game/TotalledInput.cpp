@@ -55,9 +55,9 @@ namespace
 			TEXT("HOLD IN THE PILE-UP TO LET IT PLAY OUT AT FULL SPEED."));
 		Set(ETotalledAction::Detonate, TEXT("detonate"), TEXT("DETONATE"), EGroup::Driving, UsePileup, UsePileup, EKeys::Gamepad_FaceButton_Bottom, EKeys::Enter,
 			TEXT("BLOWS UP YOUR WRECK ONCE THE DETONATOR IS ARMED.")).KeyExtras = { EKeys::SpaceBar };
-		Set(ETotalledAction::Restart, TEXT("restart"), TEXT("RESTART ATTEMPT"), EGroup::Driving, Attempt, Attempt, EKeys::Gamepad_Special_Left, EKeys::R,
+		Set(ETotalledAction::Restart, TEXT("restart"), TEXT("RESTART (HOLD)"), EGroup::Driving, Attempt, Attempt, EKeys::Gamepad_Special_Left, EKeys::R,
 			TEXT("STARTS THE LEVEL AGAIN STRAIGHT AWAY."));
-		Set(ETotalledAction::Quit, TEXT("quit"), TEXT("QUIT TO MENU"), EGroup::Driving, RoadAndWreck, RoadAndWreck, EKeys::Gamepad_Special_Right, EKeys::Escape,
+		Set(ETotalledAction::Quit, TEXT("quit"), TEXT("PAUSE"), EGroup::Driving, RoadAndWreck, RoadAndWreck, EKeys::Gamepad_Special_Right, EKeys::Escape,
 			TEXT("LEAVES THE ATTEMPT FOR THE MAIN MENU."));
 
 		Set(ETotalledAction::ReplayPlay, TEXT("replay_play"), TEXT("PLAY / PAUSE"), EGroup::Replay, UseReplay, UseReplay, EKeys::Gamepad_FaceButton_Bottom, EKeys::SpaceBar,

@@ -176,6 +176,10 @@ struct FTotalledHudState
 
 	/** The GAME MENU overlay on the main menu. Written by the game mode. */
 	FHudGameMenu GameMenu;
+	/** The pause menu of an attempt. */
+	FHudPause Pause;
+	/** 0..1: how far the held RESTART button is from restarting the attempt. 0 when it is not held. */
+	float RestartHold = 0.0f;
 
 	/** The REPLAYS screen on the main menu. Written by the game mode. */
 	FHudReplays Replays;

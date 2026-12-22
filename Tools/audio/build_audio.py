@@ -24,6 +24,7 @@ from dsp import SR, fade, normalize_peak, softlimit  # noqa: E402
 from registry import SOUNDS  # noqa: E402
 import sounds_ui  # noqa: E402,F401
 import sounds_world  # noqa: E402,F401
+import sounds_detonation  # noqa: E402,F401
 
 OUT = os.path.join(HERE, "out")
 LOOP_LUFS = -14.0

@@ -37,6 +37,10 @@ struct FTotalledSettings
 	int32 MasterVolume = 100;
 	int32 MusicVolume = 100;
 	int32 EffectsVolume = 100;
+	/** Which soundtrack plays: 0 the original, 1 and 2 the alternatives (see UTotalledAudio::SetStyles). */
+	int32 MusicStyle = 0;
+	/** Which set of scoring, menu and engine sounds plays: 0 the original, 1 and 2 the alternatives. */
+	int32 SoundStyle = 0;
 
 	// ---------------------------------------------------------------- gameplay
 	bool bKmh = false;
@@ -93,6 +97,10 @@ struct FTotalledSettings
 
 	static const TArray<int32>& FrameLimits();
 	static const TArray<FString>& LevelNames();
+	/** What the options screen calls the three soundtracks and the three sound sets. */
+	static const TCHAR* MusicStyleName(int32 Style);
+	static const TCHAR* SoundStyleName(int32 Style);
+	static constexpr int32 NumAudioStyles = 3;
 };
 
 /** Pushing the settings into the engine. Each call logs what it set. */

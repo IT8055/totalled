@@ -10,6 +10,8 @@ class UAudioComponent;
 
 /** A world sound as it was asked for: name, location, volume and pitch before any slow-motion drop. */
 DECLARE_MULTICAST_DELEGATE_FourParams(FTotalledWorldSoundDelegate, FName, const FVector&, float, float);
+/** The soundtrack or the sound set has changed: loops that are playing should start again from the new one. */
+DECLARE_MULTICAST_DELEGATE(FTotalledAudioStyleDelegate);
 
 /**
  * Plays sounds by name from /Game/Totalled/Audio. Missing sounds are skipped silently,
@@ -45,6 +47,17 @@ public:
 	 */
 	void SetVolumes(float Master, float Music, float Effects);
 
+	/**
+	 * Which soundtrack (names starting music_) and which sound set (everything else) plays: 0 is the original in
+	 * /Game/Totalled/Audio, 1 and 2 are the folders B and C under it. A sound the chosen folder does not hold comes
+	 * from the original, so a set only has to replace what it wants to.
+	 * -TotalledMusicStyle=<n> and -TotalledSoundStyle=<n> override both for a test run.
+	 */
+	void SetStyles(int32 Music, int32 Sounds);
+	int32 GetMusicStyle() const { return MusicStyle; }
+	int32 GetSoundStyle() const { return SoundStyle; }
+	FTotalledAudioStyleDelegate OnStylesChanged;
+
 	/** For the options self-test: the volume the audio device has worked out for each class right now. */
 	FString DescribeVolumes() const;
 
@@ -69,4 +82,7 @@ private:
 	TObjectPtr<USoundAttenuation> Attenuation;
 
 	TMap<FName, double> LastPlayed;
+
+	int32 MusicStyle = 0;
+	int32 SoundStyle = 0;
 };

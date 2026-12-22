@@ -10,6 +10,9 @@
 #include "AudioDeviceManager.h"
 #include "Engine/Engine.h"
 #include "Sound/AudioSettings.h"
+#include "Misc/CommandLine.h"
+#include "Misc/PackageName.h"
+#include "Misc/Parse.h"
 #include "Totalled.h"
 
 UTotalledAudio* UTotalledAudio::Get(const UObject* WorldContext)
@@ -24,8 +27,25 @@ USoundBase* UTotalledAudio::Find(FName Name)
 	{
 		return *Found;
 	}
-	const FString Path = FString::Printf(TEXT("/Game/Totalled/Audio/%s.%s"), *Name.ToString(), *Name.ToString());
-	USoundBase* Sound = LoadObject<USoundBase>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	const FString Base = Name.ToString();
+	const int32 Style = Base.StartsWith(TEXT("music_")) ? MusicStyle : SoundStyle;
+	USoundBase* Sound = nullptr;
+	if (Style > 0)
+	{
+		// The chosen set first: folder B or C. What it does not hold comes from the original below.
+		const TCHAR Folder = Style == 1 ? TEXT('B') : TEXT('C');
+		const FString Package = FString::Printf(TEXT("/Game/Totalled/Audio/%c/%s"), Folder, *Base);
+		if (FPackageName::DoesPackageExist(Package))
+		{
+			Sound = LoadObject<USoundBase>(nullptr, *FString::Printf(TEXT("%s.%s"), *Package, *Base), nullptr, LOAD_NoWarn | LOAD_Quiet);
+		}
+		UE_LOG(LogTotalled, Display, TEXT("Audio: %s %s"), *Base, Sound ? *FString::Printf(TEXT("from set %c"), Folder) : TEXT("from the original set"));
+	}
+	if (!Sound)
+	{
+		const FString Path = FString::Printf(TEXT("/Game/Totalled/Audio/%s.%s"), *Base, *Base);
+		Sound = LoadObject<USoundBase>(nullptr, *Path, nullptr, LOAD_NoWarn | LOAD_Quiet);
+	}
 	if (Sound && VolumeMix)
 	{
 		// Every sound goes through here, so this is where each one learns whether the music or the effects volume scales it.
@@ -33,6 +53,39 @@ USoundBase* UTotalledAudio::Find(FName Name)
 	}
 	Cache.Add(Name, Sound);
 	return Sound;
+}
+
+void UTotalledAudio::SetStyles(int32 Music, int32 Sounds)
+{
+	static int32 ForcedMusic = -2;
+	static int32 ForcedSounds = -2;
+	if (ForcedMusic == -2)
+	{
+		ForcedMusic = ForcedSounds = -1;
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledMusicStyle="), ForcedMusic);
+		FParse::Value(FCommandLine::Get(), TEXT("TotalledSoundStyle="), ForcedSounds);
+	}
+	Music = FMath::Clamp(ForcedMusic >= 0 ? ForcedMusic : Music, 0, 2);
+	Sounds = FMath::Clamp(ForcedSounds >= 0 ? ForcedSounds : Sounds, 0, 2);
+	if (Music == MusicStyle && Sounds == SoundStyle)
+	{
+		return;
+	}
+	// Forget what the old choice resolved to, so the next Find looks in the new folder.
+	const bool bMusicChanged = Music != MusicStyle;
+	const bool bSoundsChanged = Sounds != SoundStyle;
+	for (auto It = Cache.CreateIterator(); It; ++It)
+	{
+		const bool bIsMusic = It.Key().ToString().StartsWith(TEXT("music_"));
+		if (bIsMusic ? bMusicChanged : bSoundsChanged)
+		{
+			It.RemoveCurrent();
+		}
+	}
+	MusicStyle = Music;
+	SoundStyle = Sounds;
+	UE_LOG(LogTotalled, Display, TEXT("Audio: styles music=%d sounds=%d"), MusicStyle, SoundStyle);
+	OnStylesChanged.Broadcast();
 }
 
 void UTotalledAudio::EnsureMix()

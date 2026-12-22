@@ -194,7 +194,9 @@ namespace
 		HeaderReplay,
 		Binding,
 		ResetControls,
-		NewSession
+		NewSession,
+		MusicStyle,
+		SoundStyle
 	};
 
 	enum EOptPage : int32
@@ -491,8 +493,9 @@ void ATotalledGameMode::TickOptions(float Dt)
 		}
 		return;
 	}
-	if (Phase != ETotalledPhase::Menu)
+	if (Phase != ETotalledPhase::Menu && !bPauseOpen)
 	{
+		// Away from the main menu the options only exist inside the pause menu.
 		SetOptionsOpen(false);
 		return;
 	}
@@ -750,6 +753,8 @@ void ATotalledGameMode::BuildOptionsRows()
 		Add(EOptRow::Master, TEXT("MASTER VOLUME"), FString::FromInt(S.MasterVolume), S.MasterVolume / 100.0f);
 		Add(EOptRow::Music, TEXT("MUSIC VOLUME"), FString::FromInt(S.MusicVolume), S.MusicVolume / 100.0f);
 		Add(EOptRow::SoundEffects, TEXT("EFFECTS VOLUME"), FString::FromInt(S.EffectsVolume), S.EffectsVolume / 100.0f);
+		Add(EOptRow::MusicStyle, TEXT("MUSIC"), FTotalledSettings::MusicStyleName(S.MusicStyle));
+		Add(EOptRow::SoundStyle, TEXT("SOUND EFFECTS"), FTotalledSettings::SoundStyleName(S.SoundStyle));
 		AddButton(EOptRow::ResetAudio, TEXT("RESET TO DEFAULTS"), TEXT("RESET"));
 		break;
 	case PageGameplay:
@@ -818,7 +823,9 @@ void ATotalledGameMode::BuildOptionsRows()
 		case EOptRow::Master: H.Help = TEXT("EVERYTHING YOU HEAR."); break;
 		case EOptRow::Music: H.Help = TEXT("THE SOUNDTRACK."); break;
 		case EOptRow::SoundEffects: H.Help = TEXT("ENGINES, CRASHES, BLASTS AND THE MENU SOUNDS."); break;
-		case EOptRow::ResetAudio: H.Help = TEXT("ALL THREE VOLUMES BACK TO 100."); break;
+		case EOptRow::MusicStyle: H.Help = TEXT("THREE SOUNDTRACKS TO CHOOSE FROM. THE MUSIC CHANGES AS YOU PICK."); break;
+		case EOptRow::SoundStyle: H.Help = TEXT("THREE SETS OF SCORING, MENU AND ENGINE SOUNDS. CRASHES AND BLASTS STAY THE SAME."); break;
+		case EOptRow::ResetAudio: H.Help = TEXT("VOLUMES BACK TO 100, AND THE FIRST MUSIC AND SOUND SET."); break;
 		case EOptRow::Units: H.Help = TEXT("THE SPEEDO AND EVERY SPEED IN THE SCORING."); break;
 		case EOptRow::Vibration: H.Help = TEXT("CONTROLLER RUMBLE ON CRASHES AND BLASTS."); break;
 		case EOptRow::Shake: H.Help = TEXT("HOW HARD THE CAMERA SHAKES ON IMPACTS AND EXPLOSIONS."); break;
@@ -983,6 +990,14 @@ void ATotalledGameMode::ChangeOptionValue(int32 Step)
 		S.EffectsVolume = FMath::Clamp(S.EffectsVolume + Step * 10, 0, 100);
 		bWorld = true;
 		break;
+	case EOptRow::MusicStyle:
+		S.MusicStyle = (S.MusicStyle + (Step < 0 ? -1 : 1) + FTotalledSettings::NumAudioStyles) % FTotalledSettings::NumAudioStyles;
+		bWorld = true;
+		break;
+	case EOptRow::SoundStyle:
+		S.SoundStyle = (S.SoundStyle + (Step < 0 ? -1 : 1) + FTotalledSettings::NumAudioStyles) % FTotalledSettings::NumAudioStyles;
+		bWorld = true;
+		break;
 	case EOptRow::Units:
 		S.bKmh = !S.bKmh;
 		break;
@@ -1026,6 +1041,14 @@ void ATotalledGameMode::ChangeOptionValue(int32 Step)
 	}
 	// Show what the setting does straight away.
 	const EOptRow Kind = O.Rows[H.Row].Kind;
+	if (Kind == EOptRow::SoundStyle)
+	{
+		// A taste of the set just picked.
+		if (UTotalledAudio* Audio = UTotalledAudio::Get(this))
+		{
+			Audio->Play2D(TEXT("tally_item_big"));
+		}
+	}
 	if (Kind == EOptRow::Vibration && S.bVibration)
 	{
 		Rumble(0.6f, 0.25f);
