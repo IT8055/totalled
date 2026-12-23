@@ -351,6 +351,8 @@ void AVoxelVehicle::StartDriven(float InitialSpeed)
 	Body->IgnoreDamageFromTag = NAME_None;
 	bIsPlayer = true;
 	Health = 100.0f;
+	LastKnockTime = -10.0f;
+	LastKnockDv = 0.0f;
 	BoostFuel = 1.0f;
 	PadHold = 0.0f;
 	PadEase = 0.0f;
@@ -1049,10 +1051,37 @@ void AVoxelVehicle::HandleBodyImpact(UVoxelBodyComponent* InBody, AActor* Other,
 		// Health counts the size of the knock, not how much a heavy vehicle's own weight shrugs it off: a bus is written
 		// off by the same impulse as a car (more with DamageScale), it just keeps its momentum afterwards.
 		const float HitDv = DriveTune.HitMassRef > 0.0f ? Impulse / DriveTune.HitMassRef : DeltaV;
-		if (HitDv > 60.0f)
+		// Knocks and scrapes chip the health away; only a big hit writes the car off in one go. Below about 5 km/h of
+		// sudden speed change nothing is lost, and the coupe is written off by about 55 km/h. Contacts that follow each
+		// other within a quarter of a second (one scrape along a car, a bounce) count as one knock: only the part that is
+		// harder than the knock already counted does more damage.
+		auto Loss = [this](float Dv) { return FMath::Max(0.0f, Dv - 150.0f) * 0.075f * DriveTune.DamageScale; };
+		const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+		float Lost = 0.0f;
+		if (Now - LastKnockTime < 0.25f)
 		{
-			// About 30 km/h of sudden speed change writes the car off in one go.
-			Health -= HitDv * 0.12f * DriveTune.DamageScale;
+			if (HitDv > LastKnockDv)
+			{
+				Lost = Loss(HitDv) - Loss(LastKnockDv);
+				LastKnockDv = HitDv;
+			}
+		}
+		else
+		{
+			Lost = Loss(HitDv);
+			LastKnockDv = HitDv;
+		}
+		if (HitDv > 150.0f)
+		{
+			LastKnockTime = Now;
+		}
+		if (Lost > 0.0f)
+		{
+			Health -= Lost;
+			if (bIsPlayer && Lost >= 1.0f)
+			{
+				UE_LOG(LogTotalled, Display, TEXT("PLAYER KNOCK dv=%.0f lost=%.1f health=%.1f"), HitDv, Lost, FMath::Max(Health, 0.0f));
+			}
 			if (Health <= 0.0f)
 			{
 				Health = 0.0f;

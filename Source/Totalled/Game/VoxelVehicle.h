@@ -205,6 +205,9 @@ private:
 	// Driven state
 	float SteerAngle = 0.0f;
 	float Health = 100.0f;
+	/** The last knock that counted: when, and how hard (cm/s), so one scrape is not counted again every frame. */
+	float LastKnockTime = -10.0f;
+	float LastKnockDv = 0.0f;
 	float BoostFuel = 1.0f;
 	bool bBoosting = false;
 	int32 GroundedWheels = 0;

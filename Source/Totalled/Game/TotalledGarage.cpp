@@ -88,9 +88,11 @@ namespace
 			FGarageVehicle V = Make(TEXT("motorbike"), TEXT("MOTORBIKE"), TEXT("BIKE"), TEXT("motorbike"), TEXT("seaside"), TEXT("PLATINUM"), TEXT("FAST, TINY, BREAKABLE. THREAD THE GAPS."));
 			FPlayerTune& T = V.Tune;
 			T.TopSpeed = 6200.0f; T.BoostTopSpeed = 7600.0f; T.EngineAccel = 1700.0f; T.BoostAccel = 2800.0f;
-			T.MaxCornering = 3600.0f; T.YawGain = 11.0f; T.SteerRate = 22.0f; T.DamageScale = 1.6f; T.HitMassRef = 1250.0f;
+			T.MaxCornering = 3600.0f; T.YawGain = 11.0f; T.SteerRate = 22.0f; T.DamageScale = 1.0f; T.HitMassRef = 0.0f;
 			T.ComDrop = 8.0f; T.GripHeight = 50.0f;
-			T.CamBack = 430.0f; T.CamUp = 190.0f; T.CamAhead = 300.0f; T.CamLookZ = 80.0f;
+			// Further back and higher than the coupe: the bike is lower than every car around it, so a low camera
+			// sees nothing but the back of the car in front.
+			T.CamBack = 680.0f; T.CamUp = 380.0f; T.CamAhead = 620.0f; T.CamLookZ = 60.0f;
 			T.BlastScale = 2.0f; T.Downforce = 0.00002f; T.OutriggerClearance = 12.0f;
 			T.bBike = true;
 			T.RiderModel = FName(TEXT("rider_01_sit"));
