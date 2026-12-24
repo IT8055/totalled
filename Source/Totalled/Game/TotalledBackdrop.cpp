@@ -1489,7 +1489,12 @@ namespace
 			{
 				for (const FVector2D& R : Rows)
 				{
-					const FBox2D B(FVector2D(C.X, R.X), FVector2D(C.Y, R.Y));
+					// The first and last blocks run over the zone's edges. Trimmed to it, or a shallow zone would get no sheds at all.
+					const FBox2D B(FVector2D(FMath::Max(C.X, Ctx.LMin.X), FMath::Max(R.X, Ctx.LMin.Y)), FVector2D(FMath::Min(C.Y, Ctx.LMax.X), FMath::Min(R.Y, Ctx.LMax.Y)));
+					if (B.Max.X - B.Min.X < 1800.0 || B.Max.Y - B.Min.Y < 1800.0)
+					{
+						continue;
+					}
 					TArray<FBox2D> Lots;
 					SplitLots(Ctx.R, B, Lot, Lots);
 					for (const FBox2D& L : Lots)
@@ -1505,6 +1510,8 @@ namespace
 						const double Hgt = RandIn(Ctx.R, Height);
 						if (!PlaceBuilding(&Ctx, Shed, bSmall ? EBdKind::Unit : EBdKind::Shed, Hgt, MBuild | MTaken, Z.bCollide))
 						{
+							// Something is in the way: smaller sheds on what is left of the plot.
+							PlaceSplitting(Ctx, Shed, bSmall ? EBdKind::Unit : EBdKind::Shed, Hgt, false);
 							continue;
 						}
 						if (!bSmall && DetailFor(Shed.C) < 2)

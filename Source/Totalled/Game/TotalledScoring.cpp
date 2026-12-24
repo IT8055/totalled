@@ -1135,6 +1135,8 @@ void FTotalledScoring::TickRun(float GameDt, float RealDt)
 	}
 	PrevPlayerPos = Pos;
 	bHavePrev = true;
+	// A ramp can throw the car straight through a wreck token before it is a wreck: that counts.
+	ScanWreckTokens();
 
 	// Wrong side: at speed, inside a lane that runs the other way.
 	const FVector Fwd = Player->GetActorForwardVector();
@@ -1249,7 +1251,8 @@ void FTotalledScoring::ScanWreckTokens()
 	{
 		return;
 	}
-	if (Player->GetMode() != EVehicleMode::Wreck || Player->HasExploded())
+	const bool bDriven = Player->GetMode() == EVehicleMode::Driven;
+	if ((!bDriven && Player->GetMode() != EVehicleMode::Wreck) || Player->HasExploded())
 	{
 		bHavePrevWreck = false;
 		return;
@@ -1257,8 +1260,8 @@ void FTotalledScoring::ScanWreckTokens()
 	const FVector Pos = Player->Body->Bounds.Origin;
 	if (bHavePrevWreck)
 	{
-		// Generous: wrecks tumble, and a bus is far bigger than a coupe.
-		const float Reach = 420.0f + Player->Body->Bounds.SphereRadius * 0.5f;
+		// Generous: wrecks tumble, and a bus is far bigger than a coupe. A car under control has to come closer.
+		const float Reach = (bDriven ? 230.0f : 420.0f) + Player->Body->Bounds.SphereRadius * 0.5f;
 		TArray<FVector> Got;
 		if (Wreck.Scan(PrevWreckPos, Pos, Reach, Got) > 0)
 		{
@@ -1272,8 +1275,8 @@ void FTotalledScoring::ScanWreckTokens()
 				{
 					PopupCallback(At, TEXT("MULTIPLIER +1"), 0, 2);
 				}
-				UE_LOG(LogTotalled, Display, TEXT("WRECKTOKEN collected %d/%d at pileup_t=%.2f, wreck %.1f m from the token"),
-					Have, Wreck.Total(), PileupAge, FVector::Dist(Pos, At) / 100.0f);
+				UE_LOG(LogTotalled, Display, TEXT("WRECKTOKEN collected %d/%d at pileup_t=%.2f, %s %.1f m from the token"),
+					Have, Wreck.Total(), PileupAge, bDriven ? TEXT("still driving,") : TEXT("wreck"), FVector::Dist(Pos, At) / 100.0f);
 			}
 		}
 	}

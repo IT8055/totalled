@@ -9364,29 +9364,46 @@
 "pickups":[{"type":"wreck_mult","pos":[62,-4.5,2.5]},{"type":"wreck_mult","pos":[22,6,2.5]}]
 ,"backdrop": {
   "seed": 21,
+  "paint_over": ["dirt"],
   "keep_out": [
-   {"rect": [-592, 68, -428, 142]}, {"rect": [-412, 58, -248, 127]}, {"rect": [-232, 42, -88, 137]}, {"rect": [-82, 46, 122, 137]},
-   {"rect": [258, 46, 432, 142]}, {"rect": [-562, -142, -498, -73]}, {"rect": [248, -142, 422, -48]}, {"rect": [438, -142, 592, -48]},
+   {"circle": [35, -8, 58]},
    {"rect": [148, 76, 217, 114]}
   ],
   "streets": [
    {"from": [595, 0], "to": [1700, 0], "width_m": 30, "pavement_m": 0, "dashes": false},
    {"from": [-595, 24], "to": [-1700, 24], "width_m": 30, "pavement_m": 0, "dashes": false},
-   {"from": [-1600, 205], "to": [1600, 205], "width_m": 6.5, "pavement_m": 0},
+   {"from": [-1600, 205], "to": [1600, 205], "width_m": 6.5, "pavement_m": 2},
    {"from": [-560, -113], "to": [-960, -473], "width_m": 7, "pavement_m": 0},
    {"from": [-960, -473], "to": [-1600, -473], "width_m": 7, "pavement_m": 2},
-   {"from": [620, -215], "to": [1600, -215], "width_m": 7, "pavement_m": 2},
-   {"from": [700, -215], "to": [700, -900], "width_m": 7, "pavement_m": 2},
-   {"from": [420, 205], "to": [420, 900], "width_m": 7, "pavement_m": 0}
+   {"from": [-540, -166], "to": [1600, -166], "width_m": 7, "pavement_m": 2},
+   {"from": [700, -166], "to": [700, -900], "width_m": 7, "pavement_m": 2},
+   {"from": [420, 205], "to": [420, 900], "width_m": 7, "pavement_m": 2}
   ],
   "zones": [
-   {"rect": [-1000, 225, -420, 520], "style": "woodland", "spacing_m": 10, "density": 0.85, "seed": 1},
-   {"rect": [-300, -460, 180, -170], "style": "woodland", "spacing_m": 10, "density": 0.8, "seed": 2},
-   {"rect": [900, 300, 1400, 650], "style": "woodland", "spacing_m": 11, "density": 0.8, "seed": 3},
-   {"rect": [440, 225, 1300, 620], "style": "sheds", "height_m": [11, 16], "block_m": [140, 220], "lot_m": [90, 170], "street_m": 12, "palette": "industrial", "seed": 4},
-   {"rect": [620, -900, 1400, -170], "style": "industrial", "height_m": [6, 10], "street_m": 10, "palette": "industrial", "seed": 5},
+   {"rect": [-600, 60, -420, 200], "style": "houses", "palette": "brick", "density": 0.85, "seed": 11},
+   {"rect": [-416, 48, -240, 200], "style": "terraces", "height_m": [6, 9], "palette": "brick", "seed": 12},
+   {"rect": [-234, 46, -90, 200], "style": "offices", "height_m": [12, 28], "block_m": [45, 70], "lot_m": [24, 42], "street_m": 10, "palette": "city", "seed": 13},
+   {"rect": [-84, 46, 146, 140], "style": "sheds", "height_m": [9, 13], "block_m": [80, 95], "lot_m": [48, 80], "street_m": 10, "palette": "industrial", "seed": 14},
+   {"rect": [-84, 146, 146, 198], "style": "car_park", "density": 0.8, "seed": 15},
+   {"rect": [222, 46, 600, 200], "style": "sheds", "height_m": [11, 16], "block_m": [70, 150], "lot_m": [70, 130], "street_m": 12, "palette": "industrial", "seed": 16},
+   {"rect": [606, 24, 1500, 198], "style": "sheds", "height_m": [11, 17], "palette": "industrial", "density": 0.85, "seed": 17},
+   {"rect": [-1400, 46, -606, 198], "style": "houses", "palette": "brick", "density": 0.7, "seed": 18},
+   {"rect": [-470, -160, -215, -44], "style": "industrial", "height_m": [6, 10], "block_m": [40, 55], "street_m": 9, "palette": "industrial", "seed": 19},
+   {"rect": [-210, -160, 140, -72], "style": "city_block", "height_m": [11, 26], "block_m": [50, 80], "lot_m": [18, 34], "street_m": 10, "palette": "city", "seed": 20},
+   {"rect": [145, -160, 600, -38], "style": "sheds", "height_m": [10, 16], "block_m": [80, 120], "lot_m": [60, 120], "street_m": 12, "palette": "industrial", "seed": 21},
+   {"rect": [-600, 212, -70, 520], "style": "houses", "palette": "brick", "density": 0.85, "seed": 22},
+   {"rect": [-64, 212, 412, 400], "style": "terraces", "height_m": [6, 9], "palette": "brick", "seed": 23},
+   {"rect": [-64, 406, 412, 640], "style": "flats", "height_m": [18, 42], "density": 0.8, "palette": "city", "seed": 24},
+   {"rect": [428, 212, 1300, 620], "style": "sheds", "height_m": [11, 16], "block_m": [140, 220], "lot_m": [90, 170], "street_m": 12, "palette": "industrial", "seed": 4},
+   {"rect": [-540, -460, -310, -174], "style": "houses", "palette": "brick", "density": 0.85, "seed": 25},
+   {"rect": [-304, -460, -40, -174], "style": "terraces", "height_m": [6, 9], "palette": "brick", "seed": 26},
+   {"rect": [-34, -460, 230, -174], "style": "flats", "height_m": [18, 45], "density": 0.8, "palette": "city", "seed": 27},
+   {"rect": [236, -460, 690, -174], "style": "industrial", "height_m": [7, 12], "street_m": 10, "palette": "industrial", "seed": 28},
+   {"rect": [710, -900, 1400, -174], "style": "industrial", "height_m": [6, 10], "street_m": 10, "palette": "industrial", "seed": 5},
    {"rect": [-1500, -900, -620, -170], "style": "houses", "street_m": 9, "palette": "brick", "seed": 6},
    {"rect": [-1500, -1100, -620, -900], "style": "terraces", "height_m": [6, 9], "palette": "brick", "seed": 7},
+   {"rect": [-1000, 540, -420, 760], "style": "woodland", "spacing_m": 12, "density": 0.8, "seed": 1},
+   {"rect": [-600, -760, 180, -480], "style": "woodland", "spacing_m": 13, "density": 0.75, "seed": 2},
    {"rect": [-1600, 700, 1600, 1500], "style": "turbines", "spacing_m": 280, "height_m": [70, 90], "density": 0.8, "seed": 8},
    {"rect": [-1600, 36, 1600, 1500], "style": "fields", "block_m": [90, 240], "density": 0.5, "seed": 9},
    {"rect": [-1600, -1500, 1600, -40], "style": "fields", "block_m": [90, 240], "density": 0.5, "seed": 10}
@@ -9394,13 +9411,19 @@
   "pieces": [
    {"type": "pylons", "pos": [-1500, -620], "to": [1500, -760], "count": 13, "size_m": [0, 0, 44]},
    {"type": "church", "pos": [-1050, -640], "yaw": 90, "seed": 1},
-   {"type": "water_tower", "pos": [560, -330], "size_m": [0, 0, 32], "color": [210, 214, 206]},
+   {"type": "church", "pos": [-330, 330], "yaw": 0, "palette": "stone", "seed": 3},
+   {"type": "water_tower", "pos": [300, -480], "size_m": [0, 0, 34], "color": [210, 214, 206]},
+   {"type": "gasholder", "pos": [470, -300], "seed": 4},
+   {"type": "chimney", "pos": [380, -240], "size_m": [0, 0, 62], "seed": 5},
+   {"type": "crane", "pos": [-20, 425], "size_m": [0, 0, 60], "seed": 6},
+   {"type": "mast", "pos": [640, 430], "size_m": [0, 0, 85], "seed": 7},
    {"type": "chimney", "pos": [1150, -520], "size_m": [0, 0, 70], "seed": 2}
   ],
   "horizon": [
-   {"style": "hills", "radius_m": 2200, "depth_m": 900, "height_m": [40, 120], "count": 46, "seed": 1, "ground": "pasture"},
-   {"style": "trees", "radius_m": 1650, "depth_m": 300, "height_m": [10, 18], "count": 260, "seed": 2},
-   {"style": "town", "radius_m": 1700, "depth_m": 300, "arc": [-35, 35], "height_m": [8, 14], "count": 70, "palette": "brick", "seed": 3}
+   {"style": "hills", "radius_m": 2300, "depth_m": 900, "height_m": [40, 120], "count": 46, "seed": 1, "ground": "pasture"},
+   {"style": "skyline", "radius_m": 1650, "depth_m": 450, "arc": [-26, 26], "height_m": [35, 130], "count": 80, "palette": "city", "seed": 4},
+   {"style": "trees", "radius_m": 1650, "depth_m": 300, "arc": [30, 330], "height_m": [10, 18], "count": 200, "seed": 2},
+   {"style": "town", "radius_m": 1600, "depth_m": 350, "arc": [-60, 60], "height_m": [8, 16], "count": 110, "palette": "brick", "seed": 3}
   ]
  }
 }

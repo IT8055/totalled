@@ -30,6 +30,9 @@ public:
 
 	int32 NumPads() const { return Pads.Num(); }
 
+	/** A new attempt: every pad is ready again. The level clock restarts with it, so an old hit time means nothing. */
+	void ResetAttempt();
+
 	/** Fired when the player's car crosses a pad. */
 	FBoostPadHit OnHit;
 

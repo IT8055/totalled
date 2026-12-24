@@ -153,6 +153,15 @@ void ATotalledBoostPads::Build(ATotalledLevel* InLevel)
 	UE_LOG(LogTotalled, Display, TEXT("BoostPads: %d pads built for level %s"), Pads.Num(), *Def.Id);
 }
 
+void ATotalledBoostPads::ResetAttempt()
+{
+	for (FPad& Pad : Pads)
+	{
+		Pad.LastHitTime = -100.0f;
+	}
+	bHavePrev = false;
+}
+
 bool ATotalledBoostPads::Crosses(const FPad& Pad, const FVector& From, const FVector& To) const
 {
 	if (FMath::Abs(From.Z - Pad.Z) > 260.0 && FMath::Abs(To.Z - Pad.Z) > 260.0)

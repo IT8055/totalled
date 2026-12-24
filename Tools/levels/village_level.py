@@ -837,6 +837,14 @@ L["backdrop"] = {
         {"rect": [10, 160, 240, 300], "style": "houses", "palette": "rural", "density": 0.8, "seed": 2},
         {"rect": [-210, -170, -128, -30], "style": "houses", "palette": "brick", "density": 0.8, "seed": 3},
         {"rect": [60, -320, 260, -165], "style": "houses", "palette": "rural", "density": 0.8, "seed": 4},
+        {"rect": [-126, -330, -10, -104], "style": "houses", "palette": "rural", "density": 0.85, "seed": 20},
+        {"rect": [64, 26, 260, 158], "style": "houses", "palette": "rural", "density": 0.8, "seed": 21},
+        {"rect": [64, -163, 260, -26], "style": "houses", "palette": "brick", "density": 0.8, "seed": 22},
+        # Houses strung out along the lane in from the fields, and a new estate beyond the village's back gardens.
+        {"rect": [-440, 40, -214, 170], "style": "houses", "palette": "rural", "density": 0.7, "seed": 23},
+        {"rect": [-430, -170, -214, -22], "style": "houses", "palette": "rural", "density": 0.7, "seed": 24},
+        {"rect": [-440, 176, -214, 320], "style": "terraces", "palette": "brick", "height_m": [6, 9], "density": 0.8, "seed": 25},
+        {"rect": [-210, -320, -132, -176], "style": "terraces", "palette": "brick", "height_m": [6, 9], "density": 0.8, "seed": 26},
         # The next village along the lane, round its own crossroads.
         {"rect": [1000, -260, 1400, 220], "style": "houses", "palette": "rural", "density": 0.85, "seed": 5},
         # Woods and copses.
@@ -847,11 +855,10 @@ L["backdrop"] = {
         {"circle": [-380, -700, 90], "style": "woodland", "spacing_m": 12, "seed": 10},
         {"circle": [260, 820, 100], "style": "woodland", "spacing_m": 13, "seed": 11},
         {"circle": [-1600, 200, 160], "style": "woodland", "spacing_m": 16, "seed": 12},
-        # The level's own fields east of the village, given crops and hedges (no farms).
-        {"rect": [64, 30, 260, 160], "style": "fields", "density": 0, "block_m": [50, 120], "seed": 18},
-        {"rect": [64, -160, 260, -30], "style": "fields", "density": 0, "block_m": [50, 120], "seed": 19},
-        # Fields everywhere else, the level's own bare grass included, with the odd farm.
-        {"rect": [-840, -320, -215, 330], "style": "fields", "density": 0.2, "seed": 13},
+        # Copses along the lane, then fields everywhere else, the level's own bare grass included, with the odd farm.
+        {"circle": [-560, 110, 45], "style": "woodland", "spacing_m": 9, "seed": 27},
+        {"circle": [-520, -70, 50], "style": "woodland", "spacing_m": 9, "seed": 28},
+        {"rect": [-840, -320, -215, 330], "style": "fields", "density": 0.5, "block_m": [70, 150], "seed": 13},
         {"rect": [-2000, 330, 2000, 1500], "style": "fields", "density": 0.6, "seed": 14},
         {"rect": [-2000, -1500, 2000, -320], "style": "fields", "density": 0.6, "seed": 15},
         {"rect": [-2000, -320, -840, 330], "style": "fields", "density": 0.6, "seed": 16},
@@ -859,6 +866,9 @@ L["backdrop"] = {
     ],
     "pieces": [
         {"type": "church", "pos": [1230, -45], "yaw": 90, "palette": "stone", "size_m": [32, 12, 40], "seed": 1},
+        {"type": "church", "pos": [-330, -230], "yaw": 0, "palette": "stone", "size_m": [30, 12, 34], "seed": 5},
+        {"type": "water_tower", "pos": [-290, 345], "size_m": [0, 0, 30], "seed": 6},
+        {"type": "silos", "pos": [-600, -120], "yaw": 0, "size_m": [26, 9, 16], "seed": 7},
         {"type": "water_tower", "pos": [-1250, 760], "size_m": [0, 0, 32], "seed": 2},
         {"type": "pylons", "pos": [-1950, -1050], "to": [1950, -1250], "count": 14, "seed": 3},
         {"type": "mast", "pos": [950, 1250], "size_m": [0, 0, 75], "seed": 4},

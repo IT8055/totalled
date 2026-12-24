@@ -67,6 +67,9 @@ namespace
 {
 	/** -TotalledAutoSwerve=<s>: the unattended driver turns hard across the road at this level time, for a crash far from the pack. */
 	float GAutoSwerveAt = -1.0f;
+	/** -TotalledRetryLate=<s>: with -TotalledHoldRestart, the unattended driver sets off this much later on the second attempt. */
+	float GRetryLate = 0.0f;
+	bool bTestRetry = false;
 	/** -TotalledCam=back,up,ahead,lookz: try a chase camera without rebuilding. */
 	float GCamTry[4] = {0.0f, 0.0f, 0.0f, 0.0f};
 	bool bCamTry = false;
@@ -82,6 +85,7 @@ void ATotalledGameMode::StartPlay()
 	Super::StartPlay();
 
 	FParse::Value(FCommandLine::Get(), TEXT("TotalledAutoSwerve="), GAutoSwerveAt);
+	FParse::Value(FCommandLine::Get(), TEXT("TotalledRetryLate="), GRetryLate);
 	bCamLog = FParse::Param(FCommandLine::Get(), TEXT("TotalledCamLog"));
 	bWreckSeek = FParse::Param(FCommandLine::Get(), TEXT("TotalledWreckSeek"));
 	FString CamTry;
@@ -602,9 +606,10 @@ void ATotalledGameMode::PollInput()
 	if (bAuto)
 	{
 		// Unattended test drive: flat out along the lane the car starts in.
-		In.Throttle = 1.0f;
+		const bool bSetOff = !bTestRetry || Phase != ETotalledPhase::Run || PhaseTime >= GRetryLate;
+		In.Throttle = bSetOff ? 1.0f : 0.0f;
 		In.Steer = 0.0f;
-		In.bBoost = true;
+		In.bBoost = bSetOff;
 		In.bConfirm = (Phase == ETotalledPhase::Pileup);
 		if (bWreckSeek && Scoring.IsValid() && Scoring->WreckTokensLeft() > 0 && PileupGameTime < 12.0f)
 		{
@@ -805,6 +810,7 @@ void ATotalledGameMode::Tick(float DeltaSeconds)
 			{
 				RestartHold = 0.0f;
 				bRestartLatched = true;
+				bTestRetry = TestRestartAt >= 0.0f;
 				TestRestartAt = -1.0f;
 				UE_LOG(LogTotalled, Display, TEXT("Restart: held for %.1f s in phase %d, restarting the attempt"), HoldSeconds, static_cast<int32>(Phase));
 				AfterLoadingNotice(TEXT("RESTARTING..."), false, [this]() { StartAttempt(); });

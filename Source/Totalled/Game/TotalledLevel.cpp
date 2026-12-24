@@ -409,6 +409,10 @@ void ATotalledLevel::ResetLevel()
 	}
 	Peds.Reset();
 	Threats.Reset();
+	if (IsValid(BoostPads))
+	{
+		BoostPads->ResetAttempt();
+	}
 
 	if (UVoxelWorldSubsystem* VW = UVoxelWorldSubsystem::Get(this))
 	{

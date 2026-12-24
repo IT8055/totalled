@@ -478,8 +478,8 @@ L["targets"] = {"bronze": 11000000, "silver": 22000000, "gold": 36000000, "plati
 FAR = 1700.0
 L["backdrop"] = {
     "seed": 41,
-    # The crossing, the railway curves and the yards around them stay as they are.
-    "keep_out": [{"rect": [CX - 140.0, -153.0, QX + 75.0, 153.0]}],
+    # The crossing itself stays open, for the crash and the cameras. The railway is a lane, so it is kept clear anyway.
+    "keep_out": [{"rect": [CX - 40.0, -46.0, QX + 40.0, 46.0]}],
     "streets": [
         {"from": [-ROAD_END, 0], "to": [-FAR, 0], "width_m": 14, "pavement_m": 3},
         {"from": [ROAD_END, 0], "to": [FAR, 0], "width_m": 14, "pavement_m": 3},
@@ -501,7 +501,18 @@ L["backdrop"] = {
         {"rect": [-614, 52, CX - 140, 121], "style": "containers", "ground": "none", "seed": 1},
         {"rect": [-614, -88, CX - 140, -30], "style": "containers", "ground": "none", "height_m": [5, 8], "seed": 2},
         {"rect": [QX + 75, 26, 614, 104], "style": "containers", "ground": "none", "seed": 3},
-        {"rect": [QX + 75, -420, 614, -30], "style": "tanks", "ground": "none", "density": 0.6, "seed": 4},
+        # Round the crossing: transit sheds south of the road, stacks between the road and the quay, the tank farm and
+        # its works to the east, more sheds behind.
+        {"rect": [CX - 140, 26, QX + 75, 121], "style": "containers", "ground": "none", "seed": 18},
+        {"rect": [CX - 140, -155, QX - 9, -30], "style": "sheds", "ground": "none", "palette": "docks",
+         "height_m": [7, 12], "block_m": [30, 46], "lot_m": [24, 42], "street_m": 0, "seed": 19},
+        {"rect": [QX + 9, -200, QX + 285, -30], "style": "tanks", "ground": "none", "density": 0.9, "seed": 4},
+        {"rect": [QX + 290, -200, 614, -30], "style": "industrial", "ground": "none", "palette": "docks",
+         "height_m": [7, 12], "street_m": 10, "seed": 20},
+        {"rect": [CX - 140, -430, QX - 9, -165], "style": "sheds", "ground": "none", "palette": "docks",
+         "height_m": [11, 18], "block_m": [60, 90], "lot_m": [55, 90], "seed": 21},
+        {"rect": [QX + 9, -430, 614, -210], "style": "sheds", "ground": "none", "palette": "docks",
+         "height_m": [11, 18], "block_m": [60, 100], "lot_m": [60, 110], "seed": 22},
         # South of the railway, inside and beyond the level.
         {"rect": [-FAR, -420, CX - 140, -103], "style": "containers", "ground": "none", "density": 0.85, "seed": 5},
         # Along Dock Road beyond both ends.
@@ -536,6 +547,11 @@ L["backdrop"] = {
         {"type": "ship", "pos": [1000, 313], "yaw": 180, "size_m": [170], "seed": 4},
         {"type": "ship", "pos": [-210, 141], "yaw": 0, "size_m": [150], "color": [40, 50, 70], "seed": 5},
         {"type": "ship", "pos": [140, 215], "yaw": 172, "size_m": [90], "seed": 6},
+        # Landmarks behind the crossing: a grain terminal, a gasholder, a works chimney and yard cranes.
+        {"type": "silos", "pos": [40, -205], "yaw": 0, "size_m": [60, 16, 34], "seed": 5},
+        {"type": "gasholder", "pos": [330, -250], "seed": 6},
+        {"type": "chimney", "pos": [190, -235], "size_m": [0, 0, 58], "seed": 7},
+        {"type": "crane", "pos": [-40, -175], "size_m": [0, 0, 52], "seed": 8},
         # A grain terminal on the far quay, a chimney and a mast in the town, the church spire.
         {"type": "silos", "pos": [-1450, 420], "yaw": 0, "size_m": [70, 17, 38], "seed": 1},
         {"type": "chimney", "pos": [1350, -560], "size_m": [0, 0, 65], "seed": 2},

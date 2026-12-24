@@ -208,6 +208,13 @@ private:
 	/** The last knock that counted: when, and how hard (cm/s), so one scrape is not counted again every frame. */
 	float LastKnockTime = -10.0f;
 	float LastKnockDv = 0.0f;
+	/** Velocity just before that knock began, and at the last step, for how much speed the whole knock takes off. */
+	float KnockStartTime = -10.0f;
+	FVector KnockStartVel = FVector::ZeroVector;
+	FVector LastVel = FVector::ZeroVector;
+	void CountKnock(float HitDv);
+	/** The vehicle still on its lane that the car has just run into, if any, even with wreckage in between. */
+	AVoxelVehicle* FindRunInto() const;
 	float BoostFuel = 1.0f;
 	bool bBoosting = false;
 	int32 GroundedWheels = 0;

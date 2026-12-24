@@ -6919,6 +6919,98 @@
    },
    {
     "rect": [
+     -126,
+     -330,
+     -10,
+     -104
+    ],
+    "style": "houses",
+    "palette": "rural",
+    "density": 0.85,
+    "seed": 20
+   },
+   {
+    "rect": [
+     64,
+     26,
+     260,
+     158
+    ],
+    "style": "houses",
+    "palette": "rural",
+    "density": 0.8,
+    "seed": 21
+   },
+   {
+    "rect": [
+     64,
+     -163,
+     260,
+     -26
+    ],
+    "style": "houses",
+    "palette": "brick",
+    "density": 0.8,
+    "seed": 22
+   },
+   {
+    "rect": [
+     -440,
+     40,
+     -214,
+     170
+    ],
+    "style": "houses",
+    "palette": "rural",
+    "density": 0.7,
+    "seed": 23
+   },
+   {
+    "rect": [
+     -430,
+     -170,
+     -214,
+     -22
+    ],
+    "style": "houses",
+    "palette": "rural",
+    "density": 0.7,
+    "seed": 24
+   },
+   {
+    "rect": [
+     -440,
+     176,
+     -214,
+     320
+    ],
+    "style": "terraces",
+    "palette": "brick",
+    "height_m": [
+     6,
+     9
+    ],
+    "density": 0.8,
+    "seed": 25
+   },
+   {
+    "rect": [
+     -210,
+     -320,
+     -132,
+     -176
+    ],
+    "style": "terraces",
+    "palette": "brick",
+    "height_m": [
+     6,
+     9
+    ],
+    "density": 0.8,
+    "seed": 26
+   },
+   {
+    "rect": [
      1000,
      -260,
      1400,
@@ -7000,34 +7092,24 @@
     "seed": 12
    },
    {
-    "rect": [
-     64,
-     30,
-     260,
-     160
+    "circle": [
+     -560,
+     110,
+     45
     ],
-    "style": "fields",
-    "density": 0,
-    "block_m": [
-     50,
-     120
-    ],
-    "seed": 18
+    "style": "woodland",
+    "spacing_m": 9,
+    "seed": 27
    },
    {
-    "rect": [
-     64,
-     -160,
-     260,
-     -30
+    "circle": [
+     -520,
+     -70,
+     50
     ],
-    "style": "fields",
-    "density": 0,
-    "block_m": [
-     50,
-     120
-    ],
-    "seed": 19
+    "style": "woodland",
+    "spacing_m": 9,
+    "seed": 28
    },
    {
     "rect": [
@@ -7037,7 +7119,11 @@
      330
     ],
     "style": "fields",
-    "density": 0.2,
+    "density": 0.5,
+    "block_m": [
+     70,
+     150
+    ],
     "seed": 13
    },
    {
@@ -7100,6 +7186,48 @@
      40
     ],
     "seed": 1
+   },
+   {
+    "type": "church",
+    "pos": [
+     -330,
+     -230
+    ],
+    "yaw": 0,
+    "palette": "stone",
+    "size_m": [
+     30,
+     12,
+     34
+    ],
+    "seed": 5
+   },
+   {
+    "type": "water_tower",
+    "pos": [
+     -290,
+     345
+    ],
+    "size_m": [
+     0,
+     0,
+     30
+    ],
+    "seed": 6
+   },
+   {
+    "type": "silos",
+    "pos": [
+     -600,
+     -120
+    ],
+    "yaw": 0,
+    "size_m": [
+     26,
+     9,
+     16
+    ],
+    "seed": 7
    },
    {
     "type": "water_tower",

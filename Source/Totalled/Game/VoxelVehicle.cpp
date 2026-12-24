@@ -353,6 +353,8 @@ void AVoxelVehicle::StartDriven(float InitialSpeed)
 	Health = 100.0f;
 	LastKnockTime = -10.0f;
 	LastKnockDv = 0.0f;
+	KnockStartTime = -10.0f;
+	LastVel = GetActorForwardVector() * InitialSpeed;
 	BoostFuel = 1.0f;
 	PadHold = 0.0f;
 	PadEase = 0.0f;
@@ -670,6 +672,24 @@ void AVoxelVehicle::TickDriven(float Dt)
 	const FVector Vel = Body->GetPhysicsLinearVelocity();
 	const float FwdSpeed = (float)FVector::DotProduct(Vel, Fwd);
 	const float Gravity = -World->GetGravityZ();
+
+	// A car that crumples into something is stopped by a run of contacts, none of them hard on its own. So while a knock
+	// lasts, all the speed it has taken off so far counts as well (less what hard braking could have done by itself).
+	const float Speed = (float)Vel.Size();
+	const float KnockAge = World->GetTimeSeconds() - KnockStartTime;
+	if (World->GetTimeSeconds() - LastKnockTime < 0.25f)
+	{
+		const float Taken = (float)KnockStartVel.Size() - Speed - 2500.0f * KnockAge;
+		if (Taken > LastKnockDv)
+		{
+			CountKnock(Taken);
+			if (Mode != EVehicleMode::Driven)
+			{
+				return;
+			}
+		}
+	}
+	LastVel = Vel;
 
 	bBoosting = Input.bBoost && BoostFuel > 0.02f && Input.Throttle > 0.1f;
 	if (bBoosting)
@@ -1007,6 +1027,90 @@ void AVoxelVehicle::DetachWheel(int32 Index)
 	RebuildWheelSpheres(true);
 }
 
+AVoxelVehicle* AVoxelVehicle::FindRunInto() const
+{
+	const UWorld* World = GetWorld();
+	const FVector Dir = KnockStartVel.GetSafeNormal2D();
+	if (!World || !Body || Dir.IsNearlyZero())
+	{
+		return nullptr;
+	}
+	// From the middle of the car to a little beyond its nose, the way it was going when it hit.
+	const FVector From = Body->Bounds.Origin;
+	const FVector To = From + Dir * (GetHalfLength() + 120.0f);
+	const FCollisionShape Shape = FCollisionShape::MakeBox(FVector(20.0f, GetHalfWidth() * 0.8f, 40.0f));
+	FCollisionQueryParams Params(SCENE_QUERY_STAT(TotalledRunInto), false, this);
+	TArray<FHitResult> Hits;
+	World->SweepMultiByObjectType(Hits, From, To, Dir.ToOrientationQuat(), FCollisionObjectQueryParams(FCollisionObjectQueryParams::AllDynamicObjects), Shape, Params);
+	for (const FHitResult& Hit : Hits)
+	{
+		AVoxelVehicle* V = Cast<AVoxelVehicle>(Hit.GetActor());
+		if (V && V != this && V->GetMode() == EVehicleMode::Rail)
+		{
+			return V;
+		}
+	}
+	return nullptr;
+}
+
+/**
+ * Knocks and scrapes chip the health away; only a big hit writes the car off in one go. Below about 5 km/h of sudden speed
+ * change nothing is lost, and the coupe is written off by about 60 km/h. Contacts that follow each other within a quarter of
+ * a second (one scrape along a car, a bounce) count as one knock: only the part that is harder than the knock already
+ * counted does more damage.
+ */
+void AVoxelVehicle::CountKnock(float HitDv)
+{
+	auto Loss = [this](float Dv) { return FMath::Max(0.0f, Dv - 150.0f) * 0.075f * DriveTune.DamageScale; };
+	const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
+	float Lost = 0.0f;
+	if (Now - LastKnockTime < 0.25f)
+	{
+		if (HitDv > LastKnockDv)
+		{
+			Lost = Loss(HitDv) - Loss(LastKnockDv);
+			LastKnockDv = HitDv;
+		}
+	}
+	else
+	{
+		Lost = Loss(HitDv);
+		LastKnockDv = HitDv;
+		KnockStartTime = Now;
+		KnockStartVel = LastVel;
+		// Even a light first touch opens the count: a soft bumper can be the start of a big crash.
+		if (HitDv > 40.0f)
+		{
+			LastKnockTime = Now;
+		}
+	}
+	if (HitDv > 150.0f)
+	{
+		LastKnockTime = Now;
+	}
+	if (Lost <= 0.0f)
+	{
+		return;
+	}
+	Health -= Lost;
+	if (bIsPlayer && Lost >= 1.0f)
+	{
+		UE_LOG(LogTotalled, Display, TEXT("PLAYER KNOCK dv=%.0f lost=%.1f health=%.1f"), HitDv, Lost, FMath::Max(Health, 0.0f));
+	}
+	if (Health <= 0.0f)
+	{
+		Health = 0.0f;
+		BecomeWreck();
+		// Whatever the car ran into is in the crash as well. It may never feel a hard knock itself: a train is very heavy,
+		// and at the level crossing the broken barrier is caught between the car and the wagon and takes every contact.
+		if (AVoxelVehicle* RunInto = FindRunInto())
+		{
+			RunInto->BecomeWreck();
+		}
+		OnTotalled.Broadcast(this);
+	}
+}
+
 void AVoxelVehicle::HandleBodyImpact(UVoxelBodyComponent* InBody, AActor* Other, UPrimitiveComponent* OtherComp, const FVector& Point, float Impulse)
 {
 	const bool bGround = Other && Other->ActorHasTag(GroundTag);
@@ -1051,44 +1155,7 @@ void AVoxelVehicle::HandleBodyImpact(UVoxelBodyComponent* InBody, AActor* Other,
 		// Health counts the size of the knock, not how much a heavy vehicle's own weight shrugs it off: a bus is written
 		// off by the same impulse as a car (more with DamageScale), it just keeps its momentum afterwards.
 		const float HitDv = DriveTune.HitMassRef > 0.0f ? Impulse / DriveTune.HitMassRef : DeltaV;
-		// Knocks and scrapes chip the health away; only a big hit writes the car off in one go. Below about 5 km/h of
-		// sudden speed change nothing is lost, and the coupe is written off by about 55 km/h. Contacts that follow each
-		// other within a quarter of a second (one scrape along a car, a bounce) count as one knock: only the part that is
-		// harder than the knock already counted does more damage.
-		auto Loss = [this](float Dv) { return FMath::Max(0.0f, Dv - 150.0f) * 0.075f * DriveTune.DamageScale; };
-		const float Now = GetWorld() ? GetWorld()->GetTimeSeconds() : 0.0f;
-		float Lost = 0.0f;
-		if (Now - LastKnockTime < 0.25f)
-		{
-			if (HitDv > LastKnockDv)
-			{
-				Lost = Loss(HitDv) - Loss(LastKnockDv);
-				LastKnockDv = HitDv;
-			}
-		}
-		else
-		{
-			Lost = Loss(HitDv);
-			LastKnockDv = HitDv;
-		}
-		if (HitDv > 150.0f)
-		{
-			LastKnockTime = Now;
-		}
-		if (Lost > 0.0f)
-		{
-			Health -= Lost;
-			if (bIsPlayer && Lost >= 1.0f)
-			{
-				UE_LOG(LogTotalled, Display, TEXT("PLAYER KNOCK dv=%.0f lost=%.1f health=%.1f"), HitDv, Lost, FMath::Max(Health, 0.0f));
-			}
-			if (Health <= 0.0f)
-			{
-				Health = 0.0f;
-				BecomeWreck();
-				OnTotalled.Broadcast(this);
-			}
-		}
+		CountKnock(HitDv);
 		break;
 	}
 	default:

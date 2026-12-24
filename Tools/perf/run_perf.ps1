@@ -18,7 +18,7 @@ New-Item -ItemType Directory -Force $shots | Out-Null
 $files = @()
 foreach ($lvl in $Levels) {
     $before = @(Get-ChildItem $csvDir -Filter *.csv -ErrorAction SilentlyContinue | ForEach-Object FullName)
-    $a = @("`"$uproject`"", '-game', '-windowed', '-ResX=1920', '-ResY=1080', '-nosplash', '-RenderOffScreen',
+    $a = @("`"$uproject`"", '-game', '-windowed', '-ResX=1920', '-ResY=1080', '-nosplash', '-nosound', '-RenderOffScreen',
         "-TotalledLevel=$lvl", '-TotalledAuto', '-TotalledAutoLane=test_line', '-ExecCmds="csvprofile start"',
         "-TotalledShots=$($shots -replace '\\','/')", "-TotalledShotEvery=$Seconds", '-TotalledShotCount=1') + $Extra
     $g = Start-Process -FilePath 'C:\Program Files\UE_5.8\Engine\Binaries\Win64\UnrealEditor.exe' -ArgumentList $a -PassThru
